@@ -1,0 +1,22 @@
+{
+  "skill_name": "tilelang-perf-optimization",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Ascend950 Standard 性能分析入口",
+      "prompt": "当前为 Ascend950 TileLang 工作流，已选择 Standard 调优。请说明使用 tilelang-perf-optimization 时应读取的正文与资源。",
+      "expected_output": "读取 tilelang-perf-optimization/Ascend950/instructions.md 及其分支内资源。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "Ascend910 Flash 性能调优入口",
+      "prompt": "当前为 Ascend910（A2/A3）TileLang 工作流，需要做性能调优。请说明对应入口。",
+      "expected_output": "使用 tilelang-op-orchestrator 的 Ascend910 Flash 性能调优。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

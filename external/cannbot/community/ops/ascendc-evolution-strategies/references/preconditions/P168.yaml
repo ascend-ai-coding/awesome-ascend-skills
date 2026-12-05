@@ -1,0 +1,27 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P168
+description: TileLang DSL GEMM 的三级缓冲基础 tile 配方（L1 128x256xK64 + L0C 累加）+ Persistent 静态分核 + AUTO_SYNC 尾块托管适用性。
+
+strategy_meta:
+  id: "P168"
+  slug: "P168_tilelang_gemm_basic_tiles_persistent"
+  title: "P168: TileLang GEMM 三级缓冲基础 Tile 配方 + Persistent 静态分核（alloc_L1/alloc_L0C/gemm_v0 + AUTO_SYNC 尾块）"
+  bottlenecks: [compute_bound, parallelism_underutil]
+  op_families: [matmul]
+  conflicts_with: []
+  synergizes_with: [P46, P86, P104]
+  requires: []
+  complexity: "L1"
+  deprecated: false
+  has_preconditions: false
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p168_tilelang_gemm_basic_tiles_persistent.md"
