@@ -1,0 +1,40 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P164
+description: 静态权重/掩码每次 forward 重复 pad/cat/permute/contiguous 适用性检查。
+
+strategy_meta:
+  id: "P164"
+  slug: "P164_static_prep_host_offload"
+  title: "P164: 静态权重/掩码的 Forward 外预处理（host 侧字节等价预构建 + 小 copy 合批）"
+  bottlenecks: [mte3_stall, scalar_loading, memory_bound]
+  op_families: [attention, datapath]
+  conflicts_with: []
+  synergizes_with: [P131, P143, P144]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: true
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p164_static_prep_host_offload.md"
+checks:
+  - id: has_static_prep
+    type: grep_count
+    pattern: '\.contiguous\(\)|\.permute\(|torch\.cat|F\.pad|at::cat|at::pad'
+    files: [all]
+    expected: ">= 1"
+    fail_msg: "未发现静态权重/掩码的 pad/cat/permute/contiguous 路径 → P164 不适用。"
+  - id: not_already_precomputed
+    type: grep_count
+    pattern: "_prep_weights|pack_weights|prepare_once"
+    files: [all]
+    expected: "== 0"
+    fail_msg: "已存在预构建/预打包入口 → P164 已应用或不适用。"
