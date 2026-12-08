@@ -60,7 +60,41 @@ related_skills:
 >
 > 部署口径：官方 A2 示例是 **TP=2 + MTP 投机解码 + FULL_DECODE_ONLY 图模式 + cpu_binding**，本 skill 默认原样对齐（见 [`references/serve.md`](references/serve.md)）。TP=8 不是官方配置，仅作为“加卡压 TPOT”的对照实验；MTP 会改变吞吐/时延口径，报告中必须注明。
 
-## 快速开始
+## 一键生成基线报告
+
+环境准备好后，一条命令完成“验收 → 部署 → 配置 → 压测 → Excel”：
+
+```bash
+cd skills/inference/vllm-ascend-perf-report
+python3 scripts/run_suite.py \
+  --config assets/scenarios.json \
+  --out-dir results
+```
+
+执行链路固定为 `verify_env.sh` → `deploy_vllm.sh` → `setup_aisbench.py` → `run_perf_matrix.py` → `generate_excel_report.py`，任何一步失败都会立即停止并返回非 0。
+
+完成后直接得到与版本基线同格式的报告：
+
+- `results/vllm_ascend_perf_report.xlsx`：19 项汇总指标 + SLO 选点 + 每场景并发扫描原始数据
+- `results/summary.json`：场景级选点结果
+- `results/raw.jsonl`：每个并发点的原始数据
+
+常用参数：
+
+| 参数 | 作用 |
+|------|------|
+| `--skip-deploy` | 服务已启动，跳过重建容器 |
+| `--skip-verify` | 跳过环境验收（不建议首次使用） |
+| `--scenario ctx_64k_1k` | 只跑指定场景，可重复 |
+| `--concurrency 2` | 覆盖 sweep，只测指定并发点 |
+| `--data-num 32` | 覆盖每个并发点的请求数 |
+| `--report-out <path>` | 指定 Excel 输出路径 |
+| `--rebuild` | 不重跑压测，从已有 `raw.jsonl` 重算汇总并生成 Excel |
+| `--dry-run` | 只打印将执行的命令，不做任何变更 |
+
+> 首次使用仍需先准备镜像、模型、`aisbench_auto_tools_prefix`，并按下面第 2 步创建持久 venv；一键脚本不会替你下载模型或安装依赖。
+
+## 分步执行（调试/自定义）
 
 ```bash
 cd skills/inference/vllm-ascend-perf-report
@@ -174,6 +208,7 @@ python3 scripts/run_perf_matrix.py \
 | 单场景冒烟 | `--scenario ctx_16k_1k` | `results/raw.jsonl` 新增一行且 `qps > 0` |
 | 全矩阵 | `cat results/summary.json` | 4 个场景均有 `selected` 记录 |
 | Excel | `python3 -c "import openpyxl;openpyxl.load_workbook('...xlsx')"` | 两个 sheet，字段齐全 |
+| 一键链路 | `python3 scripts/run_suite.py --dry-run` | 依次打印 5 步命令，无副作用 |
 
 ## 常见问题
 
@@ -200,6 +235,7 @@ vllm-ascend-perf-report/
 │   ├── aisbench.md                # 数据集生成与压测参数
 │   └── report-spec.md             # 指标与 Excel 字段口径
 └── scripts/
+    ├── run_suite.py               # 一键入口：verify→deploy→setup→matrix→Excel
     ├── verify_env.sh              # 依赖验收
     ├── deploy_vllm.sh             # 启动/等待/健康检查
     ├── setup_aisbench.py          # 写 config.py、建数据集目录
