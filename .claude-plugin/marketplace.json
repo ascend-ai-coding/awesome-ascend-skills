@@ -258,9 +258,9 @@
       ]
     },
     {
-      "name": "pure-prefill-slo-tuning",
+      "name": "ascend-pure-p-slo-tuning",
       "description": "Tune Ascend pure-prefill capacity under an SLO by searching parallel topologies, concurrency and serving parameters, then confirming the selected configuration on the full workload.",
-      "source": "./skills/inference/pure-prefill-slo-tuning",
+      "source": "./skills/inference/ascend-pure-p-slo-tuning",
       "category": "inference",
       "categories": [
         "inference",

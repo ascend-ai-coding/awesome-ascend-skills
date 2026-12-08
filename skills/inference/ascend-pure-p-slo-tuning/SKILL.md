@@ -1,11 +1,11 @@
 ---
-name: pure-prefill-slo-tuning
+name: ascend-pure-p-slo-tuning
 description: Plan, execute, and report SLO-constrained pure-prefill (纯 P) tuning on Ascend using the user's model, image, dataset, benchmark conditions, and startup script. Use for topology, concurrency, and parameter search; not pure decode or ordinary service deployment.
 ---
 
 # Ascend 纯 P SLO 寻优
 
-Optimize **confirmed SLO-compliant QPS**, not an unconstrained peak or a short-sample winner. Read [references/workflow.md](references/workflow.md) for the complete execution method and [references/report.md](references/report.md) for the independent report format. This skill is self-contained and covers pure P only.
+Optimize **confirmed SLO-compliant QPS**, not an unconstrained peak or a short-sample winner. Read [references/workflow.md](references/workflow.md) for the complete execution method. When writing the report, follow [references/report.md](references/report.md) and use its linked example for layout.
 
 ## Inputs and execution gate
 
@@ -25,4 +25,5 @@ Wait for the user's confirmation of that **reviewable plan** before stopping a s
 - Change one parameter family at a time on the selected topology, verify the feature actually took effect, and re-search its `cc` boundary. Cover all applicable families in the workflow; record unsupported, inactive, failed, and untested candidates honestly.
 - Confirm `max-num-batched-tokens` on a larger sample and stable service before using it as the baseline for EPLB or other downstream parameter tests. If the chosen MBT or another baseline setting later changes, re-test affected shortlisted features on the final combination; results on the old baseline cannot justify including or excluding them.
 - Preserve the original script and launcher with hashes. Use isolated copies and logs. Verify real long-input requests, cache policy, per-request success, TTFT, prefix-cache hit ratio, and service-side Running/Waiting. Do not stop another user's workload without authorization.
+- Treat every startup, warmup, benchmark, or final-service failure as a recorded attempt. Before restart or cleanup, preserve client, API/proxy, worker, and device-error evidence; extract the actual operator/kernel name and error code when present. Report material failures by configuration and preserve the evidence in the run archive. Link evidence when the audience can access it. If the cause is unknown, label it as unknown. Follow the failure protocol in [references/workflow.md](references/workflow.md).
 - Promote short scans to larger samples and the **entire specified dataset**. Confirm the actual final service, then deliver a standalone report using [references/report.md](references/report.md), including complete original/final startup script text and a portable reproduction recipe.

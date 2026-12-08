@@ -9,7 +9,7 @@ description: 执行或复核 Ascend 上 DeepSeek 类模型的纯 Decode SLO 寻�
 
 ## 开始前
 
-先读 [完整执行流程](references/workflow.md)。需要撰写或审查最终交付时再读 [报告结构与验收](references/report.md)。`scripts/derive_pured_tpot.py` 可从真实接受率 JSON 和假 KV benchmark JSON 计算折算 TPOT；运行前核对输入字段与当前镜像版本。
+先读 [完整执行流程](references/workflow.md)。撰写或审查最终报告时，按 [报告结构与验收](references/report.md) 核对，并参考其中的实测样例组织结果。`scripts/derive_pured_tpot.py` 可从真实接受率 JSON 和假 KV benchmark JSON 计算折算 TPOT；运行前核对输入字段与当前镜像版本。
 
 **用户必须指定数据集、模型及权重**：至少给出数据集名称或文件位置、模型名称和权重位置；不能因机器上已有文件或旧报告使用过它们就自行选定。若这些输入缺失，先询问用户，同时可做不依赖它们的环境检查。用户指定后再锁定实验契约：镜像及版本、卡数及合法 DP×TP、原始脚本、数据集 SHA256/行数/长度分布、输出政策、benchmark 完整命令、SLO 公式/分位数/阈值/成功率、超时、资源上限、最终容器状态。数据集身份、模型配置和权重完整性由执行者核验，不要求用户提供哈希。区分 `--gpu-memory-utilization` 显存分配比例与 NPU 算力利用率。确认容器归属和已有占卡进程；只停止本任务容器或用户明确授权的容器，不删除他人的容器或镜像。
 
@@ -27,5 +27,7 @@ description: 执行或复核 Ascend 上 DeepSeek 类模型的纯 Decode SLO 寻�
 当用户指定 `TPOT P50 = ITL P50 / AL_K`，所有假 KV TPOT 分位数均用**固定的真实请求 AL** 折算；假 KV 随机实现 AL 只用于核验注入效果，benchmark 原生 TPOT 不能替代此公式。`AL_K = 1 + sum(前 K 个逐位置接受率)`。真实接受率若只测样本，必须写明样本量与选择方式，不能称全量 AL。
 
 每个有效点保存请求成功/失败、输入/输出 token、QPS、输出 token/s、TTFT、ITL、折算 TPOT、实际 Running/Waiting、启动与 benchmark 日志。确认请求输出政策确实生效；`--custom-output-len` 的具体语义以当前 `vllm bench serve` 实现和生成 token 数核验。比较不同轮次时必须标明短样本或全量、是否忽略 EOS、温度和数据顺序。高并发出现排队、OOM 或代理限流时查实际指标，不把 offered cc 当作 NPU 运行并发。
+
+每个启动、预热或压测失败也单独留一条尝试记录。重启或清理前保留客户端、API/代理、worker、设备错误日志，提取最早因果异常、完整算子名、设备号/错误码、最后完成请求及端口/进程状态；报告标注根因已确认、疑似或未知并链接原始日志。卡住、`507015` 或手动终止客户端的退出码本身不能证明算子根因；缺日志须明写，未完成轮次不计算合规 QPS。
 
 完整流程以 [执行流程](references/workflow.md) 和 [报告验收](references/report.md) 为准；阶段结果不足时保留明确的“未测/失败/仅筛选”状态，不补造最优结论。
