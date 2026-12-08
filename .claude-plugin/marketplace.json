@@ -194,6 +194,19 @@
       ]
     },
     {
+      "name": "vllm-ascend-perf-report",
+      "description": "vLLM-Ascend inference performance benchmark and Excel report skill. Runs a standard scenario matrix (16k/1k, 64k/1k, 64k/1k with 90% prefix cache, 128k/1k with prefix cache) via ais_bench, selects system concurrency under a TPOT average <=20ms SLO, and produces an Excel report covering deployment shape, card count, TTFT/TPOT, throughput, QPS and prefix cache hit rate. Use when the user needs a vLLM-Ascend performance baseline, TPOT SLO benchmark, prefix cache comparison, or an Excel performance report.",
+      "source": "./skills/inference/vllm-ascend-perf-report",
+      "category": "inference",
+      "categories": [
+        "inference",
+        "leaf-skill",
+        "evaluation",
+        "benchmarking",
+        "model-serving"
+      ]
+    },
+    {
       "name": "ascend-migration-analysis",
       "description": "通用 PyTorch 项目 Ascend NPU 迁移可行性分析。系统化扫描代码库中的 CUDA/GPU 依赖，按 7 大域分类评估（设备层、注意力机制、自定义算子、分布式通信、精度策略、第三方依赖、编译加速），并基于 Wan2.2 实际迁移经验提供逐项替代方案。适用于评估任何 DiT/Transformer 类模型（视频生成、LLM、多模态等）在昇腾 NPU 上的运行可行性与迁移工作量估算。",
       "source": "./skills/inference/ascend-migration-analysis",
@@ -376,6 +389,7 @@
         "./skills/inference/msmodelslim/msmodelslim-quant",
         "./skills/inference/vllm-ascend-server",
         "./skills/inference/vllm-bench-serve",
+        "./skills/inference/vllm-ascend-perf-report",
         "./skills/inference/inference-precision/inference-precision-tensor-dump-compare",
         "./skills/inference/npu-torchair-infer"
       ],

@@ -1,0 +1,76 @@
+{
+  "model": {
+    "path": "/home/weights/Qwen3.8-27B-w8a8",
+    "served_name": "qwen3.8",
+    "quantization": "ascend"
+  },
+  "deploy": {
+    "image": "quay.io/ascend/vllm-ascend:v0.26.0rc1",
+    "container": "vllm-perf-test",
+    "devices": "0,1",
+    "tp": 2,
+    "dp": 1,
+    "port": 8000,
+    "max_model_len": 262144,
+    "max_num_seqs": 32,
+    "max_num_batched_tokens": 16384,
+    "gpu_memory_utilization": 0.85,
+    "enable_prefix_caching": true
+  },
+  "slo": {
+    "metric": "tpot_avg_ms",
+    "max": 20
+  },
+  "defaults": {
+    "data_num": 32,
+    "request_rate": 0,
+    "warmup": true,
+    "python_bin": "/home/weights/venv_aisbench/bin/python3"
+  },
+  "scenarios": [
+    {
+      "id": "ctx_16k_1k",
+      "context": "16k/1k",
+      "input_len": 16384,
+      "output_len": 1024,
+      "prefix_cache": false,
+      "data_num": 16,
+      "sweep": [1, 2, 4, 8, 16, 32]
+    },
+    {
+      "id": "ctx_64k_1k",
+      "context": "64k/1k",
+      "input_len": 65536,
+      "output_len": 1024,
+      "prefix_cache": false,
+      "data_num": 8,
+      "sweep": [1, 2, 4, 8]
+    },
+    {
+      "id": "ctx_64k_1k_prefix90",
+      "context": "64k/1k",
+      "input_len": 65536,
+      "output_len": 1024,
+      "prefix_cache": true,
+      "repeat_rate": 0.9,
+      "prefix_num": 1,
+      "prefix_test": true,
+      "dp": 1,
+      "data_num": 8,
+      "sweep": [1, 2, 4, 8]
+    },
+    {
+      "id": "ctx_128k_1k_prefix90",
+      "context": "128k/1k",
+      "input_len": 131072,
+      "output_len": 1024,
+      "prefix_cache": true,
+      "repeat_rate": 0.9,
+      "prefix_num": 1,
+      "prefix_test": true,
+      "dp": 1,
+      "data_num": 8,
+      "sweep": [1, 2, 4]
+    }
+  ]
+}
