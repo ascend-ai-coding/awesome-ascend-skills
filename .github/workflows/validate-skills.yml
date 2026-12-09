@@ -21,6 +21,20 @@ jobs:
         run: |
           python3 scripts/validate_skills.py
 
+      - name: Run Torch operator validation regression tests
+        run: |
+          python3 - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover('tests', pattern='test_torch_op_*.py')
+          count = suite.countTestCases()
+          if count == 0:
+              raise SystemExit('No Torch operator validation tests were discovered')
+          print(f'Discovered {count} Torch operator validation tests', flush=True)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          raise SystemExit(0 if result.wasSuccessful() else 1)
+          PY
+
       - name: Check frontmatter
         run: |
           echo "=== Checking all SKILL.md files have valid frontmatter ==="
