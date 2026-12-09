@@ -17,6 +17,11 @@ _precision_spec = importlib.util.spec_from_file_location(
 )
 precision_comparison = importlib.util.module_from_spec(_precision_spec)
 _precision_spec.loader.exec_module(precision_comparison)
+_coverage_spec = importlib.util.spec_from_file_location(
+    "torch_op_validation_coverage", Path(__file__).with_name("check_coverage.py")
+)
+execution_coverage = importlib.util.module_from_spec(_coverage_spec)
+_coverage_spec.loader.exec_module(execution_coverage)
 
 SCHEMA_VERSION = "1.0"
 SUITES = ("function", "accuracy", "memory", "performance", "determinism")
@@ -101,7 +106,7 @@ def _artifact_path(value, root, label):
     return resolved
 
 
-def validate(bundle, root):
+def validate_with_coverage(bundle, root):
     """Check the reporting schema without evaluating any acceptance standard."""
     _object(bundle, "bundle")
     if bundle.get("schema_version") != SCHEMA_VERSION:
@@ -156,6 +161,13 @@ def validate(bundle, root):
 
     if "precision_comparisons" in bundle:
         precision_comparison.validate_rows(bundle["precision_comparisons"])
+    coverage = execution_coverage.from_bundle(bundle, root)
+    execution_coverage.require_coverage_for_formal_pass(bundle, coverage)
+    return run, rows, coverage
+
+
+def validate(bundle, root):
+    run, rows, _ = validate_with_coverage(bundle, root)
     return run, rows
 
 
@@ -377,6 +389,16 @@ def _write_html(path, run, rows, summary, root, comparisons=()):
         _select("被测后端", "backend", sorted({row["backend"] for row in rows})),
     ))
     metadata = ""
+    coverage = summary['execution_coverage']
+    coverage_section = ('<h2>计划执行覆盖</h2><p><strong>' + _text(coverage['status']) +
+                        '</strong> · 仅表示计划执行覆盖，不代表 2.1 正式验收。</p>')
+    if coverage['status'] == 'NOT_CHECKED':
+        coverage_section += '<p class="missing">未绑定冻结计划和执行回执，不能据此确认全部用例已执行。</p>'
+    else:
+        coverage_section += ('<p>必测执行次数：' + str(coverage['completed_required_executions']) +
+                             ' / ' + str(coverage['required_executions']) +
+                             '。<a href="coverage.json">覆盖 JSON</a> · <a href="coverage.csv">缺项 CSV</a></p>')
+        coverage_section += '<pre class="missing">' + _text(_json(coverage['issues'], indent=2)) + '</pre>' if coverage['issues'] else ''
     precision_nav = ""
     precision_style = ""
     precision_total = ""
@@ -404,6 +426,7 @@ def _write_html(path, run, rows, summary, root, comparisons=()):
 <span><strong>{summary["result_count"]}</strong>结果</span>{precision_total}
 <span><strong>{summary["metric_count"]}</strong>指标</span>
 <span><strong>{missing_count}</strong>缺失附件</span></div>
+{coverage_section}
 {precision_intro}
 <h2>专项统计</h2>{_summary_table(summary, grouped=True)}
 <p class="muted">概览归为通过、不通过、待处理和不适用。待处理含执行异常、未运行、缺证据、不支持或仅测量；不代表都需重测。明细保留原始状态。这里统计的是专项结果，不是算子正式验收。</p>
@@ -425,9 +448,10 @@ def render(bundle_path, output):
     root = bundle_path.parent
     with bundle_path.open(encoding="utf-8-sig") as source:
         bundle = json.load(source, object_pairs_hook=_unique_json_keys)
-    run, rows = validate(bundle, root)
+    run, rows, coverage = validate_with_coverage(bundle, root)
     comparisons = bundle.get("precision_comparisons", [])
     summary = summarize(run, rows, root)
+    summary['execution_coverage'] = coverage
     if comparisons:
         summary["precision_comparison_count"] = len(comparisons)
     # A fresh output directory keeps an earlier report intact if another run fails.
@@ -439,7 +463,10 @@ def render(bundle_path, output):
         _write_csv(output / "precision_comparison.csv", precision_comparison.CSV_FIELDS,
                    precision_comparison.csv_rows(run, comparisons))
     (output / "summary.json").write_text(_json(summary, indent=2) + "\n", encoding="utf-8")
+    if coverage['status'] != 'NOT_CHECKED':
+        execution_coverage.write_report(output, coverage, create=False)
     _write_html(output / "report.html", run, rows, summary, root, comparisons)
+    return coverage['status'] != 'BLOCKED'
 
 
 def main():
@@ -448,10 +475,11 @@ def main():
     parser.add_argument("--out", required=True, type=Path, help="new output directory")
     args = parser.parse_args()
     try:
-        render(args.bundle, args.out)
+        complete = render(args.bundle, args.out)
     except (ValueError, OSError, RuntimeError) as error:
         parser.exit(1, f"report: {error}\n")
+    return 0 if complete else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

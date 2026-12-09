@@ -32,6 +32,8 @@ allure generate "$RUN_DIR/allure-results" --output "$RUN_DIR/allure-report"
 
 synthetic / unverified 记录统一 skipped；hardware 的 PASS 若引用文件缺失则显示 broken。所有行的原状态均在说明和附件保留。Allure 展示的是专项结果，不能将平台通过率等同于算子正式 2.1 验收。
 
+绑定[冻结计划与执行回执](execution.md)后，平台导出会重新核对覆盖。覆盖 BLOCKED 时，hardware 的原 PASS 显示 broken，附件保留原始状态和缺项；不满足覆盖要求的正式 PASS 声明会被拒绝。Prometheus 另导出 `torch_op_execution_coverage{state="PASS|BLOCKED|NOT_CHECKED"}`，该状态仅表示计划执行覆盖。
+
 HTML 四类概览、Allure 状态和 Grafana 指标的对应关系及有限重测见[状态处理](status-and-retry.md)。
 
 默认附结构化结果；加 `--include-evidence` 可复制该行 `evidence` 和 `reproduction` 引用的文件。完整复现包需先打包再引用，其他依赖不会递归收集。对外上传的记录和附件均应在获准交付范围内。

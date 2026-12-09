@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "cpu-execution-demo",
+  "recipes": {
+    "cpu-demo": {
+      "argv": [
+        "python3",
+        "recipe.py"
+      ],
+      "preflight": [
+        "python3",
+        "-c",
+        "import sys; assert sys.version_info >= (3, 9)"
+      ],
+      "timeout_seconds": 30,
+      "files": {
+        "recipe.py": "a64352f9bbfc9a19580c790282c807c4dc5f9dfecc03ad740097ebee4881ca7d"
+      }
+    }
+  },
+  "items": [
+    {
+      "case_id": "demo-sum",
+      "operator": "python.sum",
+      "phase": "forward",
+      "suite": "function",
+      "backend": "python",
+      "reference": "",
+      "role": "cpu_demo",
+      "device": "cpu",
+      "case_fingerprint": "ee287b8878a284be2f9beb07d8258759964c367169cfccddb717b353fd218af8",
+      "required": true,
+      "repeats": 2,
+      "outputs": [
+        "output"
+      ],
+      "recipe_id": "cpu-demo"
+    }
+  ]
+}

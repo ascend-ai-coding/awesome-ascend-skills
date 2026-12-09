@@ -35,8 +35,8 @@ def read_json(path):
 def load_bundle(path):
     path = Path(path).resolve(strict=True)
     data = read_json(path)
-    run, rows = report.validate(data, path.parent)
-    return data, run, rows, path.parent
+    run, rows, coverage = report.validate_with_coverage(data, path.parent)
+    return data, run, rows, path.parent, coverage
 
 
 def json_text(data):
@@ -44,7 +44,7 @@ def json_text(data):
 
 
 def export_allure(bundle_path, output, include_evidence=False):
-    data, run, rows, root = load_bundle(bundle_path)
+    data, run, rows, root, coverage = load_bundle(bundle_path)
     output = Path(output)
     prepared = []
     for row in rows:
@@ -68,6 +68,7 @@ def export_allure(bundle_path, output, include_evidence=False):
                   if leaf['case_id'] == row['case_id'] and leaf['phase'] == row['phase']]
         attach('Original result and precision records', json_text({
             'run': run, 'result': row, 'precision_comparisons': leaves,
+            'execution_coverage': coverage,
             'scope': 'Result-row status only; not an independent 2.1 acceptance decision.',
         }).encode(), 'application/json', '.json')
         missing = []
@@ -85,12 +86,13 @@ def export_allure(bundle_path, output, include_evidence=False):
         # Synthetic/unverified rows cannot inflate the hardware pass rate.
         if run['evidence_class'] != 'hardware':
             mapped = 'skipped'
-        elif missing and mapped == 'passed':
+        elif (missing or coverage['status'] == 'BLOCKED') and mapped == 'passed':
             mapped = 'broken'
         description = (f"Original status: {row['status']}; evidence: {run['evidence_class']}. "
                        'This is one suite result, not formal operator acceptance. ' + row.get('detail', ''))
         if missing:
             description += '\nMissing referenced files: ' + ', '.join(missing)
+        description += '\nExecution coverage: ' + coverage['status']
         result = {
             'uuid': result_id, 'historyId': stable,
             'testCaseId': hashlib.sha256(full_name.encode()).hexdigest(),
@@ -182,12 +184,14 @@ def export_prometheus(output, stream, bundle_path=None, progress_path=None):
         metric('torch_op_run_state', 'One-hot executor lifecycle; finished does not mean passed.',
                [(int(data['state'] == state), {'state': state}) for state in ('running', 'finished', 'aborted')])
     else:
-        _, run, rows, _ = load_bundle(bundle_path)
+        _, run, rows, _, coverage = load_bundle(bundle_path)
         evidence = run['evidence_class']
         counts = Counter((row['suite'], row['status']) for row in rows)
         metric('torch_op_result_rows', 'Recorded result rows; not formal acceptance or progress.',
                [(counts[suite, status], {'suite': suite, 'status': status})
                 for suite in report.SUITES for status in report.STATUSES])
+        metric('torch_op_execution_coverage', 'One-hot plan coverage; not standard 2.1 acceptance.',
+               [(int(coverage['status'] == state), {'state': state}) for state in ('PASS', 'BLOCKED', 'NOT_CHECKED')])
     output = Path(output)
     if output.suffix != '.prom':
         raise ValueError('Node Exporter output must end in .prom')

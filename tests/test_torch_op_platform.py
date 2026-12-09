@@ -94,7 +94,10 @@ class PlatformTest(unittest.TestCase):
         text = target.read_text()
         self.assertIn('evidence_class="synthetic"', text)
         self.assertIn('stream="worker\\"\\\\a"', text)
-        self.assertEqual(len([x for x in text.splitlines() if not x.startswith('#')]), 45)
+        self.assertEqual(len([x for x in text.splitlines() if x.startswith('torch_op_result_rows{')]), 45)
+        self.assertEqual(len([x for x in text.splitlines() if x.startswith('torch_op_execution_coverage{')]), 3)
+        self.assertTrue(any('state="NOT_CHECKED"' in line and line.endswith(' 1')
+                            for line in text.splitlines() if line.startswith('torch_op_execution_coverage{')))
         self.assertNotIn('case_id=', text)
         self.assertNotIn('updated_at', text)  # Final reports are not heartbeats.
         self.assertEqual(target.stat().st_mode & 0o777, 0o644)
