@@ -144,6 +144,11 @@ def validate(bundle, root):
             if metric.get("limit") is not None:
                 _number(metric["limit"], f"{metric_label}.limit")
 
+        measured = {metric["name"]: metric["value"] for metric in metrics}
+        precision_comparison.validate_small_value_scope(row.get("metadata"),
+            [measured.get(name) for name in ("small_value_error_count_candidate",
+             "small_value_error_count_peer", "small_value_error_count_ratio")], label)
+
         for path in _array(row.get("evidence", []), f"{label}.evidence"):
             _artifact_path(path, root, f"{label}.evidence")
         if row.get("reproduction") is not None:

@@ -137,6 +137,23 @@ class PlatformTest(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
         self.assertNotIn('torch', sys.modules)
 
+    def test_allure_preserves_empty_scope_without_numeric_placeholders(self):
+        rows = self.export()
+        accuracy = next(row for row in rows if any(
+            label == {'name': 'suite', 'value': 'accuracy'} for label in row['labels']))
+        attached = json.loads((self.root / 'allure' / accuracy['attachments'][0]['source']).read_text())
+        result = attached['result']
+        self.assertEqual(result['metadata']['small_value_status'], 'NOT_APPLICABLE')
+        self.assertFalse(any(m['name'].startswith('small_value_error_count') for m in result['metrics']))
+        self.assertIsNone(attached['precision_comparisons'][0]['standard21']['small_value_ratio'])
+        self.assertEqual(accuracy['status'], 'skipped')
+        result['metrics'].append({'name': 'small_value_error_count_ratio', 'value': 0, 'unit': 'ratio'})
+        self.bundle['results'] = [result]
+        self.save()
+        with self.assertRaisesRegex(ValueError, 'empty small-value domain'):
+            adapter.export_allure(self.source, self.root / 'invalid-allure')
+        self.assertFalse((self.root / 'invalid-allure').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

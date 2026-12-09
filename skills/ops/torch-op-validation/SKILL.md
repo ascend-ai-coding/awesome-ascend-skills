@@ -17,7 +17,7 @@ description: 按昇腾算子精度标准 2.1 验证 PyTorch 和 TorchNPU 算子�
 2. 默认按《昇腾算子精度标准 2.1》确定类别、L0/L1/L2 等级、用例分布、压测次数与平台覆盖，保存所采用原文的版本和哈希。用 profile 形状构造的输入记为 `model_shape`，采集到的实际张量记为 `model_dump`。[精度与用例](references/precision.md)
 3. 在获准且空闲的设备上测试。先用 ATK 小样核对节点角色和报告。运行失败时保留单例配置、输入和原始日志，复跑后核对失败现象。[ATK 执行与复现](references/atk.md)
 4. 按 Golden dtype 映射核验参考计算：FP16/BF16→FP32、complex32→complex64，FP32/complex64 不升精；转换须发生在参考计算前并保存证据。按算子类别检查数值，训练反向在各执行端完成正反向级联。浮点计算比较候选和同精度对照相对同一 Golden 的误差；按 API 类型、前后向及每个 output/gradient 叶子分别记录。三方两两的位差、ULP 和绝对/相对误差作为诊断保留。[精度判定与诊断定义](references/precision.md)；功能和精度可共用执行证据，内存、性能和确定性各自采集。[专项测量](references/specialized-tests.md)
-5. 用原始结果核对用例 ID、阶段、设备和完成状态，再生成 HTML 和 CSV。以下命令使用合成样例。[报告格式](references/report.md)
+5. 将冻结的测试计划与原始执行记录逐项核对，包含用例 ID、阶段、专项、设备、输出/梯度及重复次数；列出缺失、多余、重复和未完成项，再生成 HTML 和 CSV。报告脚本不自动发现漏跑项，覆盖未核实不能给出正式 PASS。以下命令使用合成样例。[报告格式](references/report.md)
 
    ```bash
    python3 scripts/render_report.py assets/report-example.json --out ./example-report

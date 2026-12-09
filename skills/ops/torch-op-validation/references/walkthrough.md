@@ -79,7 +79,9 @@ python3 scripts/render_report.py assets/report-example.json --out "$RUN_DIR/repo
 printf '%s\n' "$RUN_DIR/report/report.html"
 ```
 
-生成目录包含以下五个文件。当前示例有 5 条专项结果、13 条指标和 1 个输出叶子的三方比较记录。
+生成目录包含以下五个文件。当前示例有 5 条专项结果、10 条指标和 1 个输出叶子的三方比较记录。
+
+本例小值域元素数为 0：错误数和比值不适用，三条对应数值指标不输出；未采集的剔除数也留空。
 
 ```text
 report/
@@ -92,15 +94,15 @@ report/
 
 `results.csv` 每条专项结果一行，`metrics.csv` 每项指标一行。`precision_comparison.csv` 按 API、阶段和输出叶子展示三方比较，适合导入表格继续筛选。输入未提供比较行时生成其余四个文件。[报告字段](report.md)
 
-![合成数据的报告概览](images/report-overview.png)
+![合成数据的报告概览](images/report-overview.jpg)
 
 概览截图由随技能提供的合成数据生成，包含结果数量、CSV 下载入口、三方角色和计算方法。示例中的通过、失败和测量值仅用于展示字段。
 
-![合成数据的三方比较](images/report-comparison.png)
+![合成数据的三方比较](images/report-comparison.jpg)
 
 比较截图展示 A–G、P–G、A–P 三组诊断、五项统计和可筛选的结果行。未提供的指标显示“未提供”，不以 0 代替。浮点双标杆对 A–G 和 P–G 分别计算误差，再检查三项误差比及小值域等规则；A–P 的直接差异用于定位问题。
 
-![合成数据的 2.1 判定字段](images/report-standard21.png)
+![合成数据的 2.1 判定字段](images/report-standard21.jpg)
 
 宽表截图展示 2.1 数值初判、正式状态和误差比。合成示例的 MARE 比值 6 超过 L1 上限 5，标红；缺少真实执行及覆盖，正式状态为 BLOCKED。截图中的 L1 是精度标准等级，与项目测试优先级无关。
 

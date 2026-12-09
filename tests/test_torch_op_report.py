@@ -141,6 +141,75 @@ class ReportTest(unittest.TestCase):
             rows = list(reader)
             return reader.fieldnames, rows
 
+    def test_public_example_empty_domain_has_no_numeric_small_value_result(self):
+        source = SCRIPT.parents[1] / 'assets/report-example.json'
+        before = source.read_bytes()
+        self.bundle = json.loads(before)
+        accuracy = next(row for row in self.bundle['results'] if row['suite'] == 'accuracy')
+        self.assertEqual(accuracy['metadata']['small_value_domain_elements'], 0)
+        self.assertEqual(accuracy['metadata']['small_value_status'], 'NOT_APPLICABLE')
+        self.assertFalse(any(m['name'].startswith('small_value_error_count')
+                             for m in accuracy['metrics']))
+        self.assertEqual(self.invoke().returncode, 0)
+        _, rows = self.read_precision_csv()
+        for field in ('small_value_ratio', 'candidate_error_count', 'peer_error_count'):
+            self.assertEqual(rows[0]['standard21_' + field], '')
+        for pair in ('candidate_golden', 'peer_golden', 'candidate_peer'):
+            self.assertEqual(rows[0][pair + '_excluded_count'], '')
+        rendered = (self.output / 'report.html').read_text()
+        ratio = next(c for c in PrecisionCells(rendered).cells
+                     if c['data-field'] == 'standard21.small_value_ratio')
+        self.assertEqual(ratio['text'], '不适用')
+        with (self.output / 'metrics.csv').open(newline='', encoding='utf-8') as stream:
+            metrics = list(csv.DictReader(stream))
+        self.assertEqual(len(metrics), 10)
+        self.assertFalse(any(m['name'].startswith('small_value_error_count') for m in metrics))
+        self.assertEqual(source.read_bytes(), before)
+
+    def test_empty_small_value_domain_rejects_numeric_ratio_and_counts(self):
+        for field in ('small_value_ratio', 'candidate_error_count', 'peer_error_count'):
+            with self.subTest(field=field):
+                leaf = self.comparison()
+                leaf['context']['small_value_domain_elements'] = 0
+                leaf['standard21'][field] = 0
+                self.bundle['precision_comparisons'] = [leaf]
+                done = self.invoke()
+                self.assertNotEqual(done.returncode, 0)
+                self.assertIn('empty small-value domain', done.stderr)
+                self.assertFalse(self.output.exists())
+        self.bundle.pop('precision_comparisons')
+        self.case['metadata']['small_value_domain_elements'] = 0
+        self.case['metrics'] = [{'name': 'small_value_error_count_ratio', 'value': 0, 'unit': 'ratio'}]
+        done = self.invoke()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('empty small-value domain', done.stderr)
+        self.assertFalse(self.output.exists())
+
+    def test_nonempty_small_value_domain_preserves_valid_zero(self):
+        leaf = self.comparison()
+        leaf['context']['small_value_domain_elements'] = 4
+        leaf['standard21'].update(small_value_ratio=0, candidate_error_count=0, peer_error_count=0)
+        self.bundle['precision_comparisons'] = [leaf]
+        self.case['metadata']['small_value_domain_elements'] = 4
+        self.case['metrics'] = [{'name': 'small_value_error_count_ratio', 'value': 0, 'unit': 'ratio'}]
+        self.assertEqual(self.invoke().returncode, 0)
+        _, rows = self.read_precision_csv()
+        self.assertEqual(rows[0]['standard21_small_value_ratio'], '0')
+        self.assertEqual(rows[0]['standard21_candidate_error_count'], '0')
+        ratio = next(c for c in PrecisionCells((self.output / 'report.html').read_text()).cells
+                     if c['data-field'] == 'standard21.small_value_ratio')
+        self.assertEqual(float(ratio['text']), 0.0)
+
+    def test_unknown_small_value_scope_remains_missing_not_not_applicable(self):
+        leaf = self.comparison()
+        leaf['context']['small_value_domain_elements'] = None
+        leaf['standard21']['small_value_ratio'] = None
+        self.bundle['precision_comparisons'] = [leaf]
+        self.assertEqual(self.invoke().returncode, 0)
+        ratio = next(c for c in PrecisionCells((self.output / 'report.html').read_text()).cells
+                     if c['data-field'] == 'standard21.small_value_ratio')
+        self.assertEqual(ratio['text'], '未提供')
+
     def test_grouped_overview_keeps_original_states_and_attempt_evidence(self):
         states = ['PASS', 'FAIL', 'ERROR', 'TIMEOUT', 'BLOCKED', 'NOT_RUN',
                   'MEASURED', 'UNSUPPORTED', 'NOT_APPLICABLE']

@@ -34,6 +34,7 @@ STANDARD_NUMBERS = {
     "small_value_threshold", "small_value_error", "small_value_ratio",
 }
 STANDARD_COUNTS = {"candidate_error_count", "peer_error_count"}
+SMALL_VALUE_RESULTS = {"candidate_error_count", "peer_error_count", "small_value_ratio"}
 PAIRS = ("candidate_golden", "peer_golden", "candidate_peer")
 PAIR_FIELDS = (
     # Count elements whose original-dtype bit patterns differ, not differing bits.
@@ -123,6 +124,21 @@ def _number(value, label, integer=False):
         raise ValueError(f"{label} must be a nonnegative finite {kind} or null")
 
 
+def small_value_empty(scope):
+    return (isinstance(scope, dict)
+            and type(scope.get("small_value_domain_elements")) is int
+            and scope["small_value_domain_elements"] == 0)
+
+
+def validate_small_value_scope(scope, values, label):
+    """Reject numeric results for an explicitly empty domain, without judging accuracy."""
+    if not isinstance(scope, dict):
+        return
+    _number(scope.get("small_value_domain_elements"), label + ".small_value_domain_elements", integer=True)
+    if small_value_empty(scope) and any(value is not None for value in values):
+        raise ValueError(label + " has an empty small-value domain; omit numeric counts/ratio or use null")
+
+
 def validate_rows(value):
     """Validate an optional schema-1.0 extension before any report is written."""
     if not isinstance(value, list):
@@ -171,6 +187,8 @@ def validate_rows(value):
             if field not in STANDARD_FIELDS:
                 raise ValueError(f"{label}.standard21.issue_fields may reference only standard21 fields: {field}")
             _string(explanation, f"{label}.standard21.issue_fields.{field}")
+        validate_small_value_scope(row.get("context"),
+                                   [standard.get(field) for field in SMALL_VALUE_RESULTS], label)
 
         diagnostics = row.get("diagnostics")
         _object(diagnostics, label + ".diagnostics")
@@ -398,7 +416,9 @@ def render_diagnostics_summary(rows):
 
 
 def _details(row):
-    missing = ["standard21." + field for field in STANDARD_FIELDS if row["standard21"].get(field) is None]
+    empty = small_value_empty(row.get("context"))
+    missing = ["standard21." + field for field in STANDARD_FIELDS
+               if row["standard21"].get(field) is None and not (empty and field in SMALL_VALUE_RESULTS)]
     for pair in PAIRS:
         metrics = row["diagnostics"].get(pair, {})
         fields = (*PAIR_FIELDS, "row_max_mean_rel") if pair == "candidate_peer" else PAIR_FIELDS
@@ -407,6 +427,8 @@ def _details(row):
                        and not (field in ("bitwise_equal", "bitwise_mismatch_count")
                                 and _binary_not_applicable(row, pair)))
     sections = ['<p>计算源：输入 bundle.precision_comparisons；生成器展示已有记录，不重新判定 2.1。</p>']
+    if empty:
+        sections.append('<p>小值域元素数为 0：错误数与比值不适用。</p>')
     for field, label in (("context", "来源与上下文"), ("diagnostic_definition", "诊断计算方法")):
         value = row.get(field)
         content = "未提供" if value is None else _json(value, indent=2) if isinstance(value, dict) else value
@@ -458,6 +480,8 @@ def render_section(rows, *, include_method=True, include_summary=True):
             issue = standard.get("issue_fields", {}).get(field)
             if field in STANDARD_STATUSES and value in ISSUE_STATUSES:
                 issue = issue or f"输入记录的 2.1 状态：{value}"
+            if field in SMALL_VALUE_RESULTS and small_value_empty(row.get("context")):
+                value = "不适用"
             cells.append(_cell(value, "standard21." + field, issue, field in STANDARD_COUNTS))
         for pair in PAIRS:
             fields = (*PAIR_FIELDS, "row_max_mean_rel") if pair == "candidate_peer" else PAIR_FIELDS
