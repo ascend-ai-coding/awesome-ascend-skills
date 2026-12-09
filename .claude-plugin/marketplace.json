@@ -1090,6 +1090,18 @@
       ]
     },
     {
+      "name": "request-batch-tracing",
+      "description": "采集和分析昇腾 NPU 推理的请求批次轨迹。用于追踪变长请求在 Prefill、Decode 或混合批次中实际计算的 token 范围，定位欠填充、请求长尾和 DP 轮次失衡，并从 JSONL 生成离线 HTML 报告。接入时按目标框架适配执行边界。",
+      "source": "./skills/profiling/request-batch-tracing",
+      "category": "profiling",
+      "categories": [
+        "profiling",
+        "leaf-skill",
+        "performance-analysis",
+        "model-serving"
+      ]
+    },
+    {
       "name": "pytorch-profiling-collection",
       "description": "使用 torch_npu.profiler 在非 MindSpeed-LLM 与非 MindSpeed-MM 的训练/推理脚本中采集 Ascend NPU Profiling 数据。覆盖 level0/level1/level2 采集级别、训练循环/单次推理/指定代码段三种方式，支持 .py 和 .sh 脚本路径。当用户需要性能采集、性能分析、查看算子耗时、定位训练瓶颈时使用。触发关键词：profiling、性能采集、性能分析、算子耗时、瓶颈定位、torch_npu.profiler。",
       "source": "./skills/profiling/pytorch-profiling-collection",
