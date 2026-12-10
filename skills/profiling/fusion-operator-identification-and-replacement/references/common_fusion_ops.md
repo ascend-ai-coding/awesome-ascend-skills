@@ -25,7 +25,7 @@ python3 scripts/query_torch_npu_api.py show <api_name> --full
 
 最简单、收益稳定的替换。直接替换手写 RMSNorm 的 forward。
 
-文档：https://gitcode.com/Ascend/op-plugin/blob/26.1.0/docs/zh/custom_APIs/torch_npu/（beta）torch_npu-npu_rms_norm.md
+文档：https://gitcode.com/Ascend/op-plugin/blob/b80a2fdfce8b32da11ec3647e3946417ee39c463/docs/zh/custom_APIs/torch_npu/（beta）torch_npu-npu_rms_norm.md
 
 ### 识别 pattern
 
@@ -72,7 +72,7 @@ output = torch_npu.npu_rms_norm(hidden_states, self.weight.float(), epsilon=self
 
 将 `SiLU + 门控乘法` 替换为单个融合算子。
 
-文档：https://gitcode.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/torch_npu/（beta）torch_npu-npu_swiglu.md
+文档：https://gitcode.com/Ascend/op-plugin/blob/b80a2fdfce8b32da11ec3647e3946417ee39c463/docs/zh/custom_APIs/torch_npu/（beta）torch_npu-npu_swiglu.md
 
 ### 识别 pattern
 
@@ -109,7 +109,7 @@ intermediate = torch_npu.npu_swiglu(gate_up, dim=-1)
 torch_npu.npu_rotary_mul(x, r1, r2, rotary_mode="half", rotary_matrix=None)
 ```
 
-文档：https://gitcode.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/torch_npu/torch_npu-npu_rotary_mul.md
+文档：https://gitcode.com/Ascend/op-plugin/blob/b80a2fdfce8b32da11ec3647e3946417ee39c463/docs/zh/custom_APIs/torch_npu/torch_npu-npu_rotary_mul.md
 
 ### 识别 pattern
 
@@ -143,7 +143,7 @@ output = torch_npu.npu_rotary_mul(x, cos, sin, rotary_mode='half')
 
 替换手写的 `Q@K^T → mask → softmax → @V` 为单个融合算子。
 
-文档：https://gitcode.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/torch_npu/torch_npu-npu_fusion_attention.md
+文档：https://gitcode.com/Ascend/op-plugin/blob/b80a2fdfce8b32da11ec3647e3946417ee39c463/docs/zh/custom_APIs/torch_npu/torch_npu-npu_fusion_attention.md
 
 ### 识别 pattern
 
@@ -200,7 +200,7 @@ context_layer = npu_out.flatten(2, 3).contiguous()  # (B, S, H*D)
 
 将 MoE 中"逐 expert 取 token，再各做两次 matmul"的 eager 循环替换为单次 `npu_grouped_matmul` 调用。核心思路：先按 expert 重排 token 使其连续，再以 `tokens_per_expert` 为分组依据一次完成所有 expert 的矩阵乘。
 
-文档：https://gitcode.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/torch_npu/torch_npu-npu_grouped_matmul.md
+文档：https://gitcode.com/Ascend/op-plugin/blob/b80a2fdfce8b32da11ec3647e3946417ee39c463/docs/zh/custom_APIs/torch_npu/torch_npu-npu_grouped_matmul.md
 
 ### 识别 pattern
 

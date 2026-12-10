@@ -33,7 +33,7 @@
 | Profiling 工具（msprof / MindStudio Insight） | CANN 文档 → 性能分析工具指南；MindStudio 文档 | ⚠ 同上 |
 | ACL 应用开发接口 | CANN 文档 → 应用开发（C/C++）相关分册 | ⚠ 同上 |
 | 图编译（GE）与自动融合 | CANN 文档 → 图编译引擎相关分册；MindSpore / torchair 文档 | ⚠ **自动融合规则清单官方通常不完整公开**，图模式下的融合行为需用图 dump / 开关对比实验实证，不能凭文档假设 |
-| torch_npu 接口（含融合算子） | GitCode `Ascend/op-plugin` 仓库接口文档（本 Skill `references/torch_npu/` 已内置 2026-10-10 快照，见 §5）；`Ascend/pytorch` 仓库（版本配套表 COMPATIBILITY.md） | 接口参数以此为准；本 Skill 的 `npu-fused-op-catalog.md` 是其融合算子的整理清单，表内链接为官方 commit 固定 URL |
+| torch_npu 接口（含融合算子） | GitCode `Ascend/op-plugin` 仓库接口文档（固定版本见 §5）；`Ascend/pytorch` 仓库（版本配套表 COMPATIBILITY.md） | 接口参数以此为准；本 Skill 的 `npu-fused-op-catalog.md` 是其融合算子的整理清单，表内链接为官方 commit 固定 URL |
 | CANN 开源算子 | Gitee 昇腾组织下开源算子仓库（如 cann-ops 系列） | ⚠ 仓库名与收录范围以组织页为准 |
 | MindIE（推理引擎） | 昇腾文档中心 → MindIE | 大模型推理服务化方案文档 |
 | 硬件规格（峰值算力 / 带宽 / UB 容量） | 昇腾官网产品页与数据手册（Atlas 800I A2、Atlas 300I Duo 等） | **性能估算引用峰值时以此为准，不要凭记忆填数** |
@@ -67,4 +67,3 @@ pip list | grep -Ei "vllm|transformers|mindie|atb|accelerate"   # 推理框架�
 | 文件 | 性质 | 使用注意 |
 |---|---|---|
 | `references/npu-fused-op-catalog.md` | torch_npu 公开融合算子清单（77 个，按 Attention / Norm / 通信计算 / MoE / 矩阵乘量化激活 / 损失 / 其他 七类整理），表内链接为官方 commit 固定 URL | 快照对应 op-plugin master `b80a2fdf`（2026-10-10，TorchNPU 26.2.0 发布时点）；内容随版本演进，**以官方接口文档为最终依据**；（beta）接口可能变动 |
-| `references/torch_npu/` | op-plugin 接口文档完整快照：199 个 `.md` 文档（含接口总表与各接口的"产品支持情况 / 函数原型 / 参数约束"），另有 `figures/` 目录 27 张被引用图片 | 同上快照；离线分析优先读本地副本，按 `torch_npu-<接口名>.md` 索引 |

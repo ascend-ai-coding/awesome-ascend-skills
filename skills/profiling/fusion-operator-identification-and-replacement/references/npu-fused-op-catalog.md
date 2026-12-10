@@ -7,10 +7,9 @@
 - 说明：标记为“（beta）”的接口为实验性接口，可能存在变动；标记“已废弃”的接口建议不再使用。
 
 > **版本与来源标注**（2026-10-14 核对）
-> - **文档快照**：本清单引用的接口文档来自 op-plugin 仓库（https://gitcode.com/Ascend/op-plugin）`master` 分支 commit `b80a2fdf`（2026-10-10），对应 TorchNPU `26.2.0` 发布时点；清单内 77 个接口的文档已逐一核对在该 commit 的本地副本（`references/torch_npu/`）中存在，与下文统计表合计 77 一致。
+> - **文档快照**：本清单引用的接口文档来自 op-plugin 仓库（https://gitcode.com/Ascend/op-plugin）`master` 分支 commit `b80a2fdf`（2026-10-10），对应 TorchNPU `26.2.0` 发布时点。
 > - **版本命名**：TorchNPU 产品版本（`26.x`，与 op-plugin 分支同名）与 pip 安装包版本（`2.x`，跟随 PyTorch）是两套编号。例如产品版本 26.1.0 配套安装包 `2.10.0.post4` / PyTorch 2.10.0 / CANN 9.1.0；完整映射以官方[版本配套表](https://gitcode.com/Ascend/pytorch/blob/master/COMPATIBILITY.md)为准。
-> - **本地副本**：本 Skill 已内置该快照的完整接口文档副本（`references/torch_npu/`，199 个文档，含接口总表），文件名与在线文档一致；离线分析时优先读取本地副本。
-> - **表内链接**：均指向固定 commit（`b80a2fdfce8b32da11ec3647e3946417ee39c463`，短号 `b80a2fdf`）的官方在线文档，与本 Skill 本地副本内容一致；查看最新版本请将 URL 中的完整 commit 号替换为 `master`。
+> - **表内链接**：均指向固定 commit（`b80a2fdfce8b32da11ec3647e3946417ee39c463`，短号 `b80a2fdf`）的官方在线文档；查看最新版本请将 URL 中的完整 commit 号替换为 `master`。
 > - **使用注意**：各接口在不同 TorchNPU/CANN 版本与芯片型号上的支持情况不同。评估候选时必须以接口文档"产品支持情况"章节与目标环境核实结果为准，不得仅凭本清单断言可用性。
 
 ## 统计
@@ -156,6 +155,6 @@
 
 ## 相关说明
 
-- 本清单中的接口均为 TorchNPU 对外公开接口，具体参数、约束与调用示例请跳转对应接口文档查看（本 Skill 在 `references/torch_npu/` 内置同一快照的本地副本，按 `torch_npu-<接口名>.md` 索引）。
+- 本清单中的接口均为 TorchNPU 对外公开接口，具体参数、约束与调用示例请跳转对应接口文档查看。
 - 接口的 beta 标记、产品支持情况以各接口文档页面为准。
 - 若需要查看完整接口列表，可参考 [torch_npu接口列表](https://gitcode.com/Ascend/op-plugin/blob/b80a2fdfce8b32da11ec3647e3946417ee39c463/docs/zh/custom_APIs/torch_npu/torch_npu_list.md)。
