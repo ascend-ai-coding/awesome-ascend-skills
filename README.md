@@ -273,6 +273,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | Skill | 描述 |
 |------|------|
 | [profiling-analysis](skills/profiling/profiling-analysis/SKILL.md) | Profiling 性能分析技能集：识别下发、通信、计算瓶颈 |
+| [fusion-operator-identification-and-replacement](skills/profiling/fusion-operator-identification-and-replacement/SKILL.md) | 从整网 torch_npu.profiler 数据定位小算子链，经确认后验证已有接口或自定义融合算子的精度、性能与接入方案。从整网耗时寻找融合机会时选 profiling；已明确目标算子，需要开发内核或做单算子 benchmark 时选 [ops](skills/ops/README.md)。 |
 | [request-batch-tracing](skills/profiling/request-batch-tracing/SKILL.md) | 追踪推理请求的批次、token 范围和 DP 同步轮，离线分析欠填充与长尾 |
 | [mindspeed-llm-train-profiler](skills/profiling/mindspeed-llm-train-profiler/SKILL.md) | 自动化完成 MindSpeed-LLM 训练 Profiling 数据采集 |
 | [mindspeed-mm-train-profiler](skills/profiling/mindspeed-mm-train-profiler/SKILL.md) | 自动化完成 MindSpeed-MM 多模态训练 Profiling 数据采集 |
