@@ -264,6 +264,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 |------|------|
 | [hccl-test](skills/training/hccl-test/SKILL.md) | HCCL 集合通信性能测试：带宽测试、AllReduce/AllGather 等基准测试 |
 | [torch-npu-comm-test](skills/training/torch-npu-comm-test/SKILL.md) | 通过 torch.distributed 测试通信算子性能，贴近真实训练场景 |
+| [tcpstore-debug](skills/training/tcpstore-debug/SKILL.md) | TCPStore 断连与半开连接诊断：日志时间线、跨 rank 探针、IPVS 空闲会话超时分析 |
 | [mindspeed-llm-skills](skills/training/mindspeed-llm/mindspeed-llm-pipeline/SKILL.md) | MindSpeed-LLM 环境搭建、数据预处理、权重转换、训练启动 |
 | [mindspeed-mm-skills](skills/training/mindspeed-mm/mindspeed-mm-pipeline/SKILL.md) | MindSpeed-MM 多模态训练：环境、权重、VLM、生成模型与端到端流水线 |
 | [verl-quickstart](skills/training/verl-quickstart/SKILL.md) | VERL 强化学习 quickstart：镜像选择、数据预处理、模型路径、PPO/GRPO 训练脚本 |

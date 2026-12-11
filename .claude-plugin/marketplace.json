@@ -60,6 +60,19 @@
       ]
     },
     {
+      "name": "tcpstore-debug",
+      "description": "诊断 PyTorch 分布式训练中的 TCPStore 连接失败与半开连接，覆盖 Connection reset by peer、store->get、DistNetworkError、训练初始化后长时间空闲及 Kubernetes Service/IPVS 会话超时；通过日志时间线、跨 rank ping-pong 探针和网络路径检查定位根因并给出修复验证建议。",
+      "source": "./skills/training/tcpstore-debug",
+      "category": "training",
+      "categories": [
+        "training",
+        "leaf-skill",
+        "distributed-communication",
+        "pytorch-npu",
+        "training-workflow"
+      ]
+    },
+    {
       "name": "verl-quickstart",
       "description": "Generates an executable, end-to-end VERL reinforcement learning quickstart runbook for Ascend/NPU (docker image, dataset preprocessing, model setup, main_ppo training, and examples/run_*.sh flow). Use when users mention verl, quickstart, PPO/GRPO, gsm8k, run_*.sh, Ascend, or NPU training.",
       "source": "./skills/training/verl-quickstart",
