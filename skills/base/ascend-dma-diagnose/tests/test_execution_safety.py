@@ -300,8 +300,16 @@ class ExecutionLifecycleTests(unittest.TestCase):
             return 'pid:[host]' if str(path) == '/proc/self/ns/pid' else original_readlink(path, *args, **kwargs)
         runner = execution.CaseRunner(root, topology, pmu_enabled=True)
         observer_type = execution.OwnedProcessObserver
+        proc_context = contextlib.nullcontext()
         if container_residue is not None:
             runner.container = 'unit-existing-container'
+            # The fixture represents an already exited host PID. Do not let
+            # an unrelated live /proc/999 on the test runner change that fact.
+            empty_proc = root / 'exited-host-proc'; empty_proc.mkdir()
+            native_safety_path = safety.Path
+            def proc_path(value, *args, **kwargs):
+                return empty_proc if str(value) == '/proc' and not args else native_safety_path(value, *args, **kwargs)
+            proc_context = patch.object(safety, 'Path', side_effect=proc_path)
             class IO:
                 def initialize(self):pass
                 def put_tree(self, *args):pass
@@ -327,6 +335,7 @@ class ExecutionLifecycleTests(unittest.TestCase):
              patch.object(execution.time, 'sleep'), patch.object(execution, 'stop_owned_group', side_effect=stop), \
              patch.object(execution.pmu, 'start', return_value={'unit': True}), \
              patch.object(execution, 'OwnedProcessObserver', observer_type), \
+             proc_context, \
              patch.object(execution.os, 'readlink', side_effect=readlink), \
              patch.object(execution.pmu, 'stop', side_effect=lambda _: events.append('pmu_stopped') or {'status': 'unit'}) as pmu_stop, \
              patch.object(execution, 'validate_result') as validate:
