@@ -2,13 +2,13 @@
 title: RegBase 开发指南
 purpose: 串联 RegBase 算子的需求分析、参考实现检查、Host/Kernel/UB/VF 分层、tail/mask 与同步设计。
 read_when:
-  - 需要从需求描述形成 DAV_3510 / RegBase 设计或实现方案。
+  - 需要从需求描述形成 SIMD-Regbase 设计或实现方案。
   - 需要检查 RegBase 工作流是否覆盖参考实现、分层、数据流、VF body 和审查要点。
 not_for:
   - 替代 SDK header 或真实源码做 API 签名验证。
 keywords:
   - RegBase
-  - DAV_3510
+  - SIMD-Regbase
   - design
   - workflow
 next_reads:
@@ -22,7 +22,7 @@ topic_type: guide
 
 # RegBase 开发指南
 
-这是开发 RegBase 算子的实践主线。需要从需求描述快速走到可实现的 `DAV_3510 / RegBase` 方案时使用它。
+这是开发 RegBase 算子的实践主线。需要从需求描述快速走到可实现的 SIMD-Regbase 方案时使用它。
 
 本指南刻意以真实算子代码为基础。不要把 RegBase 开发当成空白页设计。
 
@@ -162,8 +162,8 @@ private:
     TPipe* pipe_;
     GlobalTensor<float> xGm_;
     GlobalTensor<float> yGm_;
-    TQue<QuePosition::VECIN, 2> queIn_;
-    TQue<QuePosition::VECOUT, 2> queOut_;
+    TQue<QuePosition::VECIN, 1> queIn_;
+    TQue<QuePosition::VECOUT, 1> queOut_;
 };
 ```
 

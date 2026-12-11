@@ -1,218 +1,118 @@
 ---
 name: external-cannbot-model-model-infer-multi-stream
-description: 基于 PyTorch 框架的昇腾 NPU 模型推理多流整网优化技能。用于分析和实施模型的多流优化、双流、stream overlap、控核与
-  TorchAir 多流改造。先做整网模块 DAG 与模块间并行性分析，再做每个模块的算子级分析、开发调试和验收。触发场景包括：多流优化、双流、stream overlap、控核、整网
-  DAG、模块拆解、NPU 多流、TorchAir 多流、limit_core_num、多流改造调试。
-user-invocable: true
+description: NPU 多流技术知识技能。提供整网模块 / 算子 DAG 拆解、模块间与模块内并行性判断、多流候选编排派生、TorchAir(Ascend
+  IR/GE) 与 npugraph_ex/aclgraph 的多流 API 路由、切流 / 同步 / 控核实现，以及假并行（overlap_pct）排查与 Profile
+  验证等技术规则。供两类工作引用：形成多流优化候选方案，以及实施和复查多流改造。触发场景包括：多流、双流、stream overlap、控核、limit_core_num、整网
+  DAG、模块拆解、npu_stream_switch、npu_wait_tensor、TorchAir 多流、record_stream、多流假并行排查。
 original-name: model-infer-multi-stream
 synced-from: https://gitcode.com/cann/cannbot-skills
-synced-date: '2026-05-26'
-synced-commit: ac5bbd2b4cf427d011874e11f8d1e8b1bef66eda
+synced-date: '2026-12-11'
+synced-commit: 267f44b414b6b8c1b91776d7465ecaa1d46fe624
 license: UNKNOWN
 ---
 
-# NPU 多流整网优化技能
+> CANNBot 路径约定：`executor/`、`models/`、`docs/` 等框架路径及仓库根执行的命令，均相对实际的 cann-recipes-infer 工作目录（默认安装在目标项目的 `cann-recipes-infer/`）；独立部署使用目标模型工程。技能资源相对当前 `SKILL.md` 所在目录。
 
-面向本仓库的 NPU 多流整网优化任务，按“分析 → 开发调试 → 验收”推进。优先参考仓库内已有案例、代码模式和官方 API 索引。
+# NPU 多流技术知识
 
-## 概述
+本技能提供多流方案的分析、实现和验证方法；候选取舍、轮次推进与性能数据采集由调用方组织。
 
-本技能解决的是**整网多流优化**。
+它支持两类工作：
 
-工作主线固定如下：
+- **方案分析**：结合模型代码与 profiling，识别多流机会，提出值得验证的编排候选。
+- **实施 / 复查**：实现多流方案，包括选择执行路径、切流、同步和控核，并验证是否实际并行。
 
-1. 先拆整网模块，画模块级 DAG，判断**模块与模块**哪些能并行。
-2. 再对**每个模块**拆算子，画模块内算子 DAG，判断模块内哪些算子能并行。
-3. 在依赖关系明确后再做多流开发、调试和验收。
+## 使用入口
 
-分析和实施结果统一落到：
+| 任务 | 参考章节 | 要点 |
+| --- | --- | --- |
+| 多流方案分析 | 下文「方案分析」一节 + [`references/module-decomposition.md`](references/module-decomposition.md) + [`references/plan-detail-fragment.md`](references/plan-detail-fragment.md) | 按任务范围拆模块 / 算子 → 判断并行性 → 派生有实质差异的编排 |
+| 多流方案实施 | 下文「实施」一节 + [`references/api-routing.md`](references/api-routing.md) | 承接方案与依赖分析，按执行路径切流 / 同步 / 控核 |
+| 多流方案复查与调试 | 下文「调试与验证」一节 + [`references/timeline-overlap-check.md`](references/timeline-overlap-check.md) + [`references/plan-detail-fragment.md`](references/plan-detail-fragment.md) | 验证实际重叠与时延收益，按问题类型排查 |
 
-`multi-stream-analysis/<network_or_case_name>.md`
+产出包括可共享的**方向级分析**（模块 / 算子 DAG 与并行性判断，模板见 [`references/module-decomposition.md`](references/module-decomposition.md)）和**各方案细节**（流分组、GE 风险及实施后的实测，模板见 [`references/plan-detail-fragment.md`](references/plan-detail-fragment.md)）。各方案引用共享分析。
 
-报告结构使用 [`references/report-template.md`](references/report-template.md)。
+## 核心原则
 
-## 重要原则
-
-- **先整网后局部**：先回答整网主路径和模块间并行性，再进入模块内算子。
-- **模块级目标明确**：模块拆解的目标是判断**模块与模块**哪些可并行。
-- **每个模块都要下钻**：第二层要对每个模块都补齐算子清单、算子 DAG 和模块内并行性结论。
-- **同步必须显式**：多流改造必须有清晰的 `event` / `wait` / `wait_stream` / `wait_tensor` 关系。
-- **开关必须可关闭**：多流路径要保留 enable 开关和原始回退路径，方便调试与验收。
+- **按实际时间线验证并行**：结合算子落流、`Start Time(us)` 和 `Duration(us)` 检查预期分支的执行重叠，再对比时延收益。测量口径见 [`references/timeline-overlap-check.md`](references/timeline-overlap-check.md)。
+- **按任务范围拆解**：全局候选发现先看代表性完整 decoder layer 的模块关系；指定模块或已有方案围绕目标及其生产者、消费者、共享状态和通信依赖分析，按并行性判断需要下钻算子。
+- **开关必须可关闭**：多流路径要保留 enable 开关和原始回退路径，便于调试、复查及停用优化路径。
 - **先证明正确，再追性能**：先验证依赖、功能和精度，再看 overlap 和时延收益。
-- **overlap 不等于收益**：出现拖尾、资源争抢、host bound、shape 劣化时，要继续评估控核、和图模式限制。
-- **不要混抄案例**：必须先确定当前模型的执行模式，再选一套主 API 路径，不要把 eager 和 graph 风格混着套。
-- **调试优化最优编排**：优化点分流编排不唯一，调试时要多尝试不同的编排，选择性能最优方案。
-- **官方约束优先看上游 docs/zh**：先读对应路径的 `multi_stream.md`，只有在 overlap 正确但出现资源争抢、拖尾或卡死风险时，再读同路径的 `limit_cores.md`。
-- **开发与调试穿插进行**：开发与调试穿插进行，关注算子/模块是否在对应流上，cube/vector的利用率（核数/占用时间）。
-- **使用profiler agent调试**：当profiler agent存在时，使用profiler agent确认性能收益和资源使用情况。当profiler agent不存在时，自行加打印判断。
+- **overlap 不等于收益**：出现拖尾、资源争抢、host bound、shape 劣化时，overlap 真实成立也可能不降 wall，要继续评估控核和图模式限制。
 
 ## 执行路径定界
 
-开始前先确认当前代码走哪条多流路径：
+分析时确认当前执行模式及多流约束，实施时按对应 API 路径接入，见 [`references/api-routing.md`](references/api-routing.md)。
 
-- `torchair.CompilerConfig()` + `torchair.get_npu_backend()` + GE 图模式：走 Ascend IR 路径。先看 `cann-recipes-infer/docs/zh/ascend_ir/features/advanced/multi_stream.md`，需要控核时再看 `cann-recipes-infer/docs/zh/ascend_ir/features/advanced/limit_cores.md`。
-- `torch.compile(..., backend="npugraph_ex")`：走 npugraph_ex / aclgraph 路径。先看 `cann-recipes-infer/docs/zh/npugraph_ex/advanced/multi_stream.md`，需要控核时再看 `cann-recipes-infer/docs/zh/npugraph_ex/advanced/limit_cores.md`。
-- 不要把 Ascend IR 的图内 API 和 aclgraph 的显式 stream API 混写到同一套实现里。
-- GE 图模式通常通过 `CompilerConfig` 和 `get_npu_backend()` 定界，不要把 `torch.compile(mode=...)` 当成当前主入口写法。
-- `npugraph_ex` 路径本质上是显式 stream / event / 生命周期管理；如果代码已经是这套风格，优先顺着现有实现继续，不要强改成 TorchAir 图内表达。
+这里的 Ascend IR 指 TorchAir 的 GE 图模式路径。
 
-## 工作流程
+- `torchair.CompilerConfig()` + `torchair.get_npu_backend()`：走 **Ascend IR / GE 图模式** 路径。
+- `torch.compile(..., backend="npugraph_ex")`：走 **npugraph_ex / aclgraph** 路径。
 
-### 第一步：分析
+## 方案分析
 
-**profiler agent**
-当profiler agent存在时，可以通过profiler agent获取以下信息：
-- 提出模块拆解方案，向profiler agent获取模块内的算子序列及对应代码片段
+详细规则及完整模板见 [`references/module-decomposition.md`](references/module-decomposition.md)：
 
-1. 先读取 [`references/report-template.md`](references/report-template.md)，在 `cann-recipes-infer/docs/common/multi-stream-analysis/<model_name>` 下创建或更新结果文件。
-2. 按 [`references/module-decomposition-spec.md`](references/module-decomposition-spec.md) 完成整网模块拆解：
-   - 确定分析阶段是 `prefill` 还是 `decode`
-   - 产出整网模块清单、依赖清单、Mermaid 模块 DAG
-   - 输出模块级并行性结论，统一使用“主串行链 / 可并行组 / 待验证组 / 建议流分组”
-3. 对**每个模块**继续做算子级拆解：
-   - 产出模块内算子清单、依赖清单、Mermaid 算子 DAG
-   - 输出模块内并行性结论，仍使用分组式描述
-4. 可以根据模型结构参考案例，选案例时先读 [`examples/README.md`](examples/README.md)，按其中的“快速选型表”进入最接近的模式。
+1. **拆模块、画模块级 DAG、判模块间并行**：在分析范围内沿子网络 / 通信 / 状态 / 同步 / 资源边界拆成语义完整、输入输出明确、可独立讨论调度的模块；标注依赖类型（`data` / `state` / `event` / `collective_order`），据此把模块对判成 `serial` / `parallel_candidate` / `parallel_pending_validation`。
+2. **按需拆算子、画算子 DAG、判模块内并行**：需要判断模块内分流或细化依赖、资源占用时，沿计算 / 通信 / 同步 / 状态边界拆，识别可并行的算子和需要保持的依赖边。
+3. **派生候选编排**：把共享同一输入、彼此无 `data` 依赖的模块 / 算子看成一个集合，按集合划分思考分流。结合并行对象、流分组、汇合点、tag 粒度或跨阶段 overlap，提出并行安排或收益假设有实质差异的候选。
 
-### 第二步：开发
+计算与通信串行且等待明显时，可评估独立 micro-batch 的流水，结合切分后的算子效率与 host 开销判断收益。已有 KVCache offload 或分离式部署时，检查搬运 / 通信与本地独立计算的重叠窗口，核对读写边界、带宽与额外 buffer / clone 开销。
 
-1. 先根据当前使用的图模式后端确定适配路径：
-   - 使用 `torchair.CompilerConfig()` + `torchair.get_npu_backend()`：走 Ascend IR / GE 图模式路径
-   - 使用 `torch.compile(..., backend="npugraph_ex")`：走 `npugraph_ex` / aclgraph 路径
-2. 开启多流表达：
-   - Ascend IR / GE 图模式：优先用 `npu_stream_switch`
-   - `npugraph_ex` / aclgraph：优先用 `torch.npu.Stream()` + `torch.npu.stream()`
-3. 添加时序控制：
-   - Ascend IR / GE 图模式：优先用 `npu_wait_tensor`，已有 tagged event 风格时沿用 `npu_tagged_event_*`
-   - `npugraph_ex` / aclgraph：优先用 `torch.npu.Event()`、`record_event()`、`wait_event()`
-4. 显式 stream 路径要单独检查内存生命周期：
-   - 如果短生命周期 tensor 会被其他 stream 继续消费，补 `record_stream()`
-   - 模型权重、常驻 cache 这类长生命周期对象一般不需要补
-5. 优先做**最小可验证 overlap**：
-   - 只改一个明确的并行点
-   - 先补同步，再扩大并行窗口
-   - 先保留原路径和 enable 开关
-6. 若 overlap 已成立但仍有明显拖尾，再评估：
-   - Ascend IR / GE 图模式：`limit_core_num` 或全局 `config.ge_config.aicore_num`
-   - `npugraph_ex` / aclgraph：`torch.npu.npugraph_ex.scope.limit_core_num`
-   - `set_stream_limit` / `get_stream_limit`
-7. 在放大改动前先做一次最小验证：
-   - 对比单流和多流 baseline
-   - 用 profiler 确认是否真的出现 overlap，而不是逻辑上分流但执行仍串行
-8. 所有开发决策回写结果 md：写清流分组、同步点、开关、回退路径和预期收益。
+按当前模型结构和执行模式，查询 cannbot-knowledge 中同框架、同阶段的多流部署样例，如共享专家、Attention 前处理、KVCache 异步搬运或 micro-batch 通信计算流水。
 
-### 第三步：调试
+常见派生维度见 [`references/module-decomposition.md`](references/module-decomposition.md)；同一编排的控核等配置调优记录在对应方案内。
 
-**profiler agent**
-当profiler agent存在时，可以通过profiler agent获取以下信息：
-- 获取某模块的算子序列和算子对应耗时
-- 获取某个算子的详细运行信息（cube/vector占用核数，MTE2/MTE3/Cube/Vector耗时等）
-- 获取某个模块每个流的运行情况
-- 获取某个模块的运行耗时
-确保调试过程中及时从profile数据获取确定信息，不靠猜。
+**GE 调度风险**：检查副流输出在主流上的消费者及其前处理；若等待被放到原本可并行的主流计算之前，可能使两条分支串行。设计时明确依赖与汇合位置，实施后核对编译后的落流和时间线。
 
-如果多流编排方式不唯一，多尝试不同的编排方式，选择性能最优的方案。调试时按下面 4 类问题分开处理，不要混在一起排查：
+## 实施
 
-1. **依赖错误 / 同步错误**
-   - 重点检查事件记录、等待顺序、跨流汇合点、共享状态写入次序
-   - 典型现象：读到未完成结果、死等、结果偶发错误
-2. **精度或功能异常**
-   - 先对比优化前基线，再按 `prefill/decode → 模块 → 算子` 缩小范围
-   - 判断是否是多流引入的状态时序问题，而不是算子本身问题
-3. **性能无收益**
-   - 重点看 shape 变化、task 数量增加、host bound、带宽争抢、流间资源抢占、拖尾
-   - 先判断是否是 Cube 资源本来就已基本吃满，再决定是否继续评估控核或缩小 overlap 范围
-4. **图模式 / runtime 限制**
-   - 重点看 graph break、图模式 API 约束、stream 语义差异、运行时不支持
-   - graph 场景优先按 TorchAir 路径排查，不要回退成 eager 思路硬套
-5. **aclgraph 生命周期错误**
-   - 重点检查短生命周期 tensor 是否跨流继续使用、是否遗漏 `record_stream()`
-   - 典型现象：结果偶发错误、数据踩踏、段错误或异常内存问题
+承接已有方案与依赖分析，对照当前代码及 [`references/api-routing.md`](references/api-routing.md) 确认执行路径、仓库封装及切流、同步、控核约束。
 
-### 第四步：验收
+1. **先做最小可验证实现**：按方案设置流与汇合点，完成必要同步，保留原路径和 enable 开关。
+2. **显式 stream 路径检查内存生命周期**：短生命周期 tensor 若被其他 stream 继续消费，补 `record_stream()`；模型权重、常驻 cache 这类长生命周期对象一般不需要。
+3. **根据实测调整编排与资源**：结合等待位置、资源争抢和拖尾调整同步位置或控核配置；核数结合目标硬件与实测调整。
+4. **验证后再扩大改动**：用 profiler 检查实际落流与 overlap；充分预热后，在同负载下多次对比单流 / 多流时延，取稳定运行的中位数。
 
-验收必须至少覆盖下面 4 类，并把结果回写报告：
+## 调试与验证
 
-1. **功能验收**
-   - 多流 enable 前后输出一致
-   - 开关关闭后原路径可正常运行
-2. **同步验收**
-   - 汇合点前后无缺失等待
-   - 共享状态、KVCache、通信结果没有读写乱序
-3. **性能验收**
-   - 记录优化前后关键时延、吞吐或单步耗时，确认确实有 overlap 和时延改善
-   - 确认优化点之外的算子或模块耗时没有劣化
-   - 如果无收益，要明确是实现问题还是场景不适合
-4. **Profile 验收**
-   - 确认确实存在 overlap，而不是逻辑上分流但执行上仍串行
-   - 确认关键拖尾是否已缩短，是否出现新的空洞或资源争抢
+按现象选择排查方向：
 
-## API 选型规则
+1. **依赖错误 / 同步错误**：重点查事件记录、等待顺序、跨流汇合点、共享状态写入次序；典型现象是读到未完成结果、死等、结果偶发错误。
+2. **精度 / 功能异常**：先对比优化前基线，再按 `prefill/decode → 模块 → 算子` 缩小范围，判断是不是多流引入的状态时序问题，而不是算子本身的问题。
+3. **性能无收益**：结合落流、执行时间线与资源占用定位：
 
-### eager / patch 风格
+   - **3a 未按预期切流**：检查执行阶段、enable 开关和切流上下文是否实际生效，并核对编译后的算子落流。
+   - **3b 主副流重叠不足**：按 [`references/timeline-overlap-check.md`](references/timeline-overlap-check.md) 检查执行区间、等待链和资源占用；GE 路径还需核对前处理算子的调度位置，再调整分流集合与汇合点。
+   - **3c 已有重叠但 wall 无收益**：看 shape 变化、task 数增加、host bound、带宽与核资源争抢、拖尾。资源判断结合实际核配置与 pipeline 利用率；跨流 tensor 较大时关注 `TransData` / `BroadcastTo` / `MemSet` 的耗时变化。
+4. **图模式 / runtime 限制**：按当前后端核对 graph break、图捕获 API 约束及 stream 语义。
+5. **aclgraph 生命周期错误**：重点查短生命周期 tensor 是否跨流继续使用、是否遗漏 `record_stream()`；典型现象是结果偶发错误、数据踩踏、段错误或异常内存问题。
 
-优先使用：
+具体性能字段及 GE 重排、同步阻塞、跨流内存问题的排查经验，按 profiler 版本和执行模式查询 cannbot-knowledge。
 
-- `torch.npu.Stream()`
-- `record_event()`
-- `wait_event()`
-- `wait_stream()`
+**现象 → 下一步技术方向**：
 
-适用场景：
+| 现象 | 技术方向 |
+| --- | --- |
+| 改造点之外的 TransData / BroadcastTo / MemSet wall 显著上升 | 结合 shape 和调度变化核对额外搬运或 GE 重排；缩小副流、换集合划分，或先做算子合并让分流单元更独立 |
+| 副流已落 side stream，但 layer wall 几乎不变 | 检查实际重叠、等待位置与资源占用，再决定调整分流集合、汇合点或资源分配 |
+| 主流出现新空洞 / 拖尾，副流已提前结束 | 核对等待与汇合位置；必要时调整汇合点，或将具备并行条件的下游算子安排到副流继续执行 |
+| 主 / 副流 cube 利用率叠加高于单流，但 wall 没降 | 结合核占用与算子耗时核对争抢；评估资源互补的集合划分，如 cube 与 vector / memory 路径组合 |
+| 多流后某个原本未关注的 Cast / Reshape / DynamicQuant 位置变化 | 核对该算子的依赖、等待和耗时，再决定是否将其纳入候选集并调整分流集合 |
 
-- patch 形态改造
-- 现有代码已经显式使用 `torch.npu.current_stream()`
-- runtime 不走 TorchAir 图内多流表达
+**Profile 验证要点**：
 
-### graph / TorchAir 风格
+1. **Stream ID 落点检查**：副流算子的 `stream_id` 确实落到目标 stream、没被 GE 挪回主流；异常时按 3a 排查。
+2. **overlap_pct 时间线验证**：按 [`references/timeline-overlap-check.md`](references/timeline-overlap-check.md) 计算实际执行重叠，并结合关键路径与 wall 变化判断收益。
+3. 控核场景下按算子 Core 类型检查核配置是否生效，结合同时段的 Cube / Vector 利用率和耗时变化判断资源争抢。
+4. 检查汇合点新增的 `EVENT_WAIT` 或空闲区间，判断等待位置对关键路径的影响。
+5. 跨流 tensor 名称和维度与设计一致，没把大 tensor 搬运变成新瓶颈。
 
-优先使用：
-
-- `npu_stream_switch`
-- `npu_wait_tensor`
-- `npu_record_tagged_stream`
-- `npu_tagged_event_wait`
-
-适用场景：
-
-- `ge_graph` / TorchAir 多流表达
-- 代码已经显式使用 scope / tagged event 风格
-- 需要把同步关系表达在图内
-
-### 拖尾与资源问题
-
-出现“已 overlap 但收益不稳定”时，再评估：
-
-- `limit_core_num`
-- `torch_npu.set_stream_limit`
-- `torch_npu.get_stream_limit`
-
-使用顺序：
-
-1. 先确认依赖和 overlap 正确
-2. 再看是否存在拖尾或资源争抢
-3. 最后再引入控核、stream limit 或预取
-
-详细路由见 [`references/api-routing.md`](references/api-routing.md)。
-
-## 实施检查清单
-
-- 已确认当前实现走的是 Ascend IR / GE 还是 `npugraph_ex`
-- 已确认存在真实可并行分支，而不是把串行链路硬拆成多流
-- 已把跨流依赖显式表达清楚，而不是依赖隐式同步
-- 显式 stream 路径里，短生命周期 tensor 的跨流使用已检查 `record_stream()`
-- overlap 已经成立后，才继续评估控核、stream limit 或预取
-- 已通过 baseline 和 profiler 确认优化方向成立
+**功能 / 同步复查要点**：enable 前后输出一致、开关关闭后原路径正常；汇合点前后无缺失等待，共享状态 / KVCache / 通信结果没有读写乱序。
 
 ## 参考文档索引
 
-按需读取。
-
-- **整网模块拆解规范**：
-  [`references/module-decomposition-spec.md`](references/module-decomposition-spec.md)
-- **文档与 API 路由**：
-  [`references/api-routing.md`](references/api-routing.md)
-- **案例总入口与选型表**：
-  [`examples/README.md`](examples/README.md)
-- **固定报告模板**：
-  [`references/report-template.md`](references/report-template.md)
+- **模块 / 算子拆解与候选派生（方向级分析产物结构）**：[`references/module-decomposition.md`](references/module-decomposition.md)
+- **多流 Plan 方案细节片段（Plan 自由块结构）**：[`references/plan-detail-fragment.md`](references/plan-detail-fragment.md)
+- **多流 / 控核 API 路由**：[`references/api-routing.md`](references/api-routing.md)
+- **overlap 时间线复盘（执行重叠与收益）**：[`references/timeline-overlap-check.md`](references/timeline-overlap-check.md)

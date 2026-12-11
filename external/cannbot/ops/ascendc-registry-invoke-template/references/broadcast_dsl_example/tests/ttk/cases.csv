@@ -1,0 +1,5 @@
+testcase_name,api_name,tensor_view_shapes,tensor_dtypes,tensor_formats,scalar_dtypes,scalar_data_ranges,attributes,input_data_ranges,precision_tolerances,absolute_precision,tensor_view_strides,tensor_view_offsets,tensor_storage_shapes,output_tensor_indexes,remark
+broadcast_dsl_1x128,aclnnBroadcastDsl,"((1,128),(128,),(1,128))","('float32',)",,,,,,,,,,,2,single row
+broadcast_dsl_64x128,aclnnBroadcastDsl,"((64,128),(128,),(64,128))","('float32',)",,,,,,,,,,,2,64 rows
+broadcast_dsl_7x1000,aclnnBroadcastDsl,"((7,1000),(1000,),(7,1000))","('float32',)",,,,,,,,,,,2,irregular width
+broadcast_dsl_64x16384,aclnnBroadcastDsl,"((64,16384),(16384,),(64,16384))","('float32',)",,,,,,,,,,,2,N=16384 maximum
