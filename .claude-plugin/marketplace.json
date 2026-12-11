@@ -270,6 +270,18 @@
       ]
     },
     {
+      "name": "decode-min-concurrency",
+      "description": "Calculate the minimum concurrency per Decode instance in disaggregated inference from a TPOT limit and per-GPU throughput target, and check KV cache capacity.",
+      "source": "./skills/inference/decode-min-concurrency",
+      "category": "inference",
+      "categories": [
+        "inference",
+        "leaf-skill",
+        "model-serving",
+        "performance-analysis"
+      ]
+    },
+    {
       "name": "pure-decode-slo-tuning",
       "description": "Tune Ascend pure-decode capacity under an SLO using measured speculative acceptance rates, synthetic KV benchmarks, and concurrency search to confirm compliant throughput.",
       "source": "./skills/inference/pure-decode-slo-tuning",

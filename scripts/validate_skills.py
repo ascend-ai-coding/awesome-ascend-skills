@@ -19,10 +19,18 @@ def parse_frontmatter(content: str) -> tuple[dict, str]:
     body = content[end_match.end() + 3 :]
 
     frontmatter = {}
-    for line in frontmatter_str.strip().split("\n"):
-        if ":" in line:
-            key, value = line.split(":", 1)
-            frontmatter[key.strip()] = value.strip()
+    key = None
+    for line in frontmatter_str.splitlines():
+        if not line.strip():
+            continue
+        if line[0].isspace():
+            if key == "description":
+                frontmatter[key] = f"{frontmatter[key]} {line.strip()}".strip()
+            continue
+        key, separator, value = line.partition(":")
+        if separator:
+            value = value.strip()
+            frontmatter[key] = "" if key == "description" and re.fullmatch(r"[|>][+-]?", value) else value
 
     return frontmatter, body
 
@@ -341,4 +349,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")
     main()
