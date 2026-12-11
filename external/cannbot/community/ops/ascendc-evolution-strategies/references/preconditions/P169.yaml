@@ -1,0 +1,27 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P169
+description: TileLang DSL int4/int8 量化 GEMM 的硬约束与链路（nibble 打包、int32 L0C 累积、GM workspace + UB per-channel scale + CAST_RINT 落盘）适用性。
+
+strategy_meta:
+  id: "P169"
+  slug: "P169_tilelang_int4_quant_matmul"
+  title: "P169: TileLang int4/int8 量化 GEMM（ascendc-only nibble 打包 + int32 L0C 累积 + UB per-channel scale + CAST_RINT）"
+  bottlenecks: [mte2_stall, memory_bound]
+  op_families: [matmul, quantization]
+  conflicts_with: []
+  synergizes_with: [P48, P49, P128]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: false
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p169_tilelang_int4_quant_matmul.md"

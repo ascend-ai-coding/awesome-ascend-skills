@@ -1,0 +1,5 @@
+testcase_name,api_name,tensor_view_shapes,tensor_dtypes,tensor_formats,scalar_dtypes,scalar_data_ranges,attributes,input_data_ranges,precision_tolerances,absolute_precision,tensor_view_strides,tensor_view_offsets,tensor_storage_shapes,output_tensor_indexes,remark
+reduce_dsl_1x64,aclnnReduceDsl,"((1,64),(1,))","('float32',)",,,,,,,,,,,1,"single row, one tile"
+reduce_dsl_64x128,aclnnReduceDsl,"((64,128),(64,))","('float32',)",,,,,,,,,,,1,"64 rows, two tiles per row"
+reduce_dsl_5x127,aclnnReduceDsl,"((5,127),(5,))","('float32',)",,,,,,,,,,,1,tail tile (127 = 64 + 63)
+reduce_dsl_128x8192,aclnnReduceDsl,"((128,8192),(128,))","('float32',)",,,,,,,,,,,1,N=8192 maximum
