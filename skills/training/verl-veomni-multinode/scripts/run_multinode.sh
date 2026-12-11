@@ -128,6 +128,7 @@ python3 -m verl.trainer.main_ppo \
     trainer.total_training_steps=100 \
     model_engine=veomni \
     trainer.val_before_train=False \
+    "$@" \
     2>&1 | tee "$LOG_FILE"
 
 echo "log: $LOG_FILE"
