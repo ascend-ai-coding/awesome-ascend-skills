@@ -8,6 +8,7 @@
 - [`atc-model-converter/`](atc-model-converter/)：ATC 模型转换与 OM 推理
 - [`vllm-ascend/`](vllm-ascend/)：vLLM-Ascend 推理引擎与部署指南
 - [`vllm-ascend-server/`](vllm-ascend-server/)：vLLM 推理服务启动、配置与健康检查
+- [`fp8-kv-runtime-triage/`](fp8-kv-runtime-triage/SKILL.md)：FP8 KV cache 跨环境回退与算子匹配失败排查
 - [`vllm-bench-serve/`](vllm-bench-serve/)：vLLM 在线性能压测与自动寻优
 - [`ascend-pure-p-slo-tuning/`](ascend-pure-p-slo-tuning/)：纯 Prefill 的并行拓扑、并发和服务参数寻优
 - [`pure-decode-slo-tuning/`](pure-decode-slo-tuning/)：纯 Decode 的真实接受率测量、假 KV 压测与容量确认

@@ -245,6 +245,18 @@
       ]
     },
     {
+      "name": "fp8-kv-runtime-triage",
+      "description": "排查昇腾 NPU 推理服务迁移后 FP8 KV cache 路径回退、Cannot find binary for op 和 attention 调用签名不匹配。根据日志和 Profiling 确认实际路径，并核对 worker 算子包和反量化入参。",
+      "source": "./skills/inference/fp8-kv-runtime-triage",
+      "category": "inference",
+      "categories": [
+        "inference",
+        "leaf-skill",
+        "model-serving",
+        "quantization"
+      ]
+    },
+    {
       "name": "vllm-bench-serve",
       "description": "Interactive online benchmark orchestrator for vLLM inference services using `vllm bench serve`; supports single benchmarks, batch execution, result aggregation, and auto-optimization for concurrency/throughput under TTFT, TPOT, P99 and success-rate SLO constraints.",
       "source": "./skills/inference/vllm-bench-serve",
