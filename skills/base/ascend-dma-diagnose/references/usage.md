@@ -9,7 +9,7 @@
 下面是首次安装到默认 `~/.codex/skills` 的简便方式；设置了 `CODEX_HOME` 时使用 `$CODEX_HOME/skills`。这里只提供命令，不会自动安装软件或修改本机 skill。目标已有同名目录时先比对并保留自己的改动。
 
 ```bash
-git clone --single-branch --branch codex/ascend-dma-diagnose-upstream \
+git clone --single-branch --branch feature/ascend-dma-diagnose \
   https://github.com/easiercloud/awesome-ascend-skills.git awesome-ascend-skills-dma
 cd awesome-ascend-skills-dma
 codex_skills_dir="${CODEX_HOME:-$HOME/.codex}/skills"
