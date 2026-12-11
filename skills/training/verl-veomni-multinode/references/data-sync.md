@@ -20,7 +20,7 @@
 scp -r /home/<user>/<模型名> root@<子节点IP>:/home/<user>/
 
 # 或 rsync（支持断点续传，适合大文件）
-rsync -avP /home/<user>/<模型名>/ root@<子节点IP>:/home/<user>/<模型名>/
+rsync -avP --delete /home/<user>/<模型名>/ root@<子节点IP>:/home/<user>/<模型名>/
 ```
 
 ## 3. 同步数据集
