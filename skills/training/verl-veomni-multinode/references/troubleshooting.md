@@ -44,6 +44,28 @@ telnet <主节点IP> 6766
 ip route get <主节点IP> | head -1
 ```
 
+### 防火墙端口要求
+
+Ray 集群需要以下端口在节点间互通，防火墙需放行：
+
+| 端口 | 用途 | 说明 |
+|------|------|------|
+| 6766 | Ray GCS | 主节点固定 |
+| 8260 | Ray Dashboard | 主节点固定 |
+| 10000-19999 | Ray worker 通信 | 可通过 `RAY_MIN_WORKER_PORT` / `RAY_MAX_WORKER_PORT` 配置 |
+| 60000-60100 | HCCL host 通信 | 可通过 `HCCL_HOST_SOCKET_PORT_RANGE` 配置 |
+| 61000-61100 | HCCL NPU 通信 | 可通过 `HCCL_NPU_SOCKET_PORT_RANGE` 配置 |
+
+```bash
+# 放行端口示例（openEuler/firewalld）
+firewall-cmd --add-port=6766/tcp --permanent
+firewall-cmd --add-port=8260/tcp --permanent
+firewall-cmd --add-port=10000-19999/tcp --permanent
+firewall-cmd --add-port=60000-60100/tcp --permanent
+firewall-cmd --add-port=61000-61100/tcp --permanent
+firewall-cmd --reload
+```
+
 ### 主节点等待子节点超时
 
 - 确认 `NNODES` 设置正确

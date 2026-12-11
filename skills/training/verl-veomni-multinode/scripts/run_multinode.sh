@@ -11,6 +11,7 @@
 #   bash run_multinode.sh trainer.total_training_steps=1 trainer.val_before_train=False
 
 set +x
+set -o pipefail
 cd /verl
 
 source /usr/local/Ascend/ascend-toolkit/set_env.sh 2>/dev/null || source /usr/local/Ascend/cann-9.2.1/set_env.sh 2>/dev/null
