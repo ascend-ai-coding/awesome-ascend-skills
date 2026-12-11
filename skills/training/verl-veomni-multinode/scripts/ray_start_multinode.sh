@@ -16,7 +16,7 @@ NNODES="${NNODES:-2}"
 NPUS_PER_NODE="${NPUS_PER_NODE:-8}"
 MASTER_ADDR="${MASTER_ADDR:?请设置 MASTER_ADDR 为主节点 IP}"
 SOCKET_IFNAME="${SOCKET_IFNAME:?请设置 SOCKET_IFNAME 为当前节点通信网卡}"
-TRAIN_SH="${TRAIN_SH:-/home/z30069617/run_multinode.sh}"
+TRAIN_SH="${TRAIN_SH:-/home/$USER/run_multinode.sh}"
 # ====== 配置结束 ======
 
 # 清理上次残留的 Ray 进程（仅在容器内）

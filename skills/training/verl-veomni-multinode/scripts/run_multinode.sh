@@ -22,10 +22,12 @@ NPUS_PER_NODE="${NPUS_PER_NODE:-8}"
 
 MODEL_TYPE="${MODEL_TYPE:-moe}"
 
-MODEL_PATH="${MODEL_PATH:-/home/z30069617/Qwen3-30B-A3B}"
-TRAIN_FILE="${TRAIN_FILE:-/home/z30069617/gsm8k/train.parquet}"
-TEST_FILE="${TEST_FILE:-/home/z30069617/gsm8k/test.parquet}"
-CHECKPOINT_DIR="${CHECKPOINT_DIR:-/home/z30069617/checkpoint}"
+USER_HOME="${USER_HOME:-/home/$USER}"
+MODEL_PATH="${MODEL_PATH:-$USER_HOME/Qwen3-30B-A3B}"
+TRAIN_FILE="${TRAIN_FILE:-$USER_HOME/gsm8k/train.parquet}"
+TEST_FILE="${TEST_FILE:-$USER_HOME/gsm8k/test.parquet}"
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-$USER_HOME/checkpoint}"
+LOG_FILE="${LOG_FILE:-$USER_HOME/multinode_train.log}"
 
 # 并行策略
 EP="${EP:-16}"
@@ -126,6 +128,6 @@ python3 -m verl.trainer.main_ppo \
     trainer.total_training_steps=100 \
     model_engine=veomni \
     trainer.val_before_train=False \
-    2>&1 | tee /home/z30069617/multinode_train.log
+    2>&1 | tee "$LOG_FILE"
 
-echo "log: /home/z30069617/multinode_train.log"
+echo "log: $LOG_FILE"
