@@ -136,10 +136,10 @@ npx skills add https://github.com/ascend-ai-coding/awesome-ascend-skills -s '*'
 
 | 安装包 | 适合谁 | 包含内容 |
 |------|------|------|
-| `ascend-base` | 所有新同学 | 基础环境、服务器连接、容器环境、设备检查、硬件诊断、虚拟化与 PyTorch NPU 基础能力 |
+| `ascend-base` | 所有新同学 | 基础环境、服务器连接、容器环境、设备检查、硬件诊断、环境体检、虚拟化与 PyTorch NPU 基础能力 |
 | `ascend-inference` | 推理、模型转换、服务部署 | ATC、vLLM-Ascend、vLLM 服务部署、在线压测、ais-bench、量化、Diffusers、Wan 适配 |
 | `ascend-training` | 训练、通信、MindSpeed-LLM、MindSpeed-MM、VERL | HCCL、torch 通信测试、MindSpeed-LLM/MM 全流程、VERL quickstart、VERL msprobe 精度采集 |
-| `ascend-profiling` | Profiling 采集、性能分析 | Profiling 分析、MindSpeed-LLM/MM 训练 Profiling 采集、通用 torch_npu Profiling 采集、MFU 分析 |
+| `ascend-profiling` | Profiling 采集、性能分析 | Profiling 分析、MindSpeed-LLM/MM 训练 Profiling 采集、msprof 命令行采集、通用 torch_npu Profiling 采集、MFU 分析 |
 | `ascend-ops` | 算子开发、迁移、调优 | AscendC、op-plugin、Triton-Ascend 迁移、算子基准测试 |
 | `ascend-ai-for-science` | AI for Science 专项用户 | AI for Science 总入口及其子技能 |
 
@@ -230,6 +230,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | Skill | 描述 |
 |------|------|
 | [npu-smi](skills/base/npu-smi/SKILL.md) | NPU 设备管理：健康状态查询、温度/功耗监控、固件升级、虚拟化配置、证书管理 |
+| [ascend-env-doctor](skills/base/ascend-env-doctor/SKILL.md) | 环境一致性体检：驱动/固件/CANN/torch_npu 版本收集、配套一致性判断、环境类故障定位 |
 | [ascend-docker](skills/base/ascend-docker/SKILL.md) | Docker 容器配置：NPU 设备映射、卷挂载、开发环境隔离 |
 | [torch_npu](skills/base/torch_npu/SKILL.md) | PyTorch 昇腾扩展：环境检查、部署指引、PyTorch 迁移到 NPU |
 | [remote-server-guide](skills/base/remote-server-guide/SKILL.md) | 远程服务器连接：SSH 认证、容器连接、远程执行、文件传输与故障排查 |
@@ -277,6 +278,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | [mindspeed-llm-train-profiler](skills/profiling/mindspeed-llm-train-profiler/SKILL.md) | 自动化完成 MindSpeed-LLM 训练 Profiling 数据采集 |
 | [mindspeed-mm-train-profiler](skills/profiling/mindspeed-mm-train-profiler/SKILL.md) | 自动化完成 MindSpeed-MM 多模态训练 Profiling 数据采集 |
 | [pytorch-profiling-collection](skills/profiling/pytorch-profiling-collection/SKILL.md) | 基于 torch_npu.profiler 的通用训练/推理脚本 Profiling 采集（非 MindSpeed 场景） |
+| [msprof-collection](skills/profiling/msprof-collection/SKILL.md) | msprof 命令行 Profiling 采集：不改源代码，适用于 vLLM 服务、第三方程序、C/C++ 应用 |
 | [npu-op-benchmark](skills/ops/npu-op-benchmark/SKILL.md) | 昇腾 NPU 算子性能基准测试 |
 
 ### 算子开发与迁移

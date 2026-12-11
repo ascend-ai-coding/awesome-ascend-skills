@@ -5,6 +5,7 @@
 当前 `skills/base/` 已承载真实 skill 目录；请按下面链接进入对应 skill 开发：
 
 - [`npu-smi/`](npu-smi/)：设备查询、健康状态、温度/功耗、固件与虚拟化
+- [`ascend-env-doctor/`](ascend-env-doctor/)：驱动/固件/CANN/torch_npu 版本体检与配套一致性判断
 - [`ascend-docker/`](ascend-docker/)：容器环境与设备映射
 - [`torch_npu/`](torch_npu/)：PyTorch 昇腾扩展、环境检查与迁移指引
 - [`remote-server-guide/`](remote-server-guide/)：远程服务器 SSH、容器连接、文件传输与故障排查

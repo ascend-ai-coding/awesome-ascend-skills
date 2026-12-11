@@ -9,6 +9,18 @@
   },
   "plugins": [
     {
+      "name": "ascend-env-doctor",
+      "description": "昇腾 NPU 环境一致性体检技能。一次性收集驱动、固件、CANN、torch_npu 版本与环境变量配置，检查版本配套一致性和设备可见性，定位 undefined symbol、device not found、bitfile mismatch 等环境类故障。Use for environment consistency checks, version pairing validation, and diagnosing environment-related failures on Ascend NPU.",
+      "source": "./skills/base/ascend-env-doctor",
+      "category": "base",
+      "categories": [
+        "base",
+        "leaf-skill",
+        "environment-setup",
+        "device-management"
+      ]
+    },
+    {
       "name": "npu-smi",
       "description": "Huawei Ascend NPU npu-smi command reference. Use for device queries (health, temperature, power, memory, processes, ECC), configuration (thresholds, modes, fan), firmware upgrades (MCU, bootloader, VRD), virtualization (vNPU), and certificate management.",
       "source": "./skills/base/npu-smi",
@@ -366,6 +378,7 @@
       "strict": false,
       "skills": [
         "./skills/base/npu-smi",
+        "./skills/base/ascend-env-doctor",
         "./skills/base/ascend-docker",
         "./skills/base/torch_npu",
         "./skills/base/remote-server-guide",
@@ -459,6 +472,7 @@
         "./skills/profiling/profiling-analysis/profiling-analysis-roofline",
         "./skills/profiling/mindspeed-llm-train-profiler",
         "./skills/profiling/mindspeed-mm-train-profiler",
+        "./skills/profiling/msprof-collection",
         "./skills/profiling/pytorch-profiling-collection",
         "./skills/profiling/training-mfu-calculator"
       ],
@@ -1123,6 +1137,17 @@
         "leaf-skill",
         "performance-analysis",
         "model-serving"
+      ]
+    },
+    {
+      "name": "msprof-collection",
+      "description": "使用 CANN 自带的 msprof 命令行工具采集昇腾 NPU Profiling 数据，适用于无法修改源代码的场景：vLLM 推理服务进程、第三方推理程序、C/C++ 应用、已固化的启动脚本。产出 ASCEND_PROFILER_OUTPUT 目录（step_trace_time.csv、kernel_details.csv 等），可直接衔接 profiling-analysis 做瓶颈分析。Use for code-free profiling collection via the msprof CLI.",
+      "source": "./skills/profiling/msprof-collection",
+      "category": "profiling",
+      "categories": [
+        "profiling",
+        "leaf-skill",
+        "performance-analysis"
       ]
     },
     {
