@@ -258,6 +258,30 @@
       ]
     },
     {
+      "name": "ascend-pure-p-slo-tuning",
+      "description": "Tune Ascend pure-prefill capacity under an SLO by searching parallel topologies, concurrency and serving parameters, then confirming the selected configuration on the full workload.",
+      "source": "./skills/inference/ascend-pure-p-slo-tuning",
+      "category": "inference",
+      "categories": [
+        "inference",
+        "leaf-skill",
+        "benchmarking",
+        "performance-analysis"
+      ]
+    },
+    {
+      "name": "pure-decode-slo-tuning",
+      "description": "Tune Ascend pure-decode capacity under an SLO using measured speculative acceptance rates, synthetic KV benchmarks, and concurrency search to confirm compliant throughput.",
+      "source": "./skills/inference/pure-decode-slo-tuning",
+      "category": "inference",
+      "categories": [
+        "inference",
+        "leaf-skill",
+        "benchmarking",
+        "performance-analysis"
+      ]
+    },
+    {
       "name": "inferencex-report",
       "description": "Automatically fetch InferenceX benchmark data and generate daily performance reports for LLM inference on various hardware (NVIDIA, AMD, etc.). Supports email delivery, data change detection, and 8k1k sequence length performance analysis. Use when needing to track LLM inference performance trends, compare hardware configurations, or monitor benchmark updates.",
       "source": "./skills/inference/inferencex-report",
@@ -447,6 +471,17 @@
         "performance-analysis",
         "benchmarking",
         "mfu-analysis"
+      ]
+    },
+    {
+      "name": "torch-op-validation",
+      "description": "按昇腾算子精度标准 2.1 验证 PyTorch 和 TorchNPU 算子，使用 ATK 执行与复现，输出功能、精度、内存、性能和确定性报告。",
+      "source": "./skills/ops/torch-op-validation",
+      "category": "ops",
+      "categories": [
+        "ops",
+        "leaf-skill",
+        "benchmarking"
       ]
     },
     {
@@ -1088,6 +1123,18 @@
         "performance-analysis",
         "training-workflow",
         "environment-setup"
+      ]
+    },
+    {
+      "name": "request-batch-tracing",
+      "description": "采集和分析昇腾 NPU 推理的请求批次轨迹。用于追踪变长请求在 Prefill、Decode 或混合批次中实际计算的 token 范围，定位欠填充、请求长尾和 DP 轮次失衡，并从 JSONL 生成离线 HTML 报告。接入时按目标框架适配执行边界。",
+      "source": "./skills/profiling/request-batch-tracing",
+      "category": "profiling",
+      "categories": [
+        "profiling",
+        "leaf-skill",
+        "performance-analysis",
+        "model-serving"
       ]
     },
     {

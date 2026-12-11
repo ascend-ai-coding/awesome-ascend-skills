@@ -247,6 +247,8 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | [vllm-ascend](skills/inference/vllm-ascend/SKILL.md) | vLLM 推理引擎：离线批推理、OpenAI 兼容 API、量化模型服务、分布式推理 |
 | [vllm-ascend-server](skills/inference/vllm-ascend-server/SKILL.md) | vLLM 推理服务部署：模型发现、量化检测、张量并行、graph/eager 模式、健康检查 |
 | [vllm-bench-serve](skills/inference/vllm-bench-serve/SKILL.md) | vLLM 在线性能压测与自动寻优：单次、批量、SLO 约束下搜索最优并发吞吐 |
+| [ascend-pure-p-slo-tuning](skills/inference/ascend-pure-p-slo-tuning/SKILL.md) | 昇腾纯 Prefill SLO 寻优，验证并行拓扑、并发和服务参数 |
+| [pure-decode-slo-tuning](skills/inference/pure-decode-slo-tuning/SKILL.md) | 昇腾纯 Decode SLO 寻优，结合真实接受率和假 KV benchmark 确认容量 |
 | [msmodelslim-quant](skills/inference/msmodelslim/msmodelslim-quant/SKILL.md) | msmodelslim 已验证模型量化流程：环境检查、方案查询、容器部署与量化执行 |
 | [ais-bench](skills/inference/ais-bench/SKILL.md) | AI 模型评估工具：精度评估、性能压测、Function Call |
 | [diffusers-ascend-skills](skills/inference/diffusers-ascend/diffusers-ascend-pipeline/SKILL.md) | Diffusers 环境、权重准备与推理 |
@@ -272,6 +274,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 |------|------|
 | [profiling-analysis](skills/profiling/profiling-analysis/SKILL.md) | Profiling 性能分析技能集：识别下发、通信、计算瓶颈 |
 | [fusion-operator-identification-and-replacement](skills/profiling/fusion-operator-identification-and-replacement/SKILL.md) | 从整网 torch_npu.profiler 数据定位小算子链，经确认后验证已有接口或自定义融合算子的精度、性能与接入方案。从整网耗时寻找融合机会时选 profiling；已明确目标算子，需要开发内核或做单算子 benchmark 时选 [ops](skills/ops/README.md)。 |
+| [request-batch-tracing](skills/profiling/request-batch-tracing/SKILL.md) | 追踪推理请求的批次、token 范围和 DP 同步轮，离线分析欠填充与长尾 |
 | [mindspeed-llm-train-profiler](skills/profiling/mindspeed-llm-train-profiler/SKILL.md) | 自动化完成 MindSpeed-LLM 训练 Profiling 数据采集 |
 | [mindspeed-mm-train-profiler](skills/profiling/mindspeed-mm-train-profiler/SKILL.md) | 自动化完成 MindSpeed-MM 多模态训练 Profiling 数据采集 |
 | [pytorch-profiling-collection](skills/profiling/pytorch-profiling-collection/SKILL.md) | 基于 torch_npu.profiler 的通用训练/推理脚本 Profiling 采集（非 MindSpeed 场景） |
@@ -284,6 +287,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | [ascendc](skills/ops/ascendc/SKILL.md) | AscendC 算子端到端开发（ascend-kernel 自定义算子）：环境→工程初始化→两级 tiling 设计→用例→op_host/op_kernel 代码生成与框架注册→编译调试→接口文档→精度评估与精度调试→torch_npu.profiler 性能评估→性能优化→代码检视（自包含模板/脚本/样例） |
 | [ascend-opplugin](skills/ops/ascend-opplugin/SKILL.md) | op-plugin 环境安装与 torch_npu 自定义算子接入 |
 | [triton-ascend-migration](skills/ops/triton-ascend-migration/SKILL.md) | GPU/CUDA Triton 算子迁移到 Triton-Ascend |
+| [torch-op-validation](skills/ops/torch-op-validation/SKILL.md) | PyTorch / TorchNPU 算子五类测试、2.1 精度验收与 ATK 失败复现，输出 CSV / HTML；[使用示例与报告图解](skills/ops/torch-op-validation/references/walkthrough.md) |
 
 ### 工程知识与专项方向
 
