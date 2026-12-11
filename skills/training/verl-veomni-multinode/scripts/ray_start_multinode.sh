@@ -26,7 +26,8 @@ RAY_MAX_WORKER_PORT="${RAY_MAX_WORKER_PORT:-19999}"
 pkill -9 -f "verl.trainer" 2>/dev/null || true
 pkill -9 -f vllm 2>/dev/null || true
 ray stop --force 2>/dev/null || true
-rm -rf /tmp/ray
+RAY_TMP="${RAY_TMPDIR:-/tmp/ray}"
+rm -rf "${RAY_TMP}"
 sleep 2
 
 # 多机环境变量
