@@ -61,6 +61,19 @@
       ]
     },
     {
+      "name": "verl-veomni-multinode",
+      "description": "VERL multi-node RL training environment sync and cluster launch on Ascend NPU. Syncs container image, data and weights to worker nodes, generates multi-node training scripts, and launches Ray cluster. Use when users mention verl multinode, multi-node, ray cluster, ray start, nnodes, multi-node training, or image sync.",
+      "source": "./skills/training/verl-veomni-multinode",
+      "category": "training",
+      "categories": [
+        "training",
+        "leaf-skill",
+        "reinforcement-learning",
+        "distributed-communication",
+        "training-workflow"
+      ]
+    },
+    {
       "name": "rl-msprobe",
       "description": "Automates verl msprobe precision dump workflows on Ascend/NPU: training profiler (global_profiler + precision_debugger stages), rollout inference dump (vLLM/SGLang), and train-inference consistency (engine patch + PROMPTS_ONLY). Use when users mention verl dump, msprobe, precision_debugger, rollout dump, or train-inference consistency.",
       "source": "./skills/training/rl-msprobe",
@@ -429,6 +442,7 @@
         "./skills/training/mindspeed-llm/mindspeed-llm-weight-prep",
         "./skills/training/mindspeed-llm/mindspeed-llm-training",
         "./skills/training/verl-quickstart",
+        "./skills/training/verl-veomni-multinode",
         "./skills/training/rl-msprobe",
         "./skills/training/mindspeed-mm/mindspeed-mm-pipeline",
         "./skills/training/mindspeed-mm/mindspeed-mm-env-setup",
