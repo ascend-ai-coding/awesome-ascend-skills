@@ -1,7 +1,7 @@
 name: Ascend DMA skill
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main, 'feature/**']
     paths:
       - 'skills/base/ascend-dma-diagnose/**'
       - '.github/workflows/ascend-dma-diagnose.yml'
