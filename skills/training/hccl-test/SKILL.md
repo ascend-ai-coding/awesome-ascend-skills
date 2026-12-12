@@ -20,7 +20,7 @@ HCCL性能测试工具用于测试HCCL（Huawei Collective Communication Library
 
 - **适用场景**：分布式训练场景下的集合通信性能测试
 - **源码位置**：`${INSTALL_DIR}/tools/hccl_test`
-- **支持版本**：CANN 8.3.RC1, CANN 8.5, CANN 25.RC
+- **支持版本**：CANN 8.3.RC1, CANN 8.5, CANN 25.RC, CANN 9.2.x（A5 实测）
 
 ### 支持的产品型号
 
@@ -30,6 +30,7 @@ HCCL性能测试工具用于测试HCCL（Huawei Collective Communication Library
 | Atlas A2 训练系列产品 | 32K | - |
 | Atlas A3 训练系列产品/Atlas A3 推理系列产品 | 32K | AlltoAll/AlltoAllV 最大 8K |
 | Atlas 300I Duo 推理卡 | - | - |
+| Ascend 950（A5） | 以现场实测为准 | 8 卡/机；实测 4 机 32P / 8 机 64P，算子以现场 `bin/` 为准（实测 11 个） |
 
 ### 核心算子（推荐测试）
 
@@ -303,12 +304,19 @@ data_size      avg_time(us)    alg_bandwidth(GB/s)    check_result
 ...
 ```
 
+A5 / CANN 9.2.x 实测为**管道分隔**格式，解析器两种都支持：
+
+```
+data_size(Bytes): | aveg_time(us): | alg_bandwidth(GB/s): | check_result:
+1024              | 62.36          | 0.01642              | success
+```
+
 | 字段 | 说明 |
 |------|------|
 | `data_size` | 单个 NPU 上参与集合通信的数据量（Bytes） |
 | `avg_time` | 集合通信算子执行耗时（us） |
 | `alg_bandwidth` | 算法带宽（GB/s），计算方式：集合通信数据量/耗时 |
-| `check_result` | 结果校验标识：success/failed/NULL |
+| `check_result` | 结果校验标识：success/failed/NULL。`NULL` 表示未开启校验（`-c 0`）或溢出，**不视为通过**；`success` 只表示数据校验通过，带宽达标需现场基线 |
 
 ### 6.2 结果解析
 
@@ -318,6 +326,9 @@ data_size      avg_time(us)    alg_bandwidth(GB/s)    check_result
 
 # 输出 Markdown 表格
 ./scripts/parse-hccl-result.py output.log -f markdown
+
+# 机器可读 JSON（含 success/failed/NULL 计数与判定）
+./scripts/parse-hccl-result.py output.log --json
 ```
 
 ---
@@ -351,6 +362,15 @@ data_size      avg_time(us)    alg_bandwidth(GB/s)    check_result
 - **通信网卡**：enp189s0f0
 - **MPI**：MPICH 3.2.1
 
+### 7.3 A5 / Ascend 950 多机实测
+
+| 规模 | 算子 | 数据量 | 结果 |
+|------|------|--------|------|
+| 4 机 × 8 卡 = 32P | 5 个核心算子 | 1K → 1G | 全档 `success` |
+| 8 机 × 8 卡 = 64P | 现场 `bin/` 全部 11 个 | 1K → 1G | 全档 `success` |
+
+A5 现场 `bin/` 含 `alltoallvc`，变长算子（AllGatherV / AlltoAllV / ReduceScatterV）均可正常出数，与 7.1 中 910B3 的结论不同；算子清单与 Rank 上限以现场为准，不要跨机型外推。
+
 ---
 
 ## 8. Common Issues
@@ -370,6 +390,8 @@ data_size      avg_time(us)    alg_bandwidth(GB/s)    check_result
 | gethostbyname failed | 主机名无法解析 | 配置 /etc/hosts |
 | retcode: 7 | 残余进程干扰 | 执行清理命令：`mpirun -f hostfile -n 16 pkill -9 -f "all_reduce_test"` |
 | retcode: 5 | 变长参数配置错误 | AllGatherV/ReduceScatterV 需要特殊参数配置 |
+| retcode: 4（A5 多机全 rank 建链失败） | 未指定建链网卡 / 协议族，或 CANN 路径不是各节点宿主机都存在 | 导出 `HCCL_SOCKET_FAMILY=AF_INET`、`HCCL_SOCKET_IFNAME=<训练网网卡名>`，`ASCEND_DIR` 用宿主机公共路径 |
+| 解析器提示 `No HCCL test results found`（A5） | 输出为管道分隔格式 | 使用本仓库当前版本 `parse-hccl-result.py`（同时支持两种格式） |
 
 ### 8.3 其他注意事项
 
@@ -411,7 +433,13 @@ data_size      avg_time(us)    alg_bandwidth(GB/s)    check_result
 ```bash
 # 一键多机测试（自动前置检查 + 测试）
 ./scripts/multi-node-test.sh --nodes 175.99.1.2,175.99.1.3 --npus 8 --mode full
+
+# A5 多机：全量算子 + 自定义数据量 + 指定训练网网卡
+./scripts/multi-node-test.sh --nodes <node1_ip>,<node2_ip>,<node3_ip>,<node4_ip> --npus 8 \
+  --ops all --data-args "-b 1K -e 1G -f 2" --socket-ifname <iface>
 ```
+
+`--ops <list|all>` 指定算子清单（`all` 为 A5 实测 11 个，不存在的二进制自动跳过），`--data-args` 自定义 `-b/-e/-f/-i`，`--socket-ifname` 导出 `HCCL_SOCKET_IFNAME`。脚本会自动导出 A5 多机建链所需环境变量（`HCCL_SOCKET_FAMILY=AF_INET` 等），并用解析器判定结果（`NULL` 不再视为通过）。
 
 ---
 
