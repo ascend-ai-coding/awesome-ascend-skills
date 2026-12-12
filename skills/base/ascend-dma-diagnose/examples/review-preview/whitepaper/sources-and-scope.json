@@ -1,0 +1,38 @@
+{
+  "title": "950DT公开规格能力示意",
+  "source_url": "https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf",
+  "checked_at": "2026-12-12",
+  "source_date_meaning": "access date; no publication date inferred",
+  "source_pages": [
+    10,
+    12,
+    13,
+    14,
+    15
+  ],
+  "inputs": "Official public whitepaper only; no private HTML specifications or collected topology imported",
+  "topology_status": "not_measured",
+  "unknown": [
+    "host CPU",
+    "DDR/NUMA",
+    "root buses",
+    "IOM/IIO",
+    "PCIe switch wiring",
+    "NIC/NVMe",
+    "device count",
+    "rank/BDF",
+    "negotiated PCIe link",
+    "DMA bandwidth"
+  ],
+  "renderer": "Graphviz",
+  "renderer_command": [
+    "dot",
+    "-Tsvg"
+  ],
+  "renderer_stderr": "",
+  "limitations": [
+    "Port capabilities share resources and are not simultaneously additive",
+    "Variant options are not assigned to a real installed SKU",
+    "This is a conceptual capability graph, not a server PCIe tree"
+  ]
+}
