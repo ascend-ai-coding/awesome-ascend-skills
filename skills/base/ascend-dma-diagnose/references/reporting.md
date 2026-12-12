@@ -9,6 +9,9 @@
 | `dma_bandwidth.html` / `.csv` / `.md` | 独立宽表：按机器和测试条件比较各 logical rank |
 | `device-map.csv` / `.md` | rank、physical ID、BDF、PCI 祖先链、CPU/NUMA 与 I/O 单元归属 |
 | `bandwidth-details.csv` / `.md` | 每卡状态、请求/验证字节量和原始 sample/receipt 路径 |
+| `topology-interconnect.svg` / `.html` / `.json` | 整机互联总图、分区图册与来源索引；同设备多视图引用不累计数量 |
+| `topology-fabric.svg`、`fabric.json` | NPU 工具报告的 UB/HCCS/SYS 等逻辑关系矩阵，保留原始 token 与未知项 |
+| `io-*.svg` / `.dot`、`io-drawing.json` | 网卡、NVMe 按根总线分区绘图，包含完整 PCIe 祖先链、接口速率、驱动和型号 |
 | `topology-machine.svg` / `.dot` | 用 Graphviz 绘制的 CPU 起始整机 I/O 图，以及可编辑源图 |
 | `topology-machine-detail.svg` / `.dot` | 网卡/NVMe 与 NPU 全部关键设备逐节点展开；大图可缩放查看 |
 | `topology.svg`、`topology-overview.svg` | 完整 PCI 树与概览；完整树保留每个 function 和直接父子边 |
@@ -135,3 +138,15 @@ python3 scripts/dma.py report --run runs/dma-full \
 3. 逻辑归属、推断、已采集、未知和合成数据能一眼区分；IOM/IIO 名称与方向必须有型号适配和校准证据。
 4. 报告每项结论串起怀疑、可区分预期、实验、原始结果、决策与限制；未定位到的内部层级仍标未知。
 5. 私有报告不进入公开 PR。公开回归只用独立虚构的 fixtures；不能把真实机器改名、抹 IP 后当作合成样例。发布前按 [publication.md](publication.md) 检查内容和历史。
+
+## 整机互联图如何达到可读的架构图效果
+
+先看 `topology-interconnect.html`：NPU 主链、逻辑互联矩阵、网卡/存储路径各自分区，每个设备可沿 BDF 与根端口对应。下载的 `topology-interconnect.svg` 是同一批分区的完整总图；报告内可一键导出 PNG。子图保留原尺寸 SVG，避免为把所有 function 挤在一排而缩成小字。
+
+网卡分区标出 interface、网络端口 Mb/s 和驱动；PCIe 分别标 current/max 代际、lane，不能把网络端口速率当作 PCIe 速率。NVMe 标出控制器与型号。多 function 仍逐一保留，分支不代表独立物理插卡或独立物理链路。CPU/桥在多页出现是同一设备的视图引用。
+
+`collect` 自动保存 `npu-smi info -t topo` 的命令和原始 stdout。矩阵按明确 logical ID 与已核验 BDF 对应，UB/HCCS 与 SYS/PCI 路径分色；不对称、缺行或身份不明确时保持未知。该矩阵显示逻辑访问关系，不能单独证明具体 UB switch、物理端口、lane 或全连接布线。
+
+物理机箱、刀片、slot、外部交换机/网线、UB 端口 map 需要额外的 BMC/FRU、厂家文档或明确采集。用户提供架构图可借鉴分层、图例和信息布局，不能把那台机器的连接关系套到被测机上。公开规格图与实机路径图分别标注来源。
+
+旧归档可提供同机的补充逻辑拓扑 JSON：`python3 scripts/dma.py report --run RUN --fabric-capture CAPTURE.json`。输入包含 `schema_version` 为 `1.0`、与归档一致的 `host`、`command` 为 `["npu-smi","info","-t","topo"]`、带时区的 ISO `collected_at`、整数 `exit_code: 0` 和完整 `stdout`；可加 `stdout_sha256` 与 `capture_scope` 说明读取区间。文件最大 8 MiB，stdout 最大 1 MiB。先在目标机执行原命令并保留真实输出，不能编造采集时间或成功状态。输入另存 `fabric-source.json`，保留原 topology/receipt；来源、采集时刻与哈希进入图的证据索引。

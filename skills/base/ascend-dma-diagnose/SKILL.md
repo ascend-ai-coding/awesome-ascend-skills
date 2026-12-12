@@ -41,6 +41,8 @@ python3 scripts/dma.py run --out runs/dma --cards all \
 
 默认只使用已有环境，不保存认证信息，不自动安装软件、提权或修改驱动。连接或部署条件缺失时给出明确准备步骤；只有已获得授权的环境配置才可继续执行。安装、单卡、重跑和完整参数见 [usage.md](references/usage.md)。
 
+完成后先打开 `runs/dma/dma_bandwidth.html`，按每行条件比较各卡；`runs/dma/report.html` 提供拓扑、实验判断和证据。原始记录、CSV、命令与复现脚本一起保存在该目录及 `bundle.zip`，无需从报告截图整理数据。已有归档只需执行 `python3 scripts/dma.py report --run RUN` 即可重建表和图。
+
 ## 诊断工作流
 
 1. **确认可测试范围。** 发现实际设备数和 runtime logical ID↔physical ID↔BDF。多芯片、非连续物理 ID、部分可见或重排无法确证时，要求明确的 device map，禁止按 BDF 排序造 rank。区分整机设备数与本次选择数。
@@ -69,7 +71,7 @@ python3 scripts/dma.py run --out runs/dma --cards all \
 ## 三组交付
 
 1. 独立 `dma_bandwidth.csv`、`dma_bandwidth.md`、`dma_bandwidth.html`：每行是机器 × solo/并发 × 方向 × pinned/pageable，每列 `cardN_GBs` 对应实际 logical ID。沿用测试包的宽表布局；缓冲区、迭代、预热、重复次数保留在行内。BDF / CPU / NUMA / IOM/IIO 另存 `device-map.csv`，状态和字节量见 `bandwidth-details.csv`。原长表 `bandwidth.csv` 继续提供。表格由随包 Python 代码生成，不手抄数值、不用模型临时拼表。
-2. `topology-machine.svg` 用专门画图工具 **Graphviz dot** 绘制：CPU 在第一层，I/O / RootBus / 端口居中，NPU 在下层，层数服从实测桥链。主图按 CPU/根总线标出 NIC/NVMe 精确 BDF 清单，另附它们逐设备展开图。交付可编辑 DOT、完整 `topology.svg`、概览图及 `topology-evidence.md`；完整树不丢节点，分组公开精确成员，命令可追到 stdout/stderr 与哈希。缺少 Graphviz 时保留 DOT、标明后备图；在有 Graphviz 的报告机重渲染后再交付正式整机图。
+2. `topology-machine.svg` 用专门画图工具 **Graphviz dot** 绘制：CPU 在第一层，I/O / RootBus / 端口居中，NPU 在下层，层数服从实测桥链。主图按 CPU/根总线标出 NIC/NVMe 精确 BDF 清单，另附它们逐设备展开图。`topology-interconnect.svg/.html` 把 NPU 链、UB/HCCS 逻辑矩阵、网卡和存储完整路径分区组合，可整图导出 PNG；接口名/网络速率、PCIe current/max、NVMe 型号分别标注。交付可编辑 DOT、完整 `topology.svg`、概览图及 `topology-evidence.md`；完整树不丢节点，分组公开精确成员，命令可追到 stdout/stderr 与哈希。缺少 Graphviz 时保留 DOT、标明后备图；在有 Graphviz 的报告机重渲染后再交付正式整机图。
 3. 离线 `report.html`：怀疑 → 区分性实验 → 证据 → 决策 → 限制；结论分 measured/derived/inferred/unknown。仓内 replay 只提供独立构造的合成样例，必须标记 synthetic_fixture 和非实测；合成数据不进入真实硬件因果确认。
 
 报告的表头、分组、画图、规格来源和导出用法见 [reporting.md](references/reporting.md)。报告保留算力各精度、HBM、CPU/DDR/NUMA、架构/缓存/调度、互联/组网/RAS、单卡与整机口径及来源日期。采集不到的规格显示未知；需要补充时使用带来源的 `--hardware-profile`，不能把产品示意图当实测连接。

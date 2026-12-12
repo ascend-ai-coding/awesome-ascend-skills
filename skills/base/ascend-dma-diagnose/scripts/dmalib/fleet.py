@@ -13,6 +13,7 @@ import functools
 import hashlib
 import html
 import io
+import ipaddress
 import json
 import math
 from pathlib import Path, PurePosixPath
@@ -55,11 +56,15 @@ def normalize_hosts(value):
     if not isinstance(hosts, list) or not hosts:
         raise ValueError("hosts must be a nonempty JSON array or {hosts:[...]}")
     result, seen = [], set()
-    allowed = {"id", "ssh", "workdir", "transport_argv", "container", "env_script", "cards", "python", "device_map"}
+    allowed = {"id", "ssh", "workdir", "transport_argv", "container", "env_script", "cards", "python", "device_map", "machine_ip"}
     for raw in hosts:
         if not isinstance(raw, dict) or set(raw) - allowed:
             raise ValueError("Host entry contains unknown fields; credentials are not supported")
         host = dict(raw)
+        if "machine_ip" in host:
+            if not isinstance(host["machine_ip"], str):
+                raise ValueError("machine_ip must be a literal IPv4 or IPv6 address")
+            host["machine_ip"] = str(ipaddress.ip_address(host["machine_ip"]))
         ident = host.get("id")
         if not isinstance(ident, str) or not IDENTIFIER.fullmatch(ident) or ident in seen:
             raise ValueError("Each host needs a unique safe id")

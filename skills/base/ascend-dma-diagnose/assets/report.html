@@ -26,6 +26,10 @@
 {{FOCUS_TEMPLATES}}
 <p class="fine-print">整机 I/O 使用 Graphviz 按 CPU、I/O/根总线、桥端口、NPU 分层，保留全部 NPU 的真实祖先链；NIC/NVMe 在按 CPU/根总线分组的清单中列出精确 BDF，清单框表示库存归属。{{DETAILED_DRAWING}}。CPU / RootBus 虚线是逻辑归属；实线与 switch 内部点线都保留 sysfs 直接父子关系。点击设备进入端点细页；<a href="topology-machine.svg" download>下载整机 I/O SVG</a>。完整树保留全部设备与原始父子边；查找省略成员会自动打开全树。内部桥层级不能据此合并物理 ASIC。未采集的 IOM/IIO 和互联连接保持未知。</p>
 {{GROUPS}}
+<div class="interconnect-heading"><h3>网卡、UB 与存储互联分区</h3><p><a href="topology-interconnect.html">打开完整互联图册 ↗</a> · <a href="topology-interconnect.svg" download>下载合成总图 SVG</a> · <button type="button" id="export-interconnect-png">导出完整互联 PNG</button></p></div>
+<p class="quiet">各分区共享同一套 CPU/BDF 身份，可沿根端口和桥逐级对应。PCIe、网络端口和 UB 逻辑关系使用独立图例；外部线缆、槽位或物理 UB 端口只在有证据时确认。</p>
+{{INTERCONNECT_VIEWS}}
+<template id="interconnect-template">{{INTERCONNECT_TEMPLATE}}</template>
 <details class="details-box"><summary>完整设备清单与逐节点原始证据（{{PCI_COUNT}} functions）</summary><div class="device-list">{{DEVICES}}</div></details>
 </section>
 <section id="hardware"><div class="section-heading"><div><div class="eyebrow">HARDWARE / SPECIFICATIONS</div><h2>算力、内存、互联与整机配置</h2></div><a href="hardware-profile.md">资料与来源 ↗</a></div>{{HARDWARE_PROFILE}}</section>

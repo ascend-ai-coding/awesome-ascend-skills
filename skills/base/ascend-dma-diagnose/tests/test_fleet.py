@@ -81,6 +81,16 @@ class FakeTransport:
 
 
 class FleetTests(unittest.TestCase):
+    def test_display_ip_is_explicit_and_does_not_change_transport(self):
+        for address in ("192.0.2.88", "2001:db8::17"):
+            host=fleet.normalize_hosts([dict(id="fixture",ssh="existing-alias",machine_ip=address)])[0]
+            self.assertEqual(host["machine_ip"],address)
+            self.assertEqual(host["ssh"],"existing-alias")
+        for address in ("existing-alias",100,None):
+            with self.assertRaises(ValueError):
+                fleet.normalize_hosts([dict(id="fixture",ssh="existing-alias",machine_ip=address)])
+
+
     def setUp(self):
         FakeTransport.instances = {}; FakeTransport.fail_host = None
 

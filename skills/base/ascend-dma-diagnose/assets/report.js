@@ -119,9 +119,10 @@
     link.href = url; link.download = name; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function exportImage(png) {
-    const source = active().querySelector('svg');
+  function exportImage(png, providedSource) {
+    const source = providedSource || active().querySelector('svg');
     if (!source) return;
+    const exportView = providedSource ? 'interconnect' : current;
     const svg = source.cloneNode(true);
     svg.style.transform = '';
     const width = parseFloat(source.getAttribute('width')), height = parseFloat(source.getAttribute('height'));
@@ -130,7 +131,7 @@
     style.textContent = document.querySelector('head style').textContent;
     svg.insertBefore(style, svg.firstChild);
     const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml;charset=utf-8'});
-    if (!png) { download(blob, 'topology-' + current + '.svg'); return; }
+    if (!png) { download(blob, 'topology-' + exportView + '.svg'); return; }
     const url = URL.createObjectURL(blob), image = new Image();
     image.onload = () => {
       try {
@@ -140,7 +141,7 @@
         canvas.width = Math.max(1, Math.ceil(width * ratio)); canvas.height = Math.max(1, Math.ceil(height * ratio));
         const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(image,0,0,canvas.width,canvas.height);
-        canvas.toBlob(result => { if(result) download(result, 'topology-' + current + '.png'); }, 'image/png');
+        canvas.toBlob(result => { if(result) download(result, 'topology-' + exportView + '.png'); }, 'image/png');
       } catch (error) { status.textContent = 'PNG 导出失败，请下载 SVG：' + error.message; }
       finally { URL.revokeObjectURL(url); }
     };
@@ -149,6 +150,9 @@
   }
   document.getElementById('export-svg').addEventListener('click', () => exportImage(false));
   document.getElementById('export-png').addEventListener('click', () => exportImage(true));
+  document.getElementById('export-interconnect-png').addEventListener('click', () => {
+    exportImage(true, document.getElementById('interconnect-template').content.querySelector('svg'));
+  });
   if (pages.length) setRoot(0);
   setView('machine');
   if(location.hash) openDetails(location.hash.slice(1));

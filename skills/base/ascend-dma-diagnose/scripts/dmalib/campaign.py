@@ -143,13 +143,16 @@ def reproduce_kit(out,replay=False):
     script.write_text('\n'.join(lines)+'\n');script.chmod(0o755)
 
 
-def render_run(out, *, hardware_profile_path=None):
+def render_run(out, *, hardware_profile_path=None, fabric_capture_path=None):
     from .report import render
     out=Path(out);topology=read_json(out/'topology.json');results=load_results(out)
     if hardware_profile_path is not None:
         from .hardware_profile import load_profile
         supplied=load_profile(hardware_profile_path,topology)
         atomic_json(out/'hardware-profile-source.json',supplied)
+    if fabric_capture_path is not None:
+        from .fabric import load_capture
+        atomic_json(out/'fabric-source.json',load_capture(fabric_capture_path,topology))
     code=read_json(out/'code-inspection.json') if (out/'code-inspection.json').exists() else {}
     analysis=analyze(topology,results,evidence=code.get('matches',[]))
     if code.get('warnings'):analysis['limitations'].extend(code['warnings'])

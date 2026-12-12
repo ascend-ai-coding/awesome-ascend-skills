@@ -213,9 +213,11 @@ def model(topology, *, detailed=False):
         kind = d.get("kind") or "other"
         role = ROLE_NAMES.get(d.get("role"), d.get("role") or "PCI function")
         ids = mappings[bdf]
+        runtime_names = list(dict.fromkeys(v["name"] for v in ids if isinstance(v.get("name"), str) and v["name"].strip()))
+        display_name = " / ".join(runtime_names) if kind == "npu" and runtime_names else d.get("name")
         short_role = {"root_port": "CPU root port", "switch_upstream": "PCIe switch up", "switch_downstream": "PCIe switch down"}.get(d.get("role"), kind.upper() + " · " + role)
         heading = ("NPU rank " + "/".join(str(v.get("logical_id", "?")) for v in ids)) if ids else short_role
-        lines = [heading, bdf, _label_lines(d.get("name") or "name unknown"),
+        lines = [heading, bdf, _label_lines(display_name or "name unknown"),
                  "current " + link_text(d.get("link") or {}),
                  "max " + link_text(d.get("link") or {}, True),
                  "Socket " + _text(socket_of(bdf)) + " · NUMA " + _text(d.get("numa_node"))]

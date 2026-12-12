@@ -294,7 +294,8 @@ def collect(out, *, sysfs_root=Path("/sys"), host=None, device_map=None):
     commands = {name: journal.capture(argv, name) for name, argv in (
         ("lspci", ["lspci", "-Dnnvv"]), ("lspci-tree", ["lspci", "-Dtv"]),
         ("lscpu", ["lscpu", "-J"]), ("npu-info", ["npu-smi", "info"]),
-        ("npu-map", ["npu-smi", "info", "-m"]))}
+        ("npu-map", ["npu-smi", "info", "-m"]),
+        ("npu-topo", ["npu-smi", "info", "-t", "topo"]))}
     names = _lspci_names(journal.stdout(commands["lspci"]))
     inventory = discover_inventory(journal.stdout(commands["npu-info"]), journal.stdout(commands["npu-map"]))
     cpu, nodes = _cpu_nodes(sysfs, journal)
@@ -422,6 +423,10 @@ def collect(out, *, sysfs_root=Path("/sys"), host=None, device_map=None):
                   cpu=cpu, numa_nodes=nodes, devices=devices, roots=roots, npu_devices=inventory,
                   io_mapping=[], commands=journal.commands, warnings=warnings,
                   sysfs_root=str(sysfs), collection_status="complete" if devices else "unavailable")
+    from .fabric import parse_topology_matrix
+    fabric_command = journal.command(commands["npu-topo"])
+    fabric_stdout = journal.stdout(commands["npu-topo"]) if fabric_command.get("status") == "complete" and fabric_command.get("returncode") == 0 else ""
+    result["fabric"] = parse_topology_matrix(fabric_stdout, inventory, commands["npu-topo"])
     # Optional, model-gated PCI-register mapping; no counter writes are involved.
     from . import pmu
     result["io_mapping"], mapping_status = pmu.static_io_mapping(result, sysfs_root=sysfs, journal=journal)

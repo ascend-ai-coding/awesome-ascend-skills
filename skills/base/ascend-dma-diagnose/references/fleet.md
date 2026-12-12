@@ -4,7 +4,7 @@
 
 ## 配置与启动
 
-连接使用已有 SSH 配置或已经认证的包装命令。默认 SSH 参数包含 `BatchMode=yes` 与 `StrictHostKeyChecking=yes`；先在用户终端完成公钥认证和主机密钥登记。配置不接受密码或私钥内容。
+连接使用已有 SSH 配置或已经认证的包装命令。默认 SSH 参数包含 `BatchMode=yes` 与 `StrictHostKeyChecking=yes`；先在用户终端完成公钥认证和主机密钥登记。配置不接受密码或私钥内容。每个 host 可额外填写 `machine_ip`（明确的 IPv4/IPv6，如保留示例 `192.0.2.88`），用于汇总宽表标识；它不改变 SSH 连接目标，不做 DNS 猜测。缺少时保留主机名。
 
 ```json
 {
@@ -88,6 +88,9 @@ CPU governor 默认只记录。指定 `--performance set` 才会临时设置，�
 results-fleet/
 ├── fleet.json
 ├── report.html
+├── dma_bandwidth.csv / .md / .html
+├── device-map.csv / .md
+├── bandwidth-details.csv / .md
 ├── bandwidth.csv
 └── hosts/
     ├── host-a/report.html
@@ -96,7 +99,7 @@ results-fleet/
     └── host-b/...
 ```
 
-每个成功结果取回后重新核对原始 JSONL、校验记录与 SHA256。CSV 按主机、case、卡分别列带宽；`host_case_total_GBs` 只表示该台主机的组时窗带宽，不能把逐卡重复出现的这个字段再次求和。
+每个成功结果取回后重新核对原始 JSONL、校验记录与 SHA256。主宽表 `dma_bandwidth.csv` 每行是一台主机的一组条件，每列是对应卡；独立 `device-map` 保存 BDF 与归属。兼容长表 `bandwidth.csv` 按主机、case、卡分别列带宽；`host_case_total_GBs` 只表示该台主机的组时窗带宽，不能把逐卡重复出现的这个字段再次求和。
 
 `fleet.json` 保存逐轮释放时刻、各主机校时、样本换算后的起跑差和误差界。缺少主机、repeat 或足够校时精度时标为 `unsynchronized`。`--max-start-skew-ms` 与 `--max-clock-error-ms` 默认均为 100 ms，可以收紧；它们不改变原始数据。根报告始终保留各主机本地结果，不生成跨主机“全局带宽”或把相同 BDF 合并成一棵 PCIe 树。
 

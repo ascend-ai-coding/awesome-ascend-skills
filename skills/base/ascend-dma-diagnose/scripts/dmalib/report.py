@@ -15,7 +15,7 @@ import re
 import shlex
 from urllib.parse import quote
 
-from . import layout, bandwidth_tables, topology_drawing, hardware_profile, report_views
+from . import layout, bandwidth_tables, topology_drawing, hardware_profile, report_views, fabric, io_drawing, interconnect_view
 
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
@@ -830,10 +830,31 @@ def render(out, topology, results, analysis, *, fleet=None):
     (out / "topology.svg").write_text(full_svg, encoding="utf-8")
     (out / "topology-overview.svg").write_text(overview_svg, encoding="utf-8")
     (out / "topology-machine.svg").write_text(machine_svg, encoding="utf-8")
+    io_views = io_drawing.draw_io(topology, out)
+    fabric_info = topology.get("fabric") or {}
+    fabric_source = out / "fabric-source.json"
+    if fabric_source.is_file():
+        capture = fabric.load_capture(fabric_source, topology)
+        fabric_info = fabric.parse_topology_matrix(capture["stdout"], topology.get("npu_devices", []), "fabric-source.json")
+        fabric_info.update(source_json_sha256=sha256(fabric_source.read_bytes()).hexdigest(),
+                           collected_at=capture["collected_at"], capture_scope=capture.get("capture_scope"),
+                           provenance="supplemental_same_host_capture")
+    fabric_svg, fabric_meta = fabric.fabric_svg(topology, fabric_info)
+    (out / "topology-fabric.svg").write_text(fabric_svg, encoding="utf-8")
+    (out / "fabric.json").write_text(_json(fabric_info), encoding="utf-8")
+    interconnect = interconnect_view.compose(out, topology, io_views)
+    whole_svg = (out / "topology-interconnect.svg").read_text(encoding="utf-8")
     synthetic = topology.get("provenance", {}).get("data_origin") == "synthetic"
     rows = bandwidth_rows(topology, results)
     _write_bandwidth(out, rows)
     (out / "topology-evidence.md").write_text(("# 合成示例：全虚构结构，未执行采集命令\n\n" if synthetic else "") + _topology_markdown(topology, evidence, graphs), encoding="utf-8")
+    with (out / "topology-evidence.md").open("a", encoding="utf-8") as stream:
+        stream.write("\n## 互联分区图与来源\n\n[topology-interconnect.svg](topology-interconnect.svg) 将同一台机器的视图分区组合；重复 CPU/BDF 不增加设备数量。\n\n"
+                     "- [I/O 分区证据](io-drawing.json)：每个 NIC/NVMe function、接口速率、型号、完整祖先、直接父边及来源哈希。\n"
+                     "- [NPU 逻辑关系](fabric.json)：`npu-smi info -t topo` 的原始 token、对称性与已核验 ID 映射；不能据此确定 UB 端口、物理全连接或容量上限。\n"
+                     "- [组合图索引](topology-interconnect.json)：每幅子图的文件、SHA256、尺寸与显示位置。\n\n"
+                     + ("本轮另提供了 [同机补充采集](fabric-source.json)，包含采集命令、时间、stdout、退出码与 stdout SHA256；原始 topology 和测量 receipt 保持原样。\n" if fabric_source.is_file() else "逻辑矩阵的原始输出在采集 journal 对应命令 stdout 中；没有采集到时保留未知。\n"))
+    (out / "io-drawing.json").write_text(_json(io_views), encoding="utf-8")
     command_lines = ["# Commands and reproduction", "", "The following argv were recorded by collection; this report did not execute them.", "",
                      "## New machine: collect fresh BDF and device mappings", "",
                      "Do not reuse an archived topology/BDF map on a different machine. Source that machine's CANN environment, "
@@ -898,6 +919,8 @@ def render(out, topology, results, analysis, *, fleet=None):
                  COLLECTED=_h(topology.get("collected_at")), CSS=(assets / "report.css").read_text(encoding="utf-8") + report_views._CSS,
                  JS=(assets / "report.js").read_text(encoding="utf-8"), OVERVIEW=overview + _knowledge_legend(synthetic), CPU_CONTEXT=_cpu_context(topology),
                  HARDWARE_PROFILE=report_views.profile_html(profile),
+                 INTERCONNECT_VIEWS='<h3>UB / HCCS / 主机访问路径</h3><div class="fabric-view">' + _inline_svg(fabric_svg, "fabric") + '</div><h3>网卡与存储如何接入 PCIe</h3><p class="quiet">按 CPU / RootBus 展开每个分区。端口网络速率、PCIe 速率、存储型号分别标注；外部对端与机箱槽位需补充证据。</p>' + interconnect_view.panels_html(out, io_views),
+                 INTERCONNECT_TEMPLATE=_inline_svg(whole_svg, "interconnect"),
                  DETAILED_DRAWING='<a href="topology-machine-detail.svg">NIC/NVMe 逐设备展开图 ↗</a>' if detailed_drawing and detailed_drawing.get("status") == "complete" else '',
                  DRAWING_STATUS=_h("Graphviz · CPU → I/O → 端点" if drawing.get("status") == "complete" else "Graphviz 未完成，显示内置后备图；可下载 DOT 后重新渲染。"),
                  OVERVIEW_SVG=_inline_svg(overview_svg, "overview"), FULL_SVG=_inline_svg(full_svg, "full"),
@@ -921,7 +944,8 @@ def render(out, topology, results, analysis, *, fleet=None):
                     input_sha256={"topology": sha256(_json(topology).encode()).hexdigest(),
                                   "results": sha256(_json(results).encode()).hexdigest(), "analysis": sha256(_json(analysis).encode()).hexdigest()},
                     rendering="Graphviz machine view with explicit fallback; all assets inline; no external network dependencies",
-                    drawing=drawing, detailed_drawing=detailed_drawing, hardware_profile="hardware-profile.json", bandwidth_primary="dma_bandwidth.csv",
+                    drawing=drawing, detailed_drawing=detailed_drawing, io_drawing=io_views, fabric=fabric_meta,
+                    interconnect=interconnect, hardware_profile="hardware-profile.json", bandwidth_primary="dma_bandwidth.csv",
                     distinctions=dict(measured="PCI parents, port-reported links, copy-loop measurements and recorded hardware inventory",
                                       observed="Alias for measured structured observations; public replay scope is disclosed separately",
                                       derived="Gen1–5 encoded bandwidth ceiling; graph descendant membership",
@@ -930,6 +954,7 @@ def render(out, topology, results, analysis, *, fleet=None):
     (out / "report-metadata.json").write_text(_json(metadata) + "\n", encoding="utf-8")
     return {"report": out / "report.html", "topology": out / "topology.svg", "topology_overview": out / "topology-overview.svg",
             "topology_machine": out / "topology-machine.svg",
+            "topology_interconnect": out / "topology-interconnect.svg", "topology_fabric": out / "topology-fabric.svg",
             "dma_bandwidth_csv": out / "dma_bandwidth.csv", "dma_bandwidth_html": out / "dma_bandwidth.html",
             "device_map": out / "device-map.csv", "hardware_profile": out / "hardware-profile.json",
             "bandwidth_csv": out / "bandwidth.csv", "bandwidth_md": out / "bandwidth.md", "topology_evidence": out / "topology-evidence.md",
