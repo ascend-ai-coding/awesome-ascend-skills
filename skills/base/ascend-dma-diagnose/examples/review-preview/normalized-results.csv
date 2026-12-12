@@ -1,0 +1,7 @@
+memory,direction,relative_bandwidth
+pinned,H2D,0.82
+pinned,D2H,0.81
+pinned,H2D+D2H,0.66
+pageable,H2D,0.39
+pageable,D2H,0.34
+pageable,H2D+D2H,0.14

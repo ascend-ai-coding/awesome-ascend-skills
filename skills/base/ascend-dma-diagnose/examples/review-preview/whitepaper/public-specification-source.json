@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0",
+  "notice": "公开白皮书能力示意；无实际机器、BDF、设备数或测量数据",
+  "fields": {
+    "compute_mxfp4": {
+      "value": [
+        2007,
+        1784,
+        1561
+      ],
+      "unit": "TFLOPS",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Cube+Vector公开规格的三个配置档位；不认定用户机器属于任一档，不代表稀疏算力或实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "compute_fp8": {
+      "value": [
+        1034,
+        919,
+        804
+      ],
+      "unit": "TFLOPS",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Cube+Vector公开规格的三个配置档位；不认定用户机器属于任一档，不代表稀疏算力或实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "compute_int8": {
+      "value": [
+        1034,
+        919,
+        804
+      ],
+      "unit": "TOPS",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Cube+Vector公开规格的三个配置档位；不认定用户机器属于任一档，不代表稀疏算力或实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "compute_bf16": {
+      "value": [
+        547,
+        486,
+        425
+      ],
+      "unit": "TFLOPS",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Cube+Vector公开规格的三个配置档位；不认定用户机器属于任一档，不代表稀疏算力或实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "compute_fp16": {
+      "value": [
+        547,
+        486,
+        425
+      ],
+      "unit": "TFLOPS",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Cube+Vector公开规格的三个配置档位；不认定用户机器属于任一档，不代表稀疏算力或实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "compute_tf32": {
+      "value": [
+        273,
+        243,
+        212
+      ],
+      "unit": "TFLOPS",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Cube+Vector公开规格的三个配置档位；不认定用户机器属于任一档，不代表稀疏算力或实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "npu_memory_capacity": {
+      "value": [
+        144,
+        96
+      ],
+      "unit": "GB",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第14页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=14",
+      "source_date": "2026-12-12",
+      "scope": "官方单芯片内存容量选项；按原单位GB列示，不转换GiB，不与算力档位擅自配对",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "npu_memory_bandwidth": {
+      "value": 4,
+      "unit": "TB/s",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第14页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=14",
+      "source_date": "2026-12-12",
+      "scope": "单芯片Memory规格；不是PCIe DMA带宽",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期",
+      "direction": "该表未说明单向或读写合计；不自行拆分"
+    },
+    "die_architecture": {
+      "value": "2 AI Die + 2 IO Die + 4 memory modules; UMA",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第12页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=12",
+      "source_date": "2026-12-12",
+      "scope": "950DT芯片组织；不是板级走线图",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "cache_configuration": {
+      "value": "128 MB L2",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第15页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=15",
+      "source_date": "2026-12-12",
+      "scope": "单芯片L2公开容量；不代表Host CPU缓存",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "scheduling": {
+      "value": "STARS 2.0",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "NPU片上任务调度",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "auxiliary_cpu": {
+      "value": "Linx816; 8C16T / 6C12T",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第14页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=14",
+      "source_date": "2026-12-12",
+      "scope": "NPU内置AI CPU；不是Host CPU型号",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "peer_protocol": {
+      "value": "Unified Bus 2.0; URMA / UB Memory",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第13页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=13",
+      "source_date": "2026-12-12",
+      "scope": "芯片支持协议；不是实测peer连线",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "peer_ports": {
+      "value": "18 × x4; shared port resources",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第10页（每端口x4）、第15页（18 Port）；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=10",
+      "source_date": "2026-12-12",
+      "scope": "芯片I/O能力；已启用端口与布线未知",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "npu_io_peak": {
+      "value": 2016,
+      "unit": "GB/s",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第15页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=15",
+      "source_date": "2026-12-12",
+      "scope": "UB总规格；不能与PCIe吞吐相加；端口复用与光模块限制另核验",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期",
+      "direction": "bidirectional aggregate"
+    },
+    "network_interface": {
+      "value": "2 × 400 Gbit/s UBoE; shares 2 UB ports",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第15页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=15",
+      "source_date": "2026-12-12",
+      "scope": "芯片协议接口能力；不代表另装PCIe网卡或实装网络连线",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "custom.npu_pcie_capability": {
+      "value": "PCIe 5.0 ×16; EP / RC; shares 4 UB ports",
+      "unit": null,
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第15页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=15",
+      "source_date": "2026-12-12",
+      "scope": "芯片PCIe能力，不是Host CPU能力或当前协商状态",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期"
+    },
+    "custom.npu_pcie_spec_rate": {
+      "value": 128,
+      "unit": "GB/s",
+      "source_type": "official",
+      "source": "华为《昇腾950 NPU架构白皮书》PDF第15页；https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=15",
+      "source_date": "2026-12-12",
+      "scope": "白皮书标称双向PCIe规格；不是编码后payload或H2D实测",
+      "method": "官方公开文件事实摘要；日期为本次查阅日，不代表发布日期",
+      "direction": "bidirectional aggregate"
+    }
+  }
+}

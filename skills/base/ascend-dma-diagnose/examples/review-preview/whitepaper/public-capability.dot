@@ -1,0 +1,21 @@
+digraph PublicCapability {
+  graph [rankdir=TB, bgcolor="#f3f6fc", pad="0.42", nodesep="0.48", ranksep="0.62", fontname="sans-serif", labelloc=t, label="PUBLIC SPECIFICATION • NOT A MEASURED SERVER TOPOLOGY", fontsize=15, fontcolor="#5b6c85"];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=13, penwidth=1.4, color="#bac9dc", fillcolor="#ffffff", fontcolor="#182942", margin="0.22,0.18"];
+  edge [fontname="sans-serif", fontsize=10, color="#91a2b7", fontcolor="#5b6c85", style=dashed, arrowhead=none];
+  host [label="Host CPU / DDR / NUMA\n型号、数量与内存配置：未公开确认", width=6.5, fillcolor="#e6edf8", color="#718cb5"];
+  io [label="Host I/O / Root Port / Switch\nIOM / IIO、根总线、桥链与共享路径：未知", width=6.5, fillcolor="#f0f2f6"];
+  npu [label="昇腾 950DT — 单芯片结构示意\n没有rank编号 · 没有BDF · 不表示实装设备数量", width=6.5, fillcolor="#e1f3ef", color="#3d9b89"];
+  ai [label="AI Die / 算力与调度\n配置档位\n见带来源规格表", width=2.6, fillcolor="#e9f6f2", color="#6eaf9f"];
+  memory [label="Memory / L2\n芯片容量与带宽\n见带来源规格表", width=2.6, fillcolor="#e9f6f2", color="#6eaf9f"];
+  fabric [label="UB 2.0 / UBoE\n支持能力\n不等于启用连线", width=2.6, fillcolor="#fff3dc", color="#c7a360"];
+  peers [label="Peer / 网络扩展\n实际对端、端口占用\n与布线：未知", width=3.2, fillcolor="#f5f1fa", color="#ac9ac1"];
+  storage [label="NIC / NVMe\n实际型号与数量：未知\nPCIe挂载：未知", width=3.2, fillcolor="#f0f2f6"];
+  host -> io [label="上下文层次；不绘制物理连线"];
+  io -> npu [label="仅NPU支持PCIe 5.0 ×16；Host链路与当前协商未知"];
+  npu -> ai [label="功能组成"];
+  npu -> memory [label="功能组成"];
+  npu -> fabric [label="协议能力"];
+  fabric -> peers [label="未实例化的扩展能力"];
+  io -> storage [label="未知设备；不推定归属", constraint=false];
+  {rank=same; ai; memory; fabric; storage;}
+}
