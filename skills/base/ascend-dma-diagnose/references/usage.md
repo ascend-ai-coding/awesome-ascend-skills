@@ -2,6 +2,14 @@
 
 安装命令从你选择的工作目录执行；后面的测试命令从已安装或源码中的 skill 目录执行。例子中的路径、设备和容器名须替换为本机实际值，不包含真实机器地址或认证信息。
 
+## 首次使用先确认执行位置
+
+- **Agent 对话路径：**安装 Skill 让 Agent 获得诊断方法；实际采集与测试仍需已授权的目标 Linux 宿主机、可用连接和执行环境。Agent 在本地电脑也可以工作，但不能在本地电脑误跑目标机的 CLI。首次连接、账号权限或运行库不齐时按 [preflight.md](preflight.md) 准备，不要求在聊天中发送口令。
+- **CLI 路径：**把完整 skill 目录置于目标宿主机，进入该目录运行。控制脚本使用 Python 3.9+ 标准库；torch 后端需要配套的 torch/torch_npu/CANN，ACL 后端只需要配套 CANN Runtime。pytest 是开发回归依赖，实际测试不依赖 pytest。
+- **已有结果路径：**使用 `report` 分析归档，或用 `replay` 看合成示例，无需 SSH、驱动或 NPU。归档环境与本机条件分开判断。
+
+首次环境核验、host/container 权限、各依赖的作用以及缺失后的恢复步骤见 [前置条件与故障恢复](preflight.md)。
+
 ## 安装入口
 
 ### 当前 GitHub 功能分支 → 本地 Codex
@@ -45,10 +53,16 @@ npx skills add https://github.com/ascend-ai-coding/awesome-ascend-skills/tree/ma
 
 ## 一条命令完成基准和诊断
 
-从源码或项目内安装时，将下方 `cd` 替换成实际 skill 目录。后续代码块均以该目录为基准，各 run 使用自己的输出目录。
+从源码或项目内安装时，将下方 `cd` 替换成目标宿主机的实际 skill 目录。后续代码块均以该目录为基准，各 run 使用自己的输出目录。先核验运行库，再进行采集与测试：
 
 ```bash
 cd "${CODEX_HOME:-$HOME/.codex}/skills/ascend-dma-diagnose"
+python3 scripts/dma.py doctor --load-backend torch --out checks/torch.json
+```
+
+检查通过、环境和设备范围确认后，在空闲准入条件下执行：
+
+```bash
 python3 scripts/dma.py run --out runs/dma-full --cards all \
   --memory pinned pageable --directions H2D D2H HD \
   --modes solo concurrent --backend torch --diagnose --performance require
@@ -57,6 +71,13 @@ python3 scripts/dma.py run --out runs/dma-full --cards all \
 这覆盖每个选择设备的 solo，以及选择集的并发三方向、两种 host 内存类型。`all` 按本机发现和验证的映射选择，设备数量随本机发现结果而定。一次请求即可让 agent 继续设计异常对照，CLI 每轮默认追加上限由 `--max-diagnostic-cases` 控制。
 
 需要激活已有环境或使用现有容器时：
+
+```bash
+python3 scripts/dma.py doctor --load-backend torch --out checks/container-torch.json \
+  --env-script /path/to/set_env.sh --container existing-name
+```
+
+容器检查通过后，用相同选项测试：
 
 ```bash
 python3 scripts/dma.py run --out runs/dma-container --cards all \
@@ -78,6 +99,8 @@ python3 scripts/dma.py plan --topology runs/topology-only/topology.json \
   --out planned-cases.json --cards all --memory pinned pageable \
   --directions H2D D2H HD --modes solo concurrent
 ```
+
+`doctor` 顶层 `tools/frameworks/python` 描述控制器宿主机；`execution_environment` 描述由 `--python`、`--env-script`、`--container` 共同选定的执行环境。容器里有 torch 而 host 没有时，不根据 host 的 `frameworks=false` 拒绝容器路径。`doctor` 在所选环境不可用或显式请求的 `backend_load` 失败时退出 `3`，仍保存诊断 JSON；参数/文件等错误退出 `2`。退出 `0` 只表示本次请求的发现/加载检查成功，不保证设备、映射、空闲或所有 API 可用；未传 `--load-backend` 时不导入运行库。具体故障按 [排障表](preflight.md#5-常见阻塞怎样处理) 处理。
 
 ## 单卡、子集和匹配 ACL 对照
 
@@ -128,7 +151,7 @@ python3 scripts/dma.py report --run runs/dma-full
 python3 scripts/dma.py replay --input examples/synthetic-demo.json --out runs/replay-example
 ```
 
-`collect` 保存本机完整 PCI 树、命令与原始证据；`report` 重校验并渲染已有结果；`replay` 不访问 NPU。仓内 `synthetic-demo.json` 的设备、连接、元数据和数值全部手工构造，没有由真实采集替换标识后导出。导入后的结果、receipt 和报告必须显著标记 `measurement_kind=synthetic_fixture`、合成示例和非实测；合成数值只演示算术、布局与状态处理，不能作为硬件性能或因果结论。私有历史数据可使用保留的 legacy 导入接口，公开仓库不附带真实历史记录。
+`collect` 保存本机完整 PCI 树、命令与原始证据；`report` 重校验并渲染已有结果，会在 `--run` 目录中刷新派生记录、报告与归档，处理唯一历史副本前先按 [历史结果指引](preflight.md#7-只有历史结果时) 复制到新的私有分析目录；`replay` 不访问 NPU。仓内 `synthetic-demo.json` 的设备、连接、元数据和数值全部手工构造，没有由真实采集替换标识后导出。导入后的结果、receipt 和报告必须显著标记 `measurement_kind=synthetic_fixture`、合成示例和非实测；合成数值只演示算术、布局与状态处理，不能作为硬件性能或因果结论。私有历史数据可使用保留的 legacy 导入接口，公开仓库不附带真实历史记录。
 
 ## 精确重跑一个 case
 

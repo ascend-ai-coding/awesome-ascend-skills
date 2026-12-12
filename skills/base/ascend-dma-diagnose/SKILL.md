@@ -1,15 +1,35 @@
 ---
 name: ascend-dma-diagnose
-description: "昇腾 NPU 单卡、多卡及多主机的 pinned/pageable H2D、D2H、双向 DMA 带宽测试和降速归因。联查完整 PCIe、CPU/NUMA、IIO/IOM 与框架代码，自动设计匹配对照并交付带宽表、拓扑和证据报告；不替代 HCCL 集合通信测试。"
+description: "当用户要测昇腾主机↔NPU 的单卡或并发搬运带宽、排查 H2D/D2H/双向降速或比较 pinned/pageable、torch/ACL 时使用。组织基准和匹配实验，联查 PCIe、CPU/NUMA、型号适配的 IIO/IOM 及代码证据，交付带宽表、拓扑与诊断报告；多机仅协调各机本地 DMA，不替代环境部署、Profiler 分析或 HCCL 测试。"
 ---
 
 # Ascend DMA 带宽与拓扑诊断
 
 用户请求测试或排查主机↔NPU 搬运性能时，完成采集、基准、异常对照和报告。一次请求足以启动授权机器与设备范围内的整套流程，不要求用户为每个常规对照重写 prompt。用户只要求解释已有输出时，先分析已有证据，保持其只读范围。
 
+## 何时选择这个 Skill
+
+这是 `base` 域的独立 leaf：任务是用可比较的 Host↔NPU 微基准定位搬运差异，环境准备、拓扑和源码核对都服务于这项任务，不承担通用部署或整网调优。
+
+| 用户目标 | 选择与边界 |
+| --- | --- |
+| 比较 pinned/pageable、单卡/并发、方向或 torch/ACL 的搬运差异 | 使用本 Skill，按匹配实验推进并保存复现证据 |
+| 使用厂商现成工具做健康、算力、功耗、压力或常规带宽检查 | 优先 `ascend-dmi`；本 Skill 不复制其设备管理或复位流程 |
+| 准备 SSH、容器或框架环境 | 使用已有项目连接流程；同仓可选 `remote-server-guide`、`ascend-docker`、`torch_npu`。未安装这些技能时仍可按本文的前置检查处理 |
+| 分析已有 Profiler 文件中的计算、通信、下发瓶颈 | 使用 `profiling-analysis`；本 Skill 不替代整网 Profiling 分析 |
+| 测试 HCCL 集合通信或跨机网络 | 使用 `hccl-test` 等对应工具；`fleet` 仅协调各机本地 DMA |
+
 ## 快速开始
 
-在 skill 目录、目标机器的宿主机上运行：
+先确认 Agent 能通过已授权的连接访问目标 Linux 宿主机，或操作者已在目标宿主机终端。控制器需要 Python 3.9+；torch 后端需要已有配套 torch/torch_npu/CANN，ACL 后端需要已有 CANN Runtime。运行库可位于已有容器，控制器、拓扑和占用检查仍在 host。首次配置、权限不足或缺少依赖时，先按 [前置条件与故障恢复](references/preflight.md) 列出缺项并准备环境；不要把安装了 Skill 当成已安装运行库。
+
+在目标宿主机的 skill 目录中，先检查准备运行的同一环境，再测量：
+
+```bash
+python3 scripts/dma.py doctor --load-backend torch --out checks/torch.json
+```
+
+检查通过、设备已获准且满足空闲条件后，再运行：
 
 ```bash
 python3 scripts/dma.py run --out runs/dma --cards all \
@@ -17,13 +37,15 @@ python3 scripts/dma.py run --out runs/dma --cards all \
   --modes solo concurrent --backend torch --diagnose --performance require
 ```
 
-按机器实际情况附加 `--env-script /path/to/set_env.sh`、`--container existing-name` 或用户提供的 `--source-code PATH`。默认只使用已有环境；连接方式沿用项目规则或已授权的 SSH 配置，不保存认证信息。安装、单卡、重跑和完整参数见 [usage.md](references/usage.md)。
+已有 CANN 需要激活时，给两条命令都加 `--env-script /path/to/set_env.sh`；选用 `--container existing-name` 或 `--python /path/to/python3` 时也在两条命令保持一致。路径按所选 host/container 解释。核对 `execution_environment.status` 和请求的 `backend_load.status` 均为 `available`；失败时依据保存的 stderr 恢复，不能继续把环境错误当作带宽异常。导入成功仍需设备映射、权限与空闲准入。源码分析可另加用户提供的 `--source-code PATH`。
+
+默认只使用已有环境，不保存认证信息，不自动安装软件、提权或修改驱动。连接或部署条件缺失时给出明确准备步骤；只有已获得授权的环境配置才可继续执行。安装、单卡、重跑和完整参数见 [usage.md](references/usage.md)。
 
 ## 诊断工作流
 
 1. **确认可测试范围。** 发现实际设备数和 runtime logical ID↔physical ID↔BDF。多芯片、非连续物理 ID、部分可见或重排无法确证时，要求明确的 device map，禁止按 BDF 排序造 rank。区分整机设备数与本次选择数。
 2. **先采完整证据。** 包含所有 PCI functions、NPU、NIC、NVMe、其他设备，记录真实 parent 链、RootBus、Root Port、链路两端 current/max、AER、DSN、CPU socket/NUMA。一个 CPU 可有多个 NUMA node，不能拿 node ID 当 socket ID。
-3. **在空闲机器做完整基准。** 环境不明确时先用 `doctor --load-backend torch`（或 `acl`）核验已有运行库，使用同样的 container/env-script。默认 pinned/pageable × H2D/D2H/HD × 逐设备 solo/选中设备 concurrent。用户限制的设备、内存类型或方向优先。训练忙则等待或换已授权空闲机器，不结束训练、不重启容器来腾资源。
+3. **在空闲机器做完整基准。** 环境不明确时按 [前置指引](references/preflight.md) 用 `doctor --load-backend torch`（或 `acl`）核验同样的 python/container/env-script。先解释不可用项，准备完成后再测试。默认 pinned/pageable × H2D/D2H/HD × 逐设备 solo/选中设备 concurrent。用户限制的设备、内存类型或方向优先。训练忙则等待或换已授权空闲机器，不结束训练、不重启容器来腾资源。
 4. **异常后主动定维对照。** 用同一上游对卡同向/反向、独立上游同向、各设备双向、CPU/NUMA 绑定和 torch/ACL 匹配对照缩小原因。每轮只改变一个关键维度。CLI 默认诊断预算 12 个追加 case；仍缺关键证据时在授权范围内调整预算或追加独立 case，不把预算耗尽当成根因已确认。
 5. **联结计数器和代码。** CPU/DDR/BIOS、逐跳链路和背景负载补证按 [hardware-checks.md](references/hardware-checks.md)；需要 IIO/IOM/IMC 时读 [pmu-platforms.md](references/pmu-platforms.md)；需要解释框架与底层 API 差异时读 [code-paths.md](references/code-paths.md)。没有型号适配、权限或源码时保留未知，不能补造解释。
 6. **完成证据归因与交付。** 每项结论列出假设、若真/若假的预期、实验、原始结果、决策及限制。受控对照支持到哪一级就写到哪一级，未定位的内部资源/调度层级明确保留。

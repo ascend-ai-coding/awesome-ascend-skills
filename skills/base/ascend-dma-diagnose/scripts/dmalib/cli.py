@@ -70,23 +70,70 @@ def parser():
     return p
 
 
+def _doctor_command(code,container,env_script,python):
+    import shlex
+    command=[python,'-c',code]
+    if env_script:
+        command=['bash','-lc','source '+shlex.quote(env_script)+' && exec '+shlex.join(command)]
+    return ['docker','exec',container]+command if container else command
+
+
+def _doctor_probe(command,timeout):
+    import subprocess
+    try:
+        probe=subprocess.run(command,capture_output=True,text=True,timeout=timeout)
+        return dict(status='available' if probe.returncode==0 else 'unavailable',
+                    returncode=probe.returncode,stdout=probe.stdout[-12000:],
+                    stderr=probe.stderr[-12000:],command=command)
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        return dict(status='unavailable',returncode=None,error=str(exc),
+                    failure_kind=type(exc).__name__,command=command)
+
+
 def doctor(container=None,load_backend=None,env_script=None,python='python3'):
-    info=dict(platform=platform.platform(),python=sys.version,tools={n:shutil.which(n) for n in ['npu-smi','lspci','perf','numactl','docker','ssh','dot']},frameworks={n:importlib.util.find_spec(n) is not None for n in ['torch','torch_npu']},CANN_environment_candidates=[p for p in ['/usr/local/Ascend/cann/set_env.sh','/usr/local/Ascend/ascend-toolkit/set_env.sh','/usr/local/Ascend/ascend-toolkit/latest/set_env.sh'] if Path(p).is_file()],notes=['Framework discovery imports no accelerator runtime.','Use host controller with --container when the runtime is installed only inside Docker.','No tools are installed or globally configured.'])
+    # Keep the original host fields for existing consumers, and explicitly
+    # distinguish them from discovery in the selected measurement environment.
+    info=dict(scope='controller_host',platform=platform.platform(),python=sys.version,
+              tools={n:shutil.which(n) for n in ['npu-smi','lspci','perf','numactl','docker','ssh','dot']},
+              frameworks={n:importlib.util.find_spec(n) is not None for n in ['torch','torch_npu']},
+              CANN_environment_candidates=[p for p in ['/usr/local/Ascend/cann/set_env.sh','/usr/local/Ascend/ascend-toolkit/set_env.sh','/usr/local/Ascend/ascend-toolkit/latest/set_env.sh'] if Path(p).is_file()],
+              measurement_readiness='not_verified',
+              notes=['Top-level tools/frameworks describe the controller host, not the selected backend environment.',
+                     'Framework discovery imports no accelerator runtime.',
+                     'Use the same --python, --env-script and --container for doctor and run.',
+                     'Import/dlopen success does not verify device permissions, mapping, idle admission or all runtime APIs.',
+                     'No tools are installed or globally configured.'])
+    discovery_code='''import importlib.util,json,sys
+from pathlib import Path
+data=dict(python=sys.version,executable=sys.executable,python_supported=sys.version_info>=(3,9),frameworks={n:importlib.util.find_spec(n) is not None for n in ['torch','torch_npu']},env_scripts=[str(p) for p in [Path('/usr/local/Ascend/cann/set_env.sh'),Path('/usr/local/Ascend/ascend-toolkit/set_env.sh'),Path('/usr/local/Ascend/ascend-toolkit/latest/set_env.sh')] if p.is_file()])
+print('ASCEND_DMA_DOCTOR_JSON:'+json.dumps(data))'''
+    environment=_doctor_probe(_doctor_command(discovery_code,container,env_script,python),30)
+    environment.update(scope='selected_execution_environment',container=container,python_command=python,env_script=env_script)
+    if environment['status']=='available':
+        try:
+            payload=next(line.split(':',1)[1] for line in reversed(environment['stdout'].splitlines()) if line.startswith('ASCEND_DMA_DOCTOR_JSON:'))
+            discovery=json.loads(payload)
+            if not isinstance(discovery,dict) or type(discovery.get('python_supported')) is not bool:
+                raise ValueError('Invalid selected-environment discovery payload')
+            environment['discovery']=discovery
+            if not discovery['python_supported']:
+                environment.update(status='unavailable',error='Selected backend Python must be 3.9 or newer')
+        except (StopIteration,ValueError) as exc:
+            environment.update(status='unavailable',error='Cannot parse selected-environment discovery: '+str(exc))
+    info['execution_environment']=environment
     if container:
-        import subprocess
-        probe=subprocess.run(['docker','exec',container,'python3','-c',"import importlib.util,json,sys;from pathlib import Path;print(json.dumps(dict(python=sys.version,frameworks={n:importlib.util.find_spec(n) is not None for n in ['torch','torch_npu']},env_scripts=[str(p) for p in [Path('/usr/local/Ascend/cann/set_env.sh'),Path('/usr/local/Ascend/ascend-toolkit/set_env.sh'),Path('/usr/local/Ascend/ascend-toolkit/latest/set_env.sh')] if p.exists()])))"],capture_output=True,text=True,timeout=30)
-        info['container']=dict(name=container,returncode=probe.returncode,discovery=probe.stdout.strip(),error=probe.stderr.strip())
+        info['container']=dict(name=container,status=environment['status'],returncode=environment['returncode'],
+                               discovery=environment.get('stdout','').strip(),
+                               error=environment.get('error') or environment.get('stderr','').strip())
     if load_backend:
-        import shlex,subprocess
         code = ('import torch,torch_npu,json;print(json.dumps(dict(torch=str(torch.__version__),torch_npu=str(torch_npu.__version__),scope="imports only; no NPU selected or allocated")))' if load_backend=='torch' else
                 'import ctypes,ctypes.util,json,os;from pathlib import Path;names=["libascendcl.so","libacl_rt.so"]+[str(Path(os.environ[k])/"lib64"/v) for k in ("ASCEND_HOME_PATH","ASCEND_TOOLKIT_HOME") if os.environ.get(k) for v in ("libascendcl.so","libacl_rt.so")];\nfor n in names:\n try:\n  lib=ctypes.CDLL(n);assert hasattr(lib,"aclrtMemcpy");print(json.dumps(dict(library=n,scope="dlopen only; aclInit never called")));break\n except (OSError,AssertionError):continue\nelse:raise RuntimeError("Existing AscendCL runtime cannot be loaded; source the matching CANN environment")')
-        argv=[python,'-c',code]
-        if env_script:argv=['bash','-lc','source '+shlex.quote(env_script)+' && exec '+shlex.join(argv)]
-        if container:argv=['docker','exec',container]+argv
-        try:
-            probe=subprocess.run(argv,capture_output=True,text=True,timeout=45)
-            info['backend_load']=dict(backend=load_backend,status='available' if probe.returncode==0 else 'unavailable',returncode=probe.returncode,stdout=probe.stdout[-12000:],stderr=probe.stderr[-12000:],command=argv,scope='Isolated import/dlopen only; no device selected, ACL initialized or NPU buffer allocated')
-        except (OSError,subprocess.TimeoutExpired) as exc:info['backend_load']=dict(backend=load_backend,status='unavailable',error=str(exc))
+        if environment['status']=='available':
+            backend=_doctor_probe(_doctor_command(code,container,env_script,python),45)
+        else:
+            backend=dict(status='unavailable',returncode=None,error='Selected execution environment unavailable; backend load was not attempted')
+        backend.update(backend=load_backend,scope='Isolated import/dlopen only; no device selected, ACL initialized or NPU buffer allocated')
+        info['backend_load']=backend
     return info
 
 
@@ -131,7 +178,8 @@ def main(argv=None):
         if args.command=='doctor':
             data=doctor(args.container,args.load_backend,args.env_script,args.python)
             if args.out:atomic_json(args.out,data)
-            print(json.dumps(data,ensure_ascii=False,indent=2));return 0
+            print(json.dumps(data,ensure_ascii=False,indent=2))
+            return 0 if data['execution_environment']['status']=='available' and (not args.load_backend or data['backend_load']['status']=='available') else 3
         if args.command=='inspect-code':
             from .code_inspection import inspect_sources
             data=inspect_sources(args.source);atomic_json(args.out,data);print(json.dumps(dict(candidates=len(data['matches']),path=args.out)));return 0

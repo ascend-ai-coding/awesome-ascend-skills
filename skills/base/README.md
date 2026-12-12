@@ -14,6 +14,16 @@
 - [`ascend-avi-vnpu/`](ascend-avi-vnpu/)：AVI 模式与 vNPU 实例管理
 - [`remote-npu-test/`](remote-npu-test/)：连接远程服务器在指定docker镜像中进行端到端脚本验证
 
+### 硬件测试与环境技能怎么选
+
+| 目标 | 入口 |
+| --- | --- |
+| 厂商工具的健康、算力、功耗、压力或常规带宽检查 | [`ascend-dmi/`](ascend-dmi/) |
+| 对照 Host↔NPU 的内存类型、方向、单卡/并发和 torch/ACL，解释搬运差异并复现 | [`ascend-dma-diagnose/`](ascend-dma-diagnose/)；它是硬件路径诊断的独立 leaf，先按其前置指引准备已有环境 |
+| SSH、容器、框架部署与配套检查 | [`remote-server-guide/`](remote-server-guide/)、[`ascend-docker/`](ascend-docker/)、[`torch_npu/`](torch_npu/) |
+| 分析已有 Profiler 文件的整网瓶颈 | [`profiling-analysis`](../profiling/profiling-analysis/) |
+| 集合通信或跨机网络基准 | [`hccl-test`](../training/hccl-test/)；DMA 的多机模式仅测各机本地搬运 |
+
 推荐场景：
 
 - 新同学基础环境搭建
