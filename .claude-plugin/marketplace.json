@@ -246,7 +246,7 @@
     },
     {
       "name": "fp8-kv-runtime-triage",
-      "description": "排查昇腾 NPU 推理服务迁移后 FP8 KV cache 路径回退、Cannot find binary for op 和 attention 调用签名不匹配。根据日志和 Profiling 确认实际路径，并核对 worker 算子包和反量化入参。",
+      "description": "排查昇腾 NPU 推理服务迁移后 FP8 KV cache 的路径命中、回退和算子匹配失败。读取日志、调用栈及已导出的 Profiling，核对实际请求路径、worker 算子包和反量化入参。",
       "source": "./skills/inference/fp8-kv-runtime-triage",
       "category": "inference",
       "categories": [

@@ -1,6 +1,6 @@
 ---
 name: fp8-kv-runtime-triage
-description: 排查昇腾 NPU 上已启用 FP8 KV cache 的推理服务在迁移容器、机器、框架版本或算子包后出现的回退与执行失败。用户提到 FP8 KV 路径未命中、fallback、Cannot find binary for op 或 KV 反量化入参不匹配时，核对实际执行路径、worker 算子包和调用签名。
+description: 排查昇腾 NPU 上已启用 FP8 KV cache 的推理服务在迁移容器、机器、框架或算子包后的运行问题。用户需要判断请求是否命中 FP8 KV 路径、是否回退，或遇到 Cannot find binary for op、KV 反量化入参不匹配时，读取已有日志和采谱，核对实际执行路径、worker 算子包和调用签名。
 keywords:
   - FP8 KV cache
   - KV Cache 回退
@@ -12,7 +12,16 @@ keywords:
 
 # FP8 KV Cache 跨环境排障
 
-以一条可对照的请求为单位，把故障定位到分支选择、运行时算子环境或调用签名。适用于已有 FP8 KV 方案的部署排障。单独讨论如何量化模型权重，或只做通用服务拉起时，使用相应的推理部署或量化流程。
+以一条可对照的请求为单位，把故障定位到分支选择、运行时算子环境或调用签名。读取日志、调用栈和已有 Profiling 导出，判断请求实际走到哪里。
+
+## 快速开始
+
+提供一条请求的 worker 日志或已导出的 `kernel_details.csv`。例如，Prefill 日志有 `metadata_interface=unavailable fallback=plain`，同请求窗口也出现普通 attention 的特有算子。输出「已走普通路径」，引用日志或算子记录，随后核对失败 worker 的 metadata 接口和算子包。可用[最小 Profiling 示例](references/profiling-path.md#快速复现)离线试跑。
+
+## 适用边界
+
+- **本 skill**：已启用 FP8 KV 的服务更换容器、框架或算子包后，定位请求回退或 attention 匹配失败。
+- **已有 skill**：部署或配置服务见 [`vllm-ascend-server`](../vllm-ascend-server/SKILL.md)，采集数据见 [`pytorch-profiling-collection`](../../profiling/pytorch-profiling-collection/SKILL.md)，分析时延和性能瓶颈见 [`profiling-analysis`](../../profiling/profiling-analysis/SKILL.md)。单独做模型权重量化时，使用相应量化流程。
 
 ## 输入与最小证据
 
@@ -33,6 +42,8 @@ keywords:
 2. 从对应框架版本的入口追到实际调用位置，列出目标分支、普通路径和提前返回条件。只引用该版本的开关和接口名称。
 3. 用运行证据确认进入了哪个调用点。显式 fallback 日志、落在分支内的调用栈，或能区分路径的 kernel 序列可作为证据。配置为 true、源码有调用，或采集中某个 kernel 缺席，都只能作为线索。
 4. 分别记下 **KV cache 的存储 dtype** 和 **送入 attention 算子的 K/V dtype**。核内反量化的路径可能接收 FP8 K/V 与 scale，预反量化的路径可能接收 BF16 工作区。以当前实现和版本的算子契约为准。
+
+有现成采谱时，按[Profiling 执行路径判读](references/profiling-path.md)先定位请求窗口和 worker，再用当前版本的分支标志核对实际算子序列。缺少采谱时，先用现有日志或调用栈，只有证据不足时才建议用采集 skill 补最小请求的 trace。算子在设备下发前就报错时，用调用栈和首条错误判断走到的阶段。
 
 ## 根据证据分支排查
 
