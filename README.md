@@ -247,6 +247,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | [atc-model-converter](skills/inference/atc-model-converter/SKILL.md) | ATC 模型转换：ONNX 转 .om 格式、OM 推理、精度对比、YOLO 端到端部署 |
 | [vllm-ascend](skills/inference/vllm-ascend/SKILL.md) | vLLM 推理引擎：离线批推理、OpenAI 兼容 API、量化模型服务、分布式推理 |
 | [vllm-ascend-server](skills/inference/vllm-ascend-server/SKILL.md) | vLLM 推理服务部署：模型发现、量化检测、张量并行、graph/eager 模式、健康检查 |
+| [fp8-kv-runtime-triage](skills/inference/fp8-kv-runtime-triage/SKILL.md) | FP8 KV cache 跨环境排障：确认运行时回退或算子匹配失败，核对 worker 算子包与 attention 调用签名 |
 | [vllm-bench-serve](skills/inference/vllm-bench-serve/SKILL.md) | vLLM 在线性能压测与自动寻优：单次、批量、SLO 约束下搜索最优并发吞吐 |
 | [ascend-pure-p-slo-tuning](skills/inference/ascend-pure-p-slo-tuning/SKILL.md) | 昇腾纯 Prefill SLO 寻优，验证并行拓扑、并发和服务参数 |
 | [decode-min-concurrency](skills/inference/decode-min-concurrency/SKILL.md) | 根据 TPOT、单卡总吞吐和 KV cache 容量计算 D 实例最小并发 |
