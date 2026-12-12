@@ -1,7 +1,8 @@
 """Render an offline, evidence-linked PCIe / DMA diagnostic report.
 
-Only the Python standard library is required. Rendering never launches commands,
-loads an accelerator framework, or upgrades a topology observation to causality.
+The core uses the Python standard library; the machine view uses Graphviz when
+available. Rendering never loads an accelerator framework, runs a measurement,
+or upgrades a topology observation to causality.
 """
 import csv
 import datetime as dt
@@ -14,7 +15,7 @@ import re
 import shlex
 from urllib.parse import quote
 
-from . import layout
+from . import layout, bandwidth_tables, topology_drawing, hardware_profile, report_views
 
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
@@ -804,6 +805,26 @@ def render(out, topology, results, analysis, *, fleet=None):
     full_svg, full_meta = layout.svg(topology)
     overview_svg, overview_meta = layout.svg(topology, overview=True)
     machine_svg, machine_meta = layout.machine_svg(topology)
+    # Keep the exhaustive legacy views and use a dedicated layout engine for
+    # the CPU-first machine drawing. Missing Graphviz is a disclosed fallback.
+    drawing = topology_drawing.draw(topology, out)
+    detailed_drawing = None
+    if drawing.get("status") == "complete":
+        machine_svg = (out / "topology-machine.svg").read_text(encoding="utf-8")
+        machine_meta.update(drawing)
+        detailed_drawing = topology_drawing.draw(topology, out, stem="topology-machine-detail", detailed=True)
+    else:
+        # Graphviz's projected membership does not describe the fallback SVG.
+        # Retain the fallback's own counts, edges and geometry in this view.
+        machine_meta.update({key: drawing.get(key) for key in
+                             ("status", "renderer", "dot_path", "error", "failure_kind")})
+    profile_source = out / "hardware-profile-source.json"
+    supplied = hardware_profile.load_profile(profile_source, topology) if profile_source.is_file() else None
+    profile = hardware_profile.build_profile(topology, supplied)
+    hardware_profile.write_profile(out, profile)
+    tables = bandwidth_tables.build_tables(topology, results, out=out, machine_ip=profile.get("machine_ip"))
+    bandwidth_tables.write_tables(out, tables)
+    report_views.standalone_bandwidth(out, tables)
     graphs = {"full": full_meta, "overview": overview_meta, "machine": machine_meta}
     focus, focus_svg, focus_templates, root_navigator, focus_omitted = _focus_html(out, topology)
     (out / "topology.svg").write_text(full_svg, encoding="utf-8")
@@ -851,6 +872,9 @@ def render(out, topology, results, analysis, *, fleet=None):
         overview += ('<div class="coverage-note">' + _knowledge("unknown") + ' 尚无验证样本：NPU ' +
                      _h(", ".join(untested)) + '。已记录 case 完成不等于所有设备、内存类型和方向组合都通过验收。</div>')
     limitations = list(_list(analysis.get("limitations"))) + list(_list(topology.get("warnings"))) + full_meta["warnings"]
+    if drawing.get("status") != "complete":
+        limitations.append("Graphviz 整机图尚未完成：" + str(drawing.get("error") or drawing.get("status")) +
+                           "。已保留 DOT 与内置后备图；在具备 Graphviz 的报告机执行 report 重渲染。")
     limitations.extend(["PCIe 链路速率/宽度是采集时的端口状态；是否低于设计布线需核对对端能力与平台配置。",
                         "共享上游、同 RootBus 和相同 DSN 都不能单独证明带宽降低的原因。",
                         "IIO/IOM 编号依赖 CPU 型号、socket 与采集方法；未知映射保持未知，PMU 不支持不会显示为零。"])
@@ -871,14 +895,17 @@ def render(out, topology, results, analysis, *, fleet=None):
     fleet_html = '<h3>跨主机记录</h3>' + _paragraph(fleet) + '<p class="fine-print">跨主机不使用未同步的 monotonic 时钟合并带宽；各主机结果分别解释。</p>' if fleet else ""
     title = str(topology.get("host") or analysis.get("host") or "Ascend 主机")
     slots = dict(TITLE=_h(title), SUBTITLE=_h((topology.get("cpu") or {}).get("model_name") or "CPU 型号未采集"),
-                 COLLECTED=_h(topology.get("collected_at")), CSS=(assets / "report.css").read_text(encoding="utf-8"),
+                 COLLECTED=_h(topology.get("collected_at")), CSS=(assets / "report.css").read_text(encoding="utf-8") + report_views._CSS,
                  JS=(assets / "report.js").read_text(encoding="utf-8"), OVERVIEW=overview + _knowledge_legend(synthetic), CPU_CONTEXT=_cpu_context(topology),
+                 HARDWARE_PROFILE=report_views.profile_html(profile),
+                 DETAILED_DRAWING='<a href="topology-machine-detail.svg">NIC/NVMe 逐设备展开图 ↗</a>' if detailed_drawing and detailed_drawing.get("status") == "complete" else '',
+                 DRAWING_STATUS=_h("Graphviz · CPU → I/O → 端点" if drawing.get("status") == "complete" else "Graphviz 未完成，显示内置后备图；可下载 DOT 后重新渲染。"),
                  OVERVIEW_SVG=_inline_svg(overview_svg, "overview"), FULL_SVG=_inline_svg(full_svg, "full"),
                  MACHINE_SVG=_inline_svg(machine_svg, "machine"),
                  FOCUS_SVG=focus_svg, FOCUS_TEMPLATES=focus_templates, ROOT_NAVIGATOR=root_navigator,
                  GRAPH_STATUS=f'{full_meta["pci_nodes"]} PCI functions · 概览折叠 {overview_meta["grouped_pci_nodes"]} 个叶子函数',
                  GROUPS=focus_omitted + _groups_html(overview_meta["groups"]), PCI_COUNT=str(full_meta["pci_nodes"]),
-                 DEVICES=_device_details(topology, evidence), BANDWIDTH='<div class="finding-dimensions">' + _knowledge("measured") + _knowledge("derived") + '</div>' + _bandwidth_html(rows) + _timing_html(results) + _pmu_html(out, results),
+                 DEVICES=_device_details(topology, evidence), BANDWIDTH=report_views.wide_table_html(tables) + report_views.device_table_html(tables) + '<details class="details-box"><summary>逐 case 明细与状态</summary>' + _bandwidth_html(rows) + '</details>' + _timing_html(results) + _pmu_html(out, results),
                  COMPARISONS=_comparisons(analysis, evidence), FLEET=fleet_html, FINDINGS=_findings(analysis, evidence),
                  HYPOTHESES=_hypotheses(analysis, evidence), PROPOSALS=_proposals(analysis), EVIDENCE=evidence.html(),
                  COMMANDS=evidence.commands_html(), LIMITATIONS=limitation_html,
@@ -893,7 +920,8 @@ def render(out, topology, results, analysis, *, fleet=None):
                     status=r.get("status"), raw_path=r.get("raw_path"), receipt_path=r.get("receipt_path")) for r in results],
                     input_sha256={"topology": sha256(_json(topology).encode()).hexdigest(),
                                   "results": sha256(_json(results).encode()).hexdigest(), "analysis": sha256(_json(analysis).encode()).hexdigest()},
-                    rendering="Python standard library; all assets inline; no external network dependencies",
+                    rendering="Graphviz machine view with explicit fallback; all assets inline; no external network dependencies",
+                    drawing=drawing, detailed_drawing=detailed_drawing, hardware_profile="hardware-profile.json", bandwidth_primary="dma_bandwidth.csv",
                     distinctions=dict(measured="PCI parents, port-reported links, copy-loop measurements and recorded hardware inventory",
                                       observed="Alias for measured structured observations; public replay scope is disclosed separately",
                                       derived="Gen1–5 encoded bandwidth ceiling; graph descendant membership",
@@ -902,5 +930,7 @@ def render(out, topology, results, analysis, *, fleet=None):
     (out / "report-metadata.json").write_text(_json(metadata) + "\n", encoding="utf-8")
     return {"report": out / "report.html", "topology": out / "topology.svg", "topology_overview": out / "topology-overview.svg",
             "topology_machine": out / "topology-machine.svg",
+            "dma_bandwidth_csv": out / "dma_bandwidth.csv", "dma_bandwidth_html": out / "dma_bandwidth.html",
+            "device_map": out / "device-map.csv", "hardware_profile": out / "hardware-profile.json",
             "bandwidth_csv": out / "bandwidth.csv", "bandwidth_md": out / "bandwidth.md", "topology_evidence": out / "topology-evidence.md",
             "commands": out / "commands.md", "metadata": out / "report-metadata.json"}

@@ -68,9 +68,11 @@ python3 scripts/dma.py run --out runs/dma --cards all \
 
 ## 三组交付
 
-1. `bandwidth.csv`、`bandwidth.md`，附可执行复现命令、case 参数和脚本归档，区分完整、失败、不支持和中断。
-2. 清晰可读的 `topology.svg`、概览图及 `topology-evidence.md`；包括 NIC/NVMe，概览折叠公开精确成员，完整树不丢节点，命令可追到 stdout/stderr 与哈希。
+1. 独立 `dma_bandwidth.csv`、`dma_bandwidth.md`、`dma_bandwidth.html`：每行是机器 × solo/并发 × 方向 × pinned/pageable，每列 `cardN_GBs` 对应实际 logical ID。沿用测试包的宽表布局；缓冲区、迭代、预热、重复次数保留在行内。BDF / CPU / NUMA / IOM/IIO 另存 `device-map.csv`，状态和字节量见 `bandwidth-details.csv`。原长表 `bandwidth.csv` 继续提供。表格由随包 Python 代码生成，不手抄数值、不用模型临时拼表。
+2. `topology-machine.svg` 用专门画图工具 **Graphviz dot** 绘制：CPU 在第一层，I/O / RootBus / 端口居中，NPU 在下层，层数服从实测桥链。主图按 CPU/根总线标出 NIC/NVMe 精确 BDF 清单，另附它们逐设备展开图。交付可编辑 DOT、完整 `topology.svg`、概览图及 `topology-evidence.md`；完整树不丢节点，分组公开精确成员，命令可追到 stdout/stderr 与哈希。缺少 Graphviz 时保留 DOT、标明后备图；在有 Graphviz 的报告机重渲染后再交付正式整机图。
 3. 离线 `report.html`：怀疑 → 区分性实验 → 证据 → 决策 → 限制；结论分 measured/derived/inferred/unknown。仓内 replay 只提供独立构造的合成样例，必须标记 synthetic_fixture 和非实测；合成数据不进入真实硬件因果确认。
+
+报告的表头、分组、画图、规格来源和导出用法见 [reporting.md](references/reporting.md)。报告保留算力各精度、HBM、CPU/DDR/NUMA、架构/缓存/调度、互联/组网/RAS、单卡与整机口径及来源日期。采集不到的规格显示未知；需要补充时使用带来源的 `--hardware-profile`，不能把产品示意图当实测连接。
 
 交付前检查图中节点/父子边与采集数据一致、CSV 与原始 sample 可重算、复现记录不含口令或真实认证信息。源码候选命中、硬件配置未读到、PMU 不支持等限制保留在最终报告。
 

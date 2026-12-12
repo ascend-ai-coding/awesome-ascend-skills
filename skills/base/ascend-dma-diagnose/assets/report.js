@@ -19,12 +19,18 @@
   }
   function fit() {
     const svg = active().querySelector('svg');
-    if (svg) zoom((viewport.clientWidth - 12) / Number(svg.getAttribute('width')));
+    if (svg) {
+      const widthFit = (viewport.clientWidth - 12) / parseFloat(svg.getAttribute('width'));
+      // The initial machine view contains the entire CPU-to-endpoint picture.
+      // A tall tree remains scrollable after the user deliberately zooms in.
+      const heightFit = (viewport.clientHeight - 12) / parseFloat(svg.getAttribute('height'));
+      zoom(current === 'machine' ? Math.min(widthFit, heightFit) : widthFit);
+    }
   }
   function describe() {
     if (current === 'machine') {
       const g = data.graphs.machine;
-      status.textContent = '整机 I/O · NPU ' + g.npu_bdfs.length + ' / 祖先 ' + g.context_bdfs.length + ' · ' + g.exact_parent_edges.length + ' 条实际 NPU 父边 · NIC ' + g.nic_bdfs.length + ' / NVMe ' + g.nvme_bdfs.length + ' 精确名录 · 完整来源 ' + g.source_pci_nodes + ' functions / ' + g.source_pci_edges + ' 父边';
+      status.textContent = (g.status === 'complete' ? 'Graphviz' : '内置后备图 · Graphviz 不可用') + ' · NPU ' + g.npu_bdfs.length + ' / 祖先 ' + g.context_bdfs.length + ' · ' + g.exact_parent_edges.length + ' 条实际父边 · NIC ' + g.nic_bdfs.length + ' / NVMe ' + g.nvme_bdfs.length + ' · 完整来源 ' + g.source_pci_nodes + ' functions / ' + g.source_pci_edges + ' 父边';
     } else if (current === 'focus') {
       const page = pages[rootIndex];
       status.textContent = '关键端点 · RootBus ' + page.root_bus + ' · 本页 ' + page.members.length + '/' + page.source_members.length + ' 个本根 functions · ' + page.graph.rendered_edges + ' 条真实父子边 · 完整来源 ' + data.focus.source_pci_nodes + ' functions / ' + data.focus.source_pci_edges + ' 条父子边';
@@ -94,8 +100,9 @@
   viewport.addEventListener('click', event => {
     const anchor = event.target.closest('a');
     const href = anchor && anchor.getAttribute('href');
-    if (current === 'machine' && anchor && anchor.dataset.bdf) {
-      event.preventDefault(); locate({bdf:anchor.dataset.bdf}); return;
+    const device = event.target.closest('[data-bdf]');
+    if (current === 'machine' && device) {
+      event.preventDefault(); locate({bdf:device.dataset.bdf}); return;
     }
     if (href && href.startsWith('#')) { event.preventDefault(); openDetails(href.slice(1)); }
   });
@@ -104,6 +111,44 @@
     if (anchor) openDetails(anchor.getAttribute('href').slice(1));
   });
   window.addEventListener('hashchange', () => openDetails(location.hash.slice(1)));
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function exportImage(png) {
+    const source = active().querySelector('svg');
+    if (!source) return;
+    const svg = source.cloneNode(true);
+    svg.style.transform = '';
+    const width = parseFloat(source.getAttribute('width')), height = parseFloat(source.getAttribute('height'));
+    // Copy document styling into the standalone image (no network or fonts).
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = document.querySelector('head style').textContent;
+    svg.insertBefore(style, svg.firstChild);
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml;charset=utf-8'});
+    if (!png) { download(blob, 'topology-' + current + '.svg'); return; }
+    const url = URL.createObjectURL(blob), image = new Image();
+    image.onload = () => {
+      try {
+        // Bound canvas memory for large complete trees; SVG remains vector.
+        const ratio = Math.min(2, 8000 / Math.max(width, height), Math.sqrt(24000000 / (width * height)));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.ceil(width * ratio)); canvas.height = Math.max(1, Math.ceil(height * ratio));
+        const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        canvas.toBlob(result => { if(result) download(result, 'topology-' + current + '.png'); }, 'image/png');
+      } catch (error) { status.textContent = 'PNG 导出失败，请下载 SVG：' + error.message; }
+      finally { URL.revokeObjectURL(url); }
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); status.textContent = 'PNG 导出失败，请下载 SVG。'; };
+    image.src = url;
+  }
+  document.getElementById('export-svg').addEventListener('click', () => exportImage(false));
+  document.getElementById('export-png').addEventListener('click', () => exportImage(true));
   if (pages.length) setRoot(0);
   setView('machine');
   if(location.hash) openDetails(location.hash.slice(1));

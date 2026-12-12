@@ -121,3 +121,7 @@ python3 scripts/dma.py report --run /path/to/new-private-analysis
 ```
 
 保持原目录不变；新版本无法验证的旧数据保留错误或版本限制，不补造字段。不执行归档的 `reproduce.sh` 来“看报告”，因为真实 run 的复现脚本可能启动 DMA。合成 replay 是独立演示入口，不替换历史实测，也不构成本轮新实测。
+
+## 报告绘图环境
+
+正式整机拓扑使用 Graphviz 的 `dot`。先运行 `dot -V` 检查；它只负责离线排版，不参与测量，也不要求安装在被测服务器。可把完整结果目录复制到已有 Graphviz 的报告机，再执行 `python3 scripts/dma.py report --run RUN`。缺少工具时仍生成 DOT、带宽表、证据和明确标记的内置后备图，不应把后备图写成 Graphviz 已验证交付。支持安装方式与规格资料格式见 [reporting.md](reporting.md)。

@@ -9,3 +9,12 @@
 .graph-viewport.machine-view{height:860px}@media(max-width:760px){.graph-viewport.machine-view{height:650px}}
 
 .pmu-links{font-size:11px;color:var(--muted);margin:12px 0;overflow-wrap:anywhere}.pmu-dominant{background:#eff8ee}.pmu-dominant td:first-child{border-left:3px solid #59a58b}.pmu-table .wrap{min-width:170px}.pmu-case>summary{color:#476b78}
+/* Hardware specification cards and reference-shaped bandwidth overview. */
+.export-controls{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}
+[data-theme=dark]{--ink:#e1e9f2;--muted:#a3b3c6;--line:#33465c;--paper:#1d2c40;--canvas:#111e30;--shadow:none}
+[data-theme=dark] .section-nav{background:#18283cf0}[data-theme=dark] a{color:#74d6e3}
+[data-theme=dark] button,[data-theme=dark] input{background:#23364c;color:var(--ink);border-color:#49617b}
+[data-theme=dark] .report-stamp,[data-theme=dark] .callout,[data-theme=dark] .stat,[data-theme=dark] .details-box,[data-theme=dark] .table-wrap,[data-theme=dark] .incomplete{background:var(--paper);color:var(--ink)}
+/* Keep measured diagram colors legible in both themes and in exported images. */
+.graph-stage{background:#fff}.profile-provenance{font-size:10px;color:var(--muted)}
+.rv-profile-grid{align-items:start}.rv-value-detail{font-weight:400;font-size:11px;margin-top:6px}.rv-value-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}.graph-stage[data-graph=machine]{margin-inline:auto}

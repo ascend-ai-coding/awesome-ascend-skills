@@ -551,8 +551,11 @@ def _loop_overlap(case_id,repeat,windows,expected_hosts):
 
 def summarize_fleet(out, manifest, *, max_skew_ms=100, max_clock_error_ms=100):
     from .benchmark import normalize_case, validate_result
+    from .bandwidth_tables import build_fleet_tables, write_tables
+    from .report_views import wide_table_html, device_table_html, standalone_bandwidth, _CSS
     out = Path(out)
     bandwidth, case_starts, loop_windows, warnings = [], {}, {}, []
+    fleet_runs = []
     for host in manifest["hosts"]:
         ident, root = host["id"], out / "hosts" / host["id"]
         if not (root / "results.json").exists():
@@ -565,6 +568,7 @@ def summarize_fleet(out, manifest, *, max_skew_ms=100, max_clock_error_ms=100):
                 if entries and all(entry.get('mapping_verified') is True and type(entry.get('logical_id')) is int for entry in entries):
                     expected_cards=sorted(entry['logical_id'] for entry in entries)
             except (OSError,ValueError,TypeError):pass
+        validated_results = []
         for result in read_json(root / "results.json"):
             case = result["case"]
             summary = None
@@ -598,6 +602,8 @@ def summarize_fleet(out, manifest, *, max_skew_ms=100, max_clock_error_ms=100):
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     warnings.append(f"{ident}/{case['id']}: validation failed: {exc}")
                     summary = None
+            validated_results.append(dict(result, summary=summary, validated=summary is not None,
+                status=result["status"] if summary is not None or result["status"] != "complete" else "invalid"))
             for rank in case["cards"]:
                 bandwidth.append({"host_id": ident, "case_id": case["id"], "mode": case["mode"],
                     "memory": case["memory"], "backend": case["backend"], "rank": rank,
@@ -605,6 +611,11 @@ def summarize_fleet(out, manifest, *, max_skew_ms=100, max_clock_error_ms=100):
                     "direction": case["directions"][str(rank)], "GBs": summary["card_GBs"][str(rank)] if summary else None,
                     "host_case_total_GBs": summary["total_GBs"] if summary else None,
                     "status": "complete_validated" if summary else result["status"] if result["status"] != "complete" else "invalid"})
+        fleet_runs.append(dict(host_id=ident, topology=read_json(root/'topology.json') if (root/'topology.json').is_file() else dict(host=ident),
+            results=validated_results, out=root, machine_ip=host.get('machine_ip'), path_prefix='hosts/'+ident+'/'))
+    tables = build_fleet_tables(fleet_runs)
+    write_tables(out, tables)
+    standalone_bandwidth(out, tables)
     timing = []
     host_by_id = {h["id"]: h for h in manifest["hosts"]}
     for (case_id, repeat), starts in sorted(case_starts.items()):
@@ -641,7 +652,7 @@ def summarize_fleet(out, manifest, *, max_skew_ms=100, max_clock_error_ms=100):
         writer = csv.DictWriter(stream, fieldnames=columns); writer.writeheader(); writer.writerows(bandwidth)
     links = "".join(f'<li>{html.escape(h["id"])}: <a href="hosts/{h["id"]}/report.html">本机拓扑与诊断</a></li>' for h in manifest["hosts"])
     table = "".join("<tr>" + "".join("<td>" + html.escape(str(row[k]) if row[k] is not None else "未知") + "</td>" for k in columns) + "</tr>" for row in bandwidth)
-    page = '<!doctype html><meta charset="utf-8"><title>Ascend DMA Fleet</title><style>body{font:15px system-ui;margin:2em}table{border-collapse:collapse}th,td{border:1px solid #aaa;padding:.4em}</style>'
+    page = '<!doctype html><meta charset="utf-8"><title>Ascend DMA Fleet</title><style>body{font:15px system-ui;margin:2em}table{border-collapse:collapse}th,td{border:1px solid #aaa;padding:.4em}' + _CSS + '</style>'
     page += '<h1>多机本地 DMA 测试</h1><p>各主机分别保留 PCIe 树。此测试未传输跨机网络数据；表中的总带宽均为单机值。</p>'
     page += '<p>执行状态：' + html.escape(manifest["status"]) + '</p>'
     if manifest.get("error"):
@@ -653,7 +664,8 @@ def summarize_fleet(out, manifest, *, max_skew_ms=100, max_clock_error_ms=100):
         lower='未知' if row['overlap_lower_bound_s'] is None else format(row['overlap_lower_bound_s'],'.6f')
         page += '<tr>'+''.join('<td>'+html.escape(str(value))+'</td>' for value in (row['case_id'],row['repeat'],lower,row['status']))+'</tr>'
     page += '</table>'
-    page += '<p><a href="bandwidth.csv">下载每机每卡 CSV</a></p><table><tr>' + ''.join('<th>' + k + '</th>' for k in columns) + '</tr>' + table + '</table>'
+    page += wide_table_html(tables) + device_table_html(tables)
+    page += '<details><summary>逐 case 原始布局明细</summary><p><a href="bandwidth.csv">下载每机每卡明细 CSV</a></p><table><tr>' + ''.join('<th>' + k + '</th>' for k in columns) + '</tr>' + table + '</table></details>'
     if warnings:
         page += '<pre>' + html.escape('\n'.join(warnings)) + '</pre>'
     (out / "report.html").write_text(page, encoding="utf-8")

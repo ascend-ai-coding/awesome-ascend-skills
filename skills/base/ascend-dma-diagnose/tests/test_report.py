@@ -488,3 +488,21 @@ def test_pageable_hd_csv_and_markdown_do_not_claim_async_device_streams(tmp_path
     md = paths["bandwidth_md"].read_text()
     assert "pageable uses two synchronous host threads" in md
     assert "HD combines both independent streams" not in md
+
+
+def test_graphviz_failure_keeps_metadata_of_svg_actually_displayed(tmp_path, monkeypatch):
+    top = topology()
+    _, fallback = layout.machine_svg(top)
+    def unavailable(*args, **kwargs):
+        return dict(status="unavailable", renderer="graphviz-dot", dot_path="topology-machine.dot",
+                    error="not installed", exact_parent_edges=[["not-drawn", "not-drawn-either"]],
+                    context_bdfs=["not-drawn"], omitted_bdfs=[], width=1, height=1)
+    monkeypatch.setattr(report.topology_drawing, "draw", unavailable)
+    paths = report.render(tmp_path, top, results(), {})
+    metadata = json.loads(paths["metadata"].read_text())
+    machine = metadata["graphs"]["machine"]
+    assert machine["exact_parent_edges"] == json.loads(json.dumps(fallback["exact_parent_edges"]))
+    assert machine["context_bdfs"] == fallback["context_bdfs"]
+    assert machine["omitted_bdfs"] == fallback["omitted_bdfs"]
+    assert machine["status"] == "unavailable"
+    assert "Graphviz 整机图尚未完成" in paths["report"].read_text()

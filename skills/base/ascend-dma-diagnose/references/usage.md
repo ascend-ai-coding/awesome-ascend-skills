@@ -5,7 +5,7 @@
 ## 首次使用先确认执行位置
 
 - **Agent 对话路径：**安装 Skill 让 Agent 获得诊断方法；实际采集与测试仍需已授权的目标 Linux 宿主机、可用连接和执行环境。Agent 在本地电脑也可以工作，但不能在本地电脑误跑目标机的 CLI。首次连接、账号权限或运行库不齐时按 [preflight.md](preflight.md) 准备，不要求在聊天中发送口令。
-- **CLI 路径：**把完整 skill 目录置于目标宿主机，进入该目录运行。控制脚本使用 Python 3.9+ 标准库；torch 后端需要配套的 torch/torch_npu/CANN，ACL 后端只需要配套 CANN Runtime。pytest 是开发回归依赖，实际测试不依赖 pytest。
+- **CLI 路径：**把完整 skill 目录置于目标宿主机，进入该目录运行。控制脚本使用 Python 3.9+ 标准库；正式整机图使用 Graphviz `dot`（可在独立报告机安装）；torch 后端需要配套的 torch/torch_npu/CANN，ACL 后端只需要配套 CANN Runtime。pytest 是开发回归依赖，实际测试不依赖 pytest。
 - **已有结果路径：**使用 `report` 分析归档，或用 `replay` 看合成示例，无需 SSH、驱动或 NPU。归档环境与本机条件分开判断。
 
 首次环境核验、host/container 权限、各依赖的作用以及缺失后的恢复步骤见 [前置条件与故障恢复](preflight.md)。
@@ -255,7 +255,10 @@ PY
 
 | 文件 | 用途 |
 | --- | --- |
-| `bandwidth.csv`、`bandwidth.md` | 每卡及共同时间窗带宽、memory/backend/方向/状态 |
+| `dma_bandwidth.csv`、`.md`、`.html` | 主宽表：机器/模式/方向/总带宽/cardN各列/memory/测试参数；solo 不虚构合计 |
+| `device-map.csv`、`.md` | 独立 rank→BDF→RootBus→CPU/NUMA→IOM/IIO 映射及置信度 |
+| `bandwidth-details.csv`、`.md`；`bandwidth.csv`、`.md` | 状态、计时字节量、raw/receipt/软件协议；兼容原逐卡长表 |
+| `topology-machine.svg`、`.dot`；`hardware-profile.json`、`.md` | Graphviz 整机图与源图；带来源的硬件规格、unknown 与推导口径 |
 | `topology.svg`、`topology-overview.svg` | 完整所有 PCI functions 和可读概览，包含 NIC/NVMe |
 | `topology-evidence.md`、`commands.md` | 精确父子关系、命令、stdout/stderr、sysfs 读数和证据来源 |
 | `report.html` | 离线交互报告：假设、对照、证据、决策、范围和限制 |
@@ -265,3 +268,5 @@ PY
 空白/unknown/unsupported 不等于零带宽。HD 为 H+D 合计，不能与单向容量混用；group total 使用共同窗口。PMU 平台与单位限制见 [pmu-platforms.md](pmu-platforms.md)。
 
 公开验收方法与范围见 [validation.md](validation.md)；发布材料按 [publication.md](publication.md) 检查。
+
+表格列顺序、拓扑图排版、规格资料补充与重渲染见 [报告与表格](reporting.md)。已有结果可以直接 `python3 scripts/dma.py report --run runs/dma-full` 重算并生成新表，不需要重新启动 DMA。

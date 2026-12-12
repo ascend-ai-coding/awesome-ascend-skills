@@ -49,6 +49,7 @@ def parser():
     collect=sub.add_parser('collect',help='Read-only full PCIe/CPU/NPU/NIC/NVMe inventory')
     collect.add_argument('--out',required=True);collect.add_argument('--device-map')
     report=sub.add_parser('report',help='Revalidate and render an existing run without device activity');report.add_argument('--run',required=True)
+    report.add_argument('--hardware-profile',help='Optional sourced hardware specifications JSON; kept separate from raw topology')
     replay=sub.add_parser('replay',help='Offline historical data replay; never starts DMA')
     replay.add_argument('--input',required=True);replay.add_argument('--out',required=True)
     case=sub.add_parser('run-case',help='One controlled case from JSON, same-machine topology required')
@@ -152,7 +153,7 @@ def main(argv=None):
             data=collect(target,device_map=mapping);print(json.dumps(dict(topology=str(target/'topology.json'),devices=len(data['devices']),npus=len(data['npu_devices']))));return 0
         if args.command=='report':
             from .campaign import bundle
-            paths=render_run(args.run);bundle(args.run);print(json.dumps({k:str(v) for k,v in paths.items()}));return 0
+            paths=render_run(args.run,hardware_profile_path=args.hardware_profile);bundle(args.run);print(json.dumps({k:str(v) for k,v in paths.items()}));return 0
         if args.command=='replay':
             from .replay import replay
             from .campaign import bundle
