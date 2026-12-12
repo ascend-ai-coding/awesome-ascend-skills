@@ -6,6 +6,7 @@
 
 - [`hccl-test/`](hccl-test/)：HCCL 通信基准与带宽测试
 - [`torch-npu-comm-test/`](torch-npu-comm-test/)：torch.distributed 通信性能测试
+- [`tcpstore-debug/`](tcpstore-debug/)：TCPStore 断连、半开连接与网络空闲会话超时诊断
 - [`mindspeed-llm/`](mindspeed-llm/)：MindSpeed-LLM 环境、数据、权重与训练全流程
 - [`mindspeed-mm/`](mindspeed-mm/)：MindSpeed-MM 多模态训练环境、权重、VLM、生成模型与流水线
 - [`verl-quickstart/`](verl-quickstart/)：VERL 强化学习训练 quickstart
