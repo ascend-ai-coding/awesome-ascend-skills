@@ -242,5 +242,5 @@ result = post_inline_comment(
 ## 参考链接
 
 - GitCode API 文档: https://docs.gitcode.com/
-- GitLab API 文档: https://docs.gitlab.com/ce/api/
+- GitLab API 文档: https://docs.gitlab.com/api/
 - GitHub API 文档: https://docs.github.com/en/rest
