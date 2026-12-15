@@ -1,0 +1,9 @@
+*.local.json
+*.local.md
+logs/
+runs/
+cache/
+agentx-results/
+pd_metrics/
+*.jsonl
+*.trace
