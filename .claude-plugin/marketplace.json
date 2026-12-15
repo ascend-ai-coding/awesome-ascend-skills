@@ -296,6 +296,18 @@
       ]
     },
     {
+      "name": "vllm-deploy",
+      "description": "在昇腾上部署或迁移 vLLM-Ascend 双机 1P1D 服务，预检 Prefill 和 Decode 两端，验证 Mooncake KV 交接并准备 AgentX 压测。",
+      "source": "./skills/inference/vllm-deploy",
+      "category": "inference",
+      "categories": [
+        "inference",
+        "leaf-skill",
+        "model-serving",
+        "benchmarking"
+      ]
+    },
+    {
       "name": "fp8-kv-runtime-triage",
       "description": "排查昇腾 NPU 推理服务迁移后 FP8 KV cache 的路径命中、回退和算子匹配失败。读取日志、调用栈及已导出的 Profiling，核对实际请求路径、worker 算子包和反量化入参。",
       "source": "./skills/inference/fp8-kv-runtime-triage",
@@ -476,6 +488,7 @@
         "./skills/inference/wan-ascend-adaptation",
         "./skills/inference/msmodelslim/msmodelslim-quant",
         "./skills/inference/vllm-ascend-server",
+        "./skills/inference/vllm-deploy",
         "./skills/inference/vllm-bench-serve",
         "./skills/inference/inference-precision/inference-precision-tensor-dump-compare",
         "./skills/inference/npu-torchair-infer"

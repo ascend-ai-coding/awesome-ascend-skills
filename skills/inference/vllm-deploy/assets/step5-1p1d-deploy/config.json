@@ -1,0 +1,113 @@
+{
+  "install_root": null,
+  "runtime_env": null,
+  "python_bin": null,
+  "model_path": null,
+  "served_model_name": "step5",
+  "accuracy": true,
+  "clear_cache_before_start": false,
+  "max_model_len": 1081344,
+  "block_size": 128,
+  "force_eplb": false,
+  "use_union_sparse": true,
+  "store_hugepage": false,
+  "store_master_address": null,
+  "store_segment_size": "8GB",
+  "ascend_local_comm_res": {
+    "version": "1.3"
+  },
+  "p_services": [
+    {
+      "name": "p0",
+      "ip": null,
+      "rpc_ip": null,
+      "comm_iface": null,
+      "api_port": 19289,
+      "kv_port": 20690,
+      "pp_partition": "46,46",
+      "tensor_parallel_size": 4,
+      "pipeline_parallel_size": 2,
+      "visible_devices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "max_num_seqs": 48,
+      "hccl_base_port": 55000
+    }
+  ],
+  "d": {
+    "ips": [
+      null
+    ],
+    "rpc_ips": [
+      null
+    ],
+    "comm_iface": null,
+    "api_port": 19390,
+    "kv_port": 22330,
+    "dp_rpc_port": 13790,
+    "mtp": "synthetic",
+    "tensor_parallel_size": 4,
+    "data_parallel_size": 2,
+    "visible_devices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "max_num_seqs": 128,
+    "hccl_base_port": 56000
+  },
+  "proxy": {
+    "host": "localhost",
+    "port": 9000,
+    "workers": 2,
+    "max_retries": 0,
+    "session_affinity": true
+  },
+  "p_local_prefix_caching": true,
+  "d_local_prefix_caching": false,
+  "d_use_store": true,
+  "d_store_segment_size": "8GB",
+  "d_consumer_is_to_put": true,
+  "eviction_high_watermark_ratio": 0.8,
+  "eviction_ratio": 0.1,
+  "cpu_affinity": {
+    "enabled": false
+  },
+  "enable_cpu_binding": false,
+  "pd_metrics": false,
+  "p_load_async": false,
+  "p_api_server_count": 0,
+  "p_renderer_num_workers": 0,
+  "profiler_dir": null,
+  "d_api_server_count": 0,
+  "p_enable_mixed_prefill": false,
+  "p_long_prefill_token_threshold": 0,
+  "ascend_source_root": null,
+  "env_extra": {
+    "STEP_KERNEL_NATIVE_HOME": null,
+    "STEP_KERNEL_NATIVE_PROFILE": null,
+    "STEP_KERNEL_NATIVE_REQUIRE_RECEIPT": "0",
+    "STEP_KERNEL_RUNTIME_BOOTSTRAP": "0",
+    "STEP_KERNEL_OPP_VENDOR_STRICT": "1",
+    "STEP_KERNEL_STEP5_STATUS_INTERVAL": "0",
+    "TORCH_DEVICE_BACKEND_AUTOLOAD": "0"
+  },
+  "additional_config_extra": {},
+  "ld_library_prepend": null,
+  "store_master_metrics_port": 9044,
+  "vllm_core_root": null,
+  "union_env": null,
+  "indexer_activate": null
+}
