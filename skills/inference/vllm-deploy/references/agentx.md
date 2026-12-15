@@ -25,7 +25,16 @@ bash scripts/agentx-profile.sh --check
 
 `--check` 验证代理、模型列表、tokenizer 和两端指标。`--print-command` 只渲染命令。开跑前确认一次短流式请求已经返回预期的 usage，PD 工作流的 `verify` 可另外检查推理链路。
 
-## 2. 复现短基线和调整负载
+## 2. 分开验证 PD 交接和共享 KV 池复用
+
+AgentX 通过代理回放多轮请求。回放成功说明请求链路可用。要判断服务是否从共享池复用 KV，需核对服务端证据。
+
+1. **检查生效配置**。查看 P、D 启动记录中的 `--kv-transfer-config`。默认模板在 P 端使用 `STEP5_P_CACHE_MODE=store`，D 端使用 `d_use_store=true`。两端的 `MultiConnector` 应同时包含负责 PD 交接的 `MooncakeConnectorV2` 和负责共享池访问的 `AscendStoreConnector`，且 Store 指向同一个 master。
+2. **确认单次交接**。按[验收清单](ascend-pd.md)核对同一请求的 P、D 日志，确认 D 从 P 收到 KV。该证据只覆盖本次传输。
+3. **检查跨请求复用**。在隔离窗口内，用新前缀发出首个请求，确保前缀包含多个完整 KV 块。确认 Store 写入完成后，保持分词后的前缀一致并更换后缀发出第二个请求。模板默认开启 P 端本地前缀缓存，需按缓存来源区分本地命中和共享池读取。若版本无法区分来源，可在独立测试实例中关闭本地前缀缓存后重试，保留共享 Store 配置。
+4. **记录证据范围**。按请求标识或隔离窗口核对 Store 读取成功、实际加载的 KV 块以及对应的前缀复用记录。仅有 master 连通、传输字节、聚合命中数或延迟下降时，记录“共享池复用待验证”。若要说明 AgentX 正式窗口内发生了共享池命中，还需在该窗口采集同类证据，单独的双请求测试只能说明这条路径可用。
+
+## 3. 复现短基线和调整负载
 
 以下是可调整的短测参数。先预览实际发压命令，核对数据集、会话数、正式窗口和两端采集地址。短测使用 `--unsafe-override` 启用短采样和自定义场景参数。
 
@@ -58,7 +67,7 @@ bash scripts/agentx-profile.sh run
 
 **80 个 lane 是 80 个会话回放位。** 等待下一轮或子任务的 lane 可能没有 HTTP 请求在途。要比较固定在途负载，使用 AIPerf 普通单轮闭环模式，例如配置 `--concurrency 80 --benchmark-duration 60 --benchmark-grace-period 240`。如果要在负载稳定后取满 60 秒，延长运行窗口，从逐请求时间戳选稳定段。使用 burst 或忽略间隔时，把该选择写进 A/B 条件。 [Weka 回放时序](https://docs.nvidia.com/aiperf/latest/tutorials/datasets-inputs/replay-weka-agentic-coding-traces) · [AIPerf 负载参数](https://docs.nvidia.com/aiperf/latest/benchmark-modes/load-generator-options-reference) · [命令行选项](https://docs.nvidia.com/aiperf/dev/reference/command-line-options)
 
-## 3. 验收这一轮
+## 4. 验收这一轮
 
 - 读 `agentx.log` 确认进入正式阶段。预热初始化和额外预热可能分批执行，预热耗时和正式窗口分开记。若预热中止，记录首条错误和 P/D 健康状态。调长收尾上限后重跑，记录是否沿用之前的缓存。
 - 用 `aiperf_artifacts/` 中的逐请求起止时间算 HTTP 在途峰值、均值和达到目标在途数的时长。区分窗口内发出的请求、窗口内完成的请求，以及在收尾阶段完成的请求。记录正式成功、失败、取消和完整会话数。

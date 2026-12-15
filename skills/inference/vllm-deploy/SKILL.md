@@ -7,6 +7,8 @@ description: 在昇腾 950DT-POD 上使用 vLLM-Ascend 部署或迁移 Step5 W4A
 
 在两台昇腾 950DT-POD 机器的 Linux NPU 容器中分别运行 Step5 W4A8 的 Prefill（P）和 Decode（D）实例。代理负责转发请求，Mooncake 负责交接 KV。模板为 P 端配置 TP4 × PP2，为 D 端配置 TP4 × DP2。
 
+本流程使用 Step 团队量化的 Step5 W4A8 权重。持有 W8A8-MXFP8 权重时，请参考 [vLLM-Ascend 的 Step-5-Preview 部署指南](https://docs.vllm.ai/projects/ascend/en/latest/tutorials/models/Step-5-Preview.html)。本模板将 `model_kind` 设为 `w4a8`，仅更换权重路径无法切换量化方案。
+
 迁移到其他模型或硬件前，需重新核对分层、并行度、设备映射、算子和连接器。单个推理服务的启动与模型发现使用 `vllm-ascend-server`，常规在线压测与并发寻优使用 `vllm-bench-serve`。
 
 ## 快速开始
@@ -33,6 +35,7 @@ python3 deploy.py --config config.local.json preview d0
 | 后端 | 分别执行 `preflight p0` 和 `preflight d0`，再在各自容器启动对应角色 | 代理所在容器执行 `wait-backends` 成功 |
 | 代理 | 预检并启动 `proxy`，执行 `verify` | 模型列表匹配且推理返回有效内容 |
 | KV 交接 | 发送能形成完整 KV 块的新请求，关联 P 和 D 的请求标识 | D 侧有对应的非零传输记录，或隔离请求窗口内存在可归因的传输指标增量 |
+| 共享池复用 | 按 [AgentX 指南](references/agentx.md)复用相同前缀并排除本地缓存命中 | 后续请求有可归因的共享 Store 读取和 KV 复用证据。证据不足时单独标记为待验证 |
 
 若仅通过健康检查和短请求，报告“服务可用，KV 交接待验证”。精度验收需双端关闭模拟采样，并对照已知答案。
 
