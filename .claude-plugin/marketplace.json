@@ -726,7 +726,7 @@
     },
     {
       "name": "gitcode-merge-flow",
-      "description": "Automates GitCode open-source repo merge workflow: commit → push → issue → PR → pipeline → review → /lgtm & /approve → merge. Invoke when user wants to submit code to a GitCode open-source repository.",
+      "description": "向 GitCode 开源仓贡献代码、创建或关联 Issue 和 PR、查询 CI 门禁、跟进评审或合入已批准的 PR 时使用。",
       "source": "./skills/agent-tools/gitcode-merge-flow",
       "category": "agent-tools",
       "categories": [

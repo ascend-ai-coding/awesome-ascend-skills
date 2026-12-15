@@ -7,7 +7,7 @@
 - [`vllm-daily-pr-issue-tracker/`](vllm-daily-pr-issue-tracker/)：vllm / vllm-ascend 每日 PR & Issue 追踪与报告生成
 - [`github-issue-summary/`](github-issue-summary/)：关闭 issue 案例总结与经验沉淀
 - [`github-issue-rca/`](github-issue-rca/)：issue 根因分析与调查方向评估
-- [`gitcode-merge-flow/`](gitcode-merge-flow/)：GitCode 开源仓 commit、issue、PR、流水线、review 与合入流程
+- [`gitcode-merge-flow/`](gitcode-merge-flow/)：GitCode 开源仓提交、Issue 与 PR 关联、CI 门禁轮询、评审及合入前提交校验
 - [`hiascend-forum/`](hiascend-forum/)：昇腾社区论坛帖子抓取与开发者反馈问题分析
 - [`tech-docs-guard/`](tech-docs-guard/)：CANN 算子仓「进阶教程 / 开发指南」文档质量体检——通读文档对照算子代码静态查证,出带证据的体检报告(MD + HTML)
 

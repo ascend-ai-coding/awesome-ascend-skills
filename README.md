@@ -303,7 +303,7 @@ cp -r awesome-ascend-skills/skills/ops/npu-op-benchmark your-project/.agents/ski
 | [vllm-daily-pr-issue-tracker](skills/agent-tools/vllm-daily-pr-issue-tracker/SKILL.md) | vllm / vllm-ascend 每日 PR & Issue 追踪：按模型与技术方向筛选、分析并生成 Markdown 报告 |
 | [github-issue-summary](skills/agent-tools/github-issue-summary/SKILL.md) | 从已关闭 issue 生成故障排查案例、根因分析、经验总结 |
 | [github-issue-rca](skills/agent-tools/github-issue-rca/SKILL.md) | GitHub Issue 根因分析与调查方向评估 |
-| [gitcode-merge-flow](skills/agent-tools/gitcode-merge-flow/SKILL.md) | GitCode 开源仓合入流程：commit、push、issue、PR、流水线、review 与 merge |
+| [gitcode-merge-flow](skills/agent-tools/gitcode-merge-flow/SKILL.md) | GitCode 开源仓贡献流程，支持 Issue 与 PR 关联、CI 门禁轮询、评审和合入前提交校验 |
 | [hiascend-forum](skills/agent-tools/hiascend-forum/hiascend-forum-fetcher/SKILL.md) | 昇腾社区论坛帖子抓取与开发者反馈问题分析 |
 | [tech-docs-guard](skills/agent-tools/tech-docs-guard/SKILL.md) | CANN 算子仓「进阶教程 / 开发指南」文档质量体检：通读文档对照算子代码静态查证，出带证据与改进建议的体检报告（MD + HTML） |
 | [ai-for-science](skills/ai-for-science/ai4s-main/SKILL.md) | AI for Science 总入口：负责 Profiling 采集、模型迁移、路线选择与分流 |

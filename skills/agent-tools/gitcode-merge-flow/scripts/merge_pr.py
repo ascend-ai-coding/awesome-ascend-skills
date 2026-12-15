@@ -1,67 +1,45 @@
 #!/usr/bin/env python3
-"""
-合并 PR
-
-参数：
-1. access_token: GitCode API 访问令牌
-2. upstream_repo_info: 开源仓信息，格式为 owner/repo
-3. pr_number: PR 编号
-4. merge_method: 合并方式，可选，默认 squash
-5. commit_count: 提交数量，可选，若大于 1 则强制使用 squash
-
-返回：
-JSON 格式的合并结果
-"""
+"""在评审和授权确认后合入 GitCode PR。"""
 
 import sys
-import json
-import requests
 
-def get_commit_count(access_token, upstream_owner, upstream_repo, pr_number):
-    url = f"https://api.gitcode.com/api/v5/repos/{upstream_owner}/{upstream_repo}/pulls/{pr_number}/commits"
-    headers = {
-        "Accept": "application/json",
-        "private-token": access_token
-    }
-    response = requests.get(url, headers=headers)
-    response.raise_for_status()
-    commits = response.json()
-    return len(commits)
+from gitcode_api import ci_passed, command, get_pr, positive_int, print_json, request
+
 
 def main():
-    if len(sys.argv) < 4:
-        print("Usage: python merge_pr.py <access_token> <upstream_repo_info> <pr_number> [merge_method] [commit_count]")
-        sys.exit(1)
-    
-    access_token = sys.argv[1]
-    upstream_repo_info = sys.argv[2]
-    pr_number = sys.argv[3]
-    merge_method = sys.argv[4] if len(sys.argv) > 4 else "squash"
-    commit_count = int(sys.argv[5]) if len(sys.argv) > 5 else None
-    
-    upstream_owner, upstream_repo = upstream_repo_info.split('/')
-    
-    if commit_count is None:
-        commit_count = get_commit_count(access_token, upstream_owner, upstream_repo, pr_number)
-    
-    if commit_count > 1:
-        merge_method = "squash"
-        print(f"提交数 ({commit_count}) > 1，强制使用 squash 合并")
-    
-    url = f"https://api.gitcode.com/api/v5/repos/{upstream_owner}/{upstream_repo}/pulls/{pr_number}/merge"
-    headers = {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-        "private-token": access_token
-    }
-    data = {
-        "merge_method": merge_method
-    }
-    
-    response = requests.put(url, headers=headers, json=data)
-    response.raise_for_status()
-    
-    print(json.dumps(response.json(), indent=2, ensure_ascii=False))
+    parser = command(__doc__, pr=True)
+    parser.add_argument("merge_method", nargs="?", default="squash",
+                        choices=("merge", "squash", "rebase"))
+    parser.add_argument("commit_count", nargs="?", type=positive_int,
+                        help="兼容旧用法，传入多个提交时强制 squash")
+    parser.add_argument("--expected-sha", help="已评审的源分支提交 SHA")
+    args = parser.parse_args()
+    path = f"{args.repo}/pulls/{args.number}"
+    squash = args.merge_method == "squash" or (args.commit_count or 0) > 1
+    if not squash:
+        # Only need to distinguish one commit from multiple commits.
+        commits = request("GET", f"{path}/commits", args.token, params={"per_page": 2})
+        if not isinstance(commits, list) or not commits:
+            raise SystemExit("无法确定提交数量，停止合入")
+        if len(commits) > 1:
+            print("多个提交，使用 squash 合入", file=sys.stderr)
+            squash = True
+
+    pr = get_pr(args.token, args.repo, args.number)
+    if pr.get("state") != "open" or not ci_passed(pr):
+        raise SystemExit("PR 未打开或 CI 门禁未确认通过，停止合入")
+    if pr.get("mergeable") is not True or pr["mergeable_state"].get("state") is not True:
+        raise SystemExit("合入门禁未通过，请检查权限、冲突及评审状态")
+    head = pr.get("head")
+    if args.expected_sha and (not isinstance(head, dict) or head.get("sha") != args.expected_sha):
+        raise SystemExit("PR 源提交与评审记录不符，请重新检查")
+
+    data = {"merge_method": "merge" if squash else args.merge_method, "squash": squash}
+    result = request("PUT", f"{path}/merge", args.token, json=data)
+    if not isinstance(result, dict) or result.get("merged") not in (True, 1):
+        raise SystemExit("GitCode 未确认合入成功，请检查 PR 状态")
+    print_json(result)
+
 
 if __name__ == "__main__":
     main()
