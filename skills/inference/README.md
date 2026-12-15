@@ -8,7 +8,7 @@
 - [`atc-model-converter/`](atc-model-converter/)：ATC 模型转换与 OM 推理
 - [`vllm-ascend/`](vllm-ascend/)：vLLM-Ascend 推理引擎与部署指南
 - [`vllm-ascend-server/`](vllm-ascend-server/)：vLLM 推理服务启动、配置与健康检查
-- [`vllm-deploy/`](vllm-deploy/SKILL.md)：双机 Prefill / Decode 分离部署、Mooncake KV 交接验收与 AgentX 压测准备
+- [`vllm-deploy/`](vllm-deploy/SKILL.md) 用于昇腾 950DT-POD 上的 Step5 W4A8 双机 Prefill / Decode 分离部署、Mooncake KV 交接验收与 [AgentX 多轮压测](vllm-deploy/references/agentx.md)。
 - [`fp8-kv-runtime-triage/`](fp8-kv-runtime-triage/SKILL.md)：FP8 KV cache 跨环境回退与算子匹配失败排查
 - [`vllm-bench-serve/`](vllm-bench-serve/)：vLLM 在线性能压测与自动寻优
 - [`ascend-pure-p-slo-tuning/`](ascend-pure-p-slo-tuning/)：纯 Prefill 的并行拓扑、并发和服务参数寻优

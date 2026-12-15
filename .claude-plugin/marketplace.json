@@ -297,7 +297,7 @@
     },
     {
       "name": "vllm-deploy",
-      "description": "在昇腾上部署或迁移 vLLM-Ascend 双机 1P1D 服务，预检 Prefill 和 Decode 两端，验证 Mooncake KV 交接并准备 AgentX 压测。",
+      "description": "在昇腾 950DT-POD 上使用 vLLM-Ascend 双机部署 Step5 W4A8，验证 Mooncake KV 交接，并使用 AgentX 回放 Weka 多轮请求进行压测。",
       "source": "./skills/inference/vllm-deploy",
       "category": "inference",
       "categories": [

@@ -1,6 +1,6 @@
-# Step5 W4A8 双机 1P1D 部署
+# 昇腾 950DT-POD 上的 Step5 W4A8 双机 1P1D 部署
 
-在两台有 Ascend、vLLM 和配套算子的 Linux NPU 容器里各启动一个角色。P 做 Prefill，D 做 Decode。代理通常放 P 机，也可以运行在能访问两个后端的容器。Mooncake master 可以复用，或在目标环境单独启动。
+在两台昇腾 950DT-POD 机器上分别准备安装了 vLLM-Ascend 和配套算子的 Linux NPU 容器。P 机运行 Prefill，D 机运行 Decode。代理通常放 P 机，也可以运行在能访问两个后端的容器。Mooncake master 可以复用，或在目标环境单独启动。服务验收后可按 [AgentX 多轮压测指南](../../references/agentx.md)回放请求。
 
 这是一个针对 Step5 W4A8 的示例。启动前需准备 Python 3.10+、Bash、兼容的模型插件及算子环境。代理需 FastAPI、httpx 与 uvicorn。示例会加载本地环境脚本并使用 `--trust-remote-code`，仅使用可信配置、模型及依赖。代理默认在本机监听，仅供受控网络中的部署验证使用。
 

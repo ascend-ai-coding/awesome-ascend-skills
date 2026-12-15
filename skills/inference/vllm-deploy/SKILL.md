@@ -1,13 +1,13 @@
 ---
 name: vllm-deploy
-description: 在昇腾上部署或迁移 vLLM-Ascend 双机 1P1D 服务时使用。适用于 Prefill 与 Decode 分离启动、Mooncake KV 传输验收、代理排障和 AgentX 压测准备。
+description: 在昇腾 950DT-POD 上使用 vLLM-Ascend 部署或迁移 Step5 W4A8 双机 1P1D 服务时使用。适用于 Prefill 与 Decode 分离启动、Mooncake KV 传输验收、代理排障和 AgentX 多轮压测。
 ---
 
-# vLLM-Ascend 双机 PD 分离部署
+# 昇腾 950DT-POD 上的 Step5 W4A8 双机 PD 分离部署与 AgentX 压测
 
-将一个 Prefill（P）实例和一个 Decode（D）实例部署到不同的 Linux NPU 容器，代理负责转发请求，Mooncake 负责交接 KV。交付时分别说明服务可用性、KV 传输证据和未验证项。
+在两台昇腾 950DT-POD 机器的 Linux NPU 容器中分别运行 Step5 W4A8 的 Prefill（P）和 Decode（D）实例。代理负责转发请求，Mooncake 负责交接 KV。模板为 P 端配置 TP4 × PP2，为 D 端配置 TP4 × DP2。
 
-本技能提供 **Step5 W4A8** 的启动示例。其他模型可复用检查流程，需按实际版本替换模型、并行、算子和连接器参数。单个推理服务的启动与模型发现使用 `vllm-ascend-server`，常规在线压测与并发寻优使用 `vllm-bench-serve`。
+迁移到其他模型或硬件前，需重新核对分层、并行度、设备映射、算子和连接器。单个推理服务的启动与模型发现使用 `vllm-ascend-server`，常规在线压测与并发寻优使用 `vllm-bench-serve`。
 
 ## 快速开始
 
@@ -34,7 +34,15 @@ python3 deploy.py --config config.local.json preview d0
 | 代理 | 预检并启动 `proxy`，执行 `verify` | 模型列表匹配且推理返回有效内容 |
 | KV 交接 | 发送能形成完整 KV 块的新请求，关联 P 和 D 的请求标识 | D 侧有对应的非零传输记录，或隔离请求窗口内存在可归因的传输指标增量 |
 
-若仅通过健康检查和短请求，报告“服务可用，KV 交接待验证”。精度验收需双端关闭模拟采样，并对照已知答案。只有用户要求压测时才按 [AgentX 指南](references/agentx.md)配置负载，先预览命令和检查依赖。
+若仅通过健康检查和短请求，报告“服务可用，KV 交接待验证”。精度验收需双端关闭模拟采样，并对照已知答案。
+
+## 使用 AgentX 回放 Weka 多轮请求
+
+用户要求压测时，按 [AgentX 指南](references/agentx.md)在压测客户端设置代理地址、模型名、tokenizer 和 P/D 指标地址。只需预览时运行 `bash scripts/agentx-profile.sh --print-command` 即可。
+
+1. 用 `--check` 检查代理、模型、tokenizer 和两端指标。先确认短流式请求能返回预期的用量信息。
+2. 用 `run` 通过代理回放多轮会话。分别记录预热、正式发压和收尾阶段，区分会话并发数和实际在途请求数。
+3. 报告客户端首字延迟（TTFT）和逐 token 延迟（ITL），结合 P 端实际计算的输入吞吐与 D 端 ITL 排查瓶颈。做 A/B 对比时固定回放参数和缓存条件。
 
 ## 记录与恢复
 
