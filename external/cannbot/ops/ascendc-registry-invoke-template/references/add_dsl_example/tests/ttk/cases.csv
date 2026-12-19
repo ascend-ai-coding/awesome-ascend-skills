@@ -1,0 +1,5 @@
+testcase_name,api_name,tensor_view_shapes,tensor_dtypes,tensor_formats,scalar_dtypes,scalar_data_ranges,attributes,input_data_ranges,precision_tolerances,absolute_precision,tensor_view_strides,tensor_view_offsets,tensor_storage_shapes,output_tensor_indexes,remark
+add_dsl_1,aclnnAddDsl,"((1,),(1,),(1,))","('float32',)",,,,,,,,,,,2,N=1 minimum
+add_dsl_1024,aclnnAddDsl,"((1024,),(1024,),(1024,))","('float32',)",,,,,,,,,,,2,one 1024-element tile
+add_dsl_8192,aclnnAddDsl,"((8192,),(8192,),(8192,))","('float32',)",,,,,,,,,,,2,exactly one TILE
+add_dsl_1048577,aclnnAddDsl,"((1048577,),(1048577,),(1048577,))","('float32',)",,,,,,,,,,,2,tail path (not a multiple of TILE)

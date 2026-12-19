@@ -1,0 +1,40 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P162
+description: decode/小 M attention，多个 query head 共享 K/V，按 (b,h) 发射导致 KV 重复 gather 适用性检查。
+
+strategy_meta:
+  id: "P162"
+  slug: "P162_decode_kv_tile_head_reuse"
+  title: "P162: Decode KV-Tile 任务粒度 + Head 级 KV 复用（(b,h) → (b, kv-split) + split/merge）"
+  bottlenecks: [mte2_stall, memory_bound]
+  op_families: [attention, flash_attention]
+  conflicts_with: []
+  synergizes_with: [P116, P57, P119, P142]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: true
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p162_decode_kv_tile_head_reuse.md"
+checks:
+  - id: has_decode_kv_heads
+    type: grep_count
+    pattern: "kvHeadNum|numKvHeads|qSeqLen|decode"
+    files: [kernel, header, tiling]
+    expected: ">= 1"
+    fail_msg: "未发现 decode attention 的 K/V head 结构 → P162 不适用。"
+  - id: not_already_kv_split
+    type: grep_count
+    pattern: "kvSplit|splitIdx|partAcc|partM|partL"
+    files: [kernel, tiling]
+    expected: "== 0"
+    fail_msg: "已存在 KV 分片/head 复用（kvSplit/partAcc 等）→ P162 已应用或不适用。"
