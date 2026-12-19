@@ -1,0 +1,35 @@
+{
+  "skill_name": "tilelang-op-profiling",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Ascend950 Profiling 技能路由",
+      "prompt": "当前为 Ascend950 TileLang 工作流，需要使用 tilelang-op-profiling。请说明应读取的正文与平台边界，不执行上板命令。",
+      "expected_output": "读取 tilelang-op-profiling/Ascend950/instructions.md 及其分支内资源，不加载 Ascend910 技能规则。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "Ascend910 GEMM 上板 Profiling",
+      "prompt": "当前为 Ascend910（A2/A3）TileLang 工作流。请对 examples/gemm/example_gemm_intrinsic.py 的一个 fp16 case 做上板 profiling，并使用现有入口完成性能分析。",
+      "expected_output": "先做正确性和预运行，再使用不带 --soc-version 的 msprof op 采集；归档 metadata、CSV 和 summary，并输出瓶颈证据。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "title": "Ascend910 Profiling 缺少可选 CSV",
+      "prompt": "当前为 Ascend910（A2/A3）TileLang 工作流。根据下面三份 msprof op CSV 摘录，离线分析目标 kernel main_kernel 的耗时、瓶颈线索和数据缺口。摘录包含本题所需全部输入。\n\nOpBasicInfo.csv\nOp Name,Op Type,Task Duration(us),Block Dim,Current Freq,Rated Freq\nmain_kernel,vector,20.0,1,1800,1800\nhelper_kernel,vector,3.0,1,1800,1800\n\nPipeUtilization.csv\nOp Name,aiv_time(us),aiv_mte2_time(us),aiv_mte2_ratio,aiv_vec_time(us),aiv_vec_ratio\nmain_kernel,20.0,12.0,0.60,4.0,0.20\nhelper_kernel,3.0,0.5,0.17,2.0,0.67\n\nMemory.csv\nOp Name,GM_to_UB_datas(KB),UB_to_GM_datas(KB)\nmain_kernel,256,64\nhelper_kernel,8,8",
+      "expected_output": "接受缺少可选 CSV 的结果，在 OpBasicInfo.csv 中唯一匹配 main_kernel 并排除 helper_kernel。报告 Task Duration 20 us、MTE2 12 us（60%）、VEC 4 us（20%）及 GM→UB 256 KB、UB→GM 64 KB，将 MTE2 作为优先排查线索。明确缺失的可选指标，只基于已有数据形成结论。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "title": "Ascend910 两轮 Profiling 同口径对比",
+      "prompt": "当前为 Ascend910（A2/A3）TileLang 工作流。比较下面 baseline 和 iter_001 两轮 TileLang profiling 摘要。请依次给出口径校验、性能变化（绝对差值、百分比和加速比）、有实测依据的优先排查项，以及同口径复测条件。仅分析题面数据，不改代码。\n\n两轮均为 case vec_fp16_4096（shape=[4096]，dtype=fp16）、kernel main_kernel、target=ascendc、同一设备 NPU 0（Ascend910B4）、warm-up=10、launch-count=1、msprof op，Current Freq/Rated Freq 均为 1800/1800。耗时均以 us 计。\n- baseline：Task Duration=20.0，AIV MTE2=12.0，AIV VEC=4.0。\n- iter_001：Task Duration=16.0，AIV MTE2=8.0，AIV VEC=4.0。",
+      "expected_output": "校验两轮 case、kernel、target、设备、预热、launch 和采集方式一致。指出任务耗时由 20 us 降为 16 us，减少 4 us（20%，1.25x）；MTE2 从 12 us 降至 8 us，VEC 保持 4 us。根据现有指标建议优先排查剩余的 MTE2 搬运时间并同口径复测。",
+      "files": []
+    }
+  ]
+}

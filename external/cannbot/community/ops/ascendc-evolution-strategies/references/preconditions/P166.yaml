@@ -1,0 +1,27 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P166
+description: 正确性门是逐元素 MARE、参考为 fp32 多段 DAG 时的位级参考序契约适用性检查。
+
+strategy_meta:
+  id: "P166"
+  slug: "P166_bit_exact_reference_order_contract"
+  title: "P166: 位级精确参考序契约（在严格逐元素 gate 下，按参考的算子顺序与精度复现）"
+  bottlenecks: [compute_bound]
+  op_families: [attention, matmul]
+  conflicts_with: []
+  synergizes_with: [A1, P9]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: false
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p166_bit_exact_reference_order_contract.md"
