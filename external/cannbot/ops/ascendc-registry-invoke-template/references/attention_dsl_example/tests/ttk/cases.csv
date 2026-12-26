@@ -1,0 +1,2 @@
+testcase_name,api_name,tensor_view_shapes,tensor_dtypes,tensor_formats,scalar_dtypes,scalar_data_ranges,attributes,input_data_ranges,precision_tolerances,absolute_precision,tensor_view_strides,tensor_view_offsets,tensor_storage_shapes,output_tensor_indexes,remark
+attention_dsl_64x64,aclnnAttentionDsl,"((64,64),(64,64),(64,64),(64,64))","('float32',)",,,,,,,,,,,3,fixed single-head attention

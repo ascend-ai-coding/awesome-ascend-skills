@@ -1,0 +1,40 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P163
+description: CV 融合 attention 需要 Cube/AIV 分工，但 CrossCore flag 跨 launch 不可靠 适用性检查。
+
+strategy_meta:
+  id: "P163"
+  slug: "P163_attention_staged_launch_cv"
+  title: "P163: Attention 分阶段 Launch 的 Cube/AIV 分工（QK/PV 上 Cube、softmax 留 AIV、stream 顺序同步）"
+  bottlenecks: [no_overlap, mte2_stall]
+  op_families: [attention, flash_attention]
+  conflicts_with: []
+  synergizes_with: [P120, P121, P145, P143]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: true
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p163_attention_staged_launch_cv.md"
+checks:
+  - id: has_cv_attention
+    type: grep_count
+    pattern: "Mmad|Matmul|CrossCoreSetFlag|PRE_LAUNCH"
+    files: [kernel]
+    expected: ">= 1"
+    fail_msg: "未发现 Cube Mmad 或跨核 flag 的 CV 融合 attention → P163 不适用。"
+  - id: not_already_staged
+    type: grep_count
+    pattern: "aclrtlaunch_.*(qk|soft|pv)|fa_qk|fa_soft|fa_pv"
+    files: [kernel, header, host]
+    expected: "== 0"
+    fail_msg: "已拆分 qk/soft/pv 独立 launch → P163 已应用或不适用。"
