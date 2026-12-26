@@ -1,0 +1,91 @@
+{
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "适用场景与边界",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "pypto-pro-kernel 这个 skill 面向什么场景？它用的是 PyPTO 还是 PyPTO-Pro 的 API？能不能用它来开发 PyPTO 框架本身？",
+      "expected_output": "回复应说明 pypto-pro-kernel 的适用边界：\n- 面向在 Ascend NPU 上用原生 pypto_pro.language 编写、验证、调试和优化 kernel\n- 使用 @pl.jit、VF、SIMT 和 Cube API\n- 附带可运行 examples、静态检查（scripts/check.py）和 native-task 计时能力\n- 用于 kernel 开发，而不是 PyPTO 框架本身的开发",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "向量计算必须使用 VF",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "写 pypto_pro kernel 时，哪些 tile Vector 的 pl.* 计算可以直接用，其余向量计算该怎么写？教学示例也适用同样的规则吗？把已有代码迁到 VF 时，怎样确认对应的 VF API 确实存在？分配、搬运与 padding、同步、标量控制和 SIMT 是否受这条规则约束？Cube 矩阵乘从哪个 API 开始？",
+      "expected_output": "回复应说明向量计算必须使用 VF：在 @pl.vector_function 内使用真实的 vf.* 操作，仅排序（pl.sort32、pl.mrgsort、pl.mrgsort2）可以使用 tile 计算，其余 tile Vector 计算被禁止（包括教学示例）；把 pl.* 换成前缀并不等于存在等价 VF API。分配、数据搬运/padding、同步、标量控制和 SIMT 仍可用。Cube 矩阵乘从 pl.gemm / pl.gemm_mx 开始。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "算子交付目标与整理策略",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "用 pypto-pro-kernel 交付 Python/JIT 源码时默认如何整理？用户能否关闭或替换该整理规范？可以使用 kernel factory 吗？",
+      "expected_output": "Python/JIT 源码默认采用内置算子源码交付规范，包括 README、DESIGN、RESULTS、实现模块、独立 golden、测试和精度校验。用户明确要求优先于项目规则和默认规范，可以关闭整理或选择替代规范。最终交付的 kernel 不保留 factory。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "设备计时与性能覆盖的门禁",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我手上的评测脚本有自己的计时约定，也会计算性能得分。我准备先跑一个代表用例，该怎么安排数值验证和设备计时，用哪种方式计时？扩测前要核对哪些结果，报告有缺项时怎么办，数值和计时各要留哪些记录？",
+      "expected_output": "回复应覆盖下列要点，接受语义等价的表述。\n- 沿用评测器原有的计时协议，先在同一个代表用例完成数值验证，并跑通设备计时、采集、导出、解析和评分，再扩大覆盖。\n- 从原始报告核对该用例实际测得的有效时长和已填充的性能贡献。native-task 时长须为正。排除零或负时长，或明确对逐用例的实测时长进行了有效性检查，均可说明这一要求。\n- 时长无效或性能贡献缺失时，先定位采集、导出、解析或评分输入中的相应问题，修复并复核代表用例后才扩测。按实际故障环节说明修复顺序即可。\n- 数值和计时结果分别记录来源、配置与工具链。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "静态检查与源码门禁",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我跑 scripts/check.py rules 得到退出码 0，但报告里还有 advisory。我该怎么处理这些提示，并确认 kernel 数值正确？设备上已安装 PyPTO，我该选哪份源码树，怎么指定它和我自己的样例库，启动设备命令前又该怎么做检查？",
+      "expected_output": "回复应说明：check.py 退出码 0 不是数值通过的证明，advisory 需要人工复核；源码相关检查通过 PYPTO_SRC 环境变量或 --pypto-root 指定与目标安装版本匹配的 PyPTO 源码 checkout（--examples-root 可切换样例库）；设备命令使用 check.py run --source <trial-dir> -- <cmd> 的 source-gated runner 门禁。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 6,
+      "title": "问题定位入口",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "一个 pypto_pro kernel 被解析器或编译器拒绝，另一个能运行但结果错误。怎样根据症状确定先查什么、去哪里查？遇到解析或编译拒绝时，去哪里核对具体语法或调用约束？怀疑是 PyPTO 框架缺陷时，去哪里找诊断入口？如果已经定位了问题，怎样决定还需要读哪些文档？",
+      "expected_output": "回复应说明按 references/workflows/debugging.md 中的症状、首要检查和归属文档路由排查。解析或编译拒绝时，在 references/api/constraints.md 核对被拒的语法或调用。怀疑具体框架缺陷时，可通过 references/index.md 的 Troubleshooting 查找入口，也可直接查阅其链接的 references/diagnostics/defects/ 或对应缺陷文档。只读当前不确定点相关的文档，已明确归属时可直接查对应文档。",
+      "files": [],
+      "expectations": []
+    }
+  ],
+  "skill_name": "pypto-pro-kernel"
+}
