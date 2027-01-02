@@ -1,0 +1,27 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P170
+description: TileLang DSL SFA（GQA + sparse topk）的 REPLICATE_H 头拆分并行与三级缓冲分配（L1 q/kv/acc_s、L0C acc_s/acc_o、UB online softmax）适用性。
+
+strategy_meta:
+  id: "P170"
+  slug: "P170_tilelang_sfa_gqa_replicate_h"
+  title: "P170: TileLang SFA GQA 的 REPLICATE_H 头拆分（64 头/块 Cube M 舒适区 + v_block=H/2 双 AIV + ub_len 32B 对齐 + 4 外部 workspace）"
+  bottlenecks: [parallelism_underutil, tiling_imbalance]
+  op_families: [attention, flash_attention]
+  conflicts_with: []
+  synergizes_with: [P140, P116, P142, P119]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: false
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p170_tilelang_sfa_gqa_replicate_h.md"

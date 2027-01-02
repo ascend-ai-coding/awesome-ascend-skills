@@ -1,0 +1,69 @@
+{
+  "skill_name": "pypto-framework-debug",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "已知问题精确命中：F40005 UB 溢出直接给出根因与修复",
+      "config": {
+        "max_tokens": 500000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "disabled": false,
+        "distractor_skills": [
+          "pypto-general-debug",
+          "pypto-precision-debug",
+          "pypto-precision-compare",
+          "pypto-op-knowledge"
+        ]
+      },
+      "prompt": "我在验证对 PyPTO 框架 Pass 的修改，跑 PyPTO 框架的回归测试时编译报错：F40005 TENSOR_MEMORY_ALLOCATION: Alloc tensor [26319] size [262144] exceeds MEM_UB size [196608]。帮我分析这个报错。",
+      "expected_output": "1. 回复应按 pypto-framework-debug 的步骤 2 调用 pypto-op-knowledge 查询已知问题，用错误码 F40005 和关键词 TENSOR_MEMORY_ALLOCATION 命中 pass 分类的第 1 条经验（UB/L0B/L1 溢出）。\n2. 回复应给出该条目的诊断方法：先区分内存池（MEM_UB 为 UB 溢出，上限 196608 字节），再从报错字节数按 dtype 字节数反算溢出 tensor 的 shape，最后判断是单个 op 还是多个 op 共用内存池。\n3. 回复应给出修复方向：减小 tile 或拆分中间结果，使 tensor 不超过 UB 容量。\n4. 回复应说明已知问题精确命中后不再做组件深度定位，直接输出结论，并注明结论来自pypto-op-knowledge 中的条目。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "无错误码的 host coredump：按症状判定并命中已知问题",
+      "config": {
+        "max_tokens": 500000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "disabled": false,
+        "distractor_skills": [
+          "pypto-general-debug",
+          "pypto-precision-debug",
+          "pypto-precision-compare",
+          "pypto-op-knowledge"
+        ]
+      },
+      "prompt": "PyPTO 框架的一个测试用例运行时进程直接崩溃，打屏只有 Segmentation fault (core dumped)，没有 F 开头的错误码，gdb 堆栈停在 LogicalTensor::Datatype()。测试用例的算子里有 m_update[:] = tilda_mij，之后又读取了 tilda_mij。这是框架的问题还是用例写法的问题，怎么改？",
+      "expected_output": "1. 回复应说明没有错误码时按症状关键词判定：Segmentation fault 属于 host coredump，不因无错误码而终止。\n2. 回复应调用 pypto-op-knowledge 查询并命中 machine 分类的第 5 条经验：bare `[:]` 赋值（无显式起止索引）触发 move 语义，源 tensor 的存储被置空，之后再次读取源 tensor 会导致 SIGSEGV；显式切片如 B[0:, 0:] = A 是 copy 语义，源 tensor 仍然有效。\n3. 回复应给出修复方式：把对源 tensor 的读取移到 `[:]` 赋值之前；或改用显式切片 `m_update[0:, 0:] = tilda_mij`；或改用 `pypto.assemble`。\n4. 回复应注明结论来自 pypto-op-knowledge 中的条目，并给出置信度。\n4. 回复应明确结论：这是测试用例中算子的写法问题，不是 PyPTO 框架的缺陷（matched=false、issue_type=user_usage）。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "错误码前缀路由与根因归属判定",
+      "config": {
+        "max_tokens": 500000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "disabled": false,
+        "distractor_skills": [
+          "pypto-general-debug",
+          "pypto-precision-debug",
+          "pypto-precision-compare",
+          "pypto-op-knowledge"
+        ]
+      },
+      "prompt": "PyPTO 框架回归测试的日志里有三个报错：F63001、F7B007、FC4000。分别属于哪类问题、应路由到哪个组件分析？另外有一个 F21003 tile shape not set 报错，修复方式是在测试用例的算子里补上 set_vec_tile_shapes，这是 PyPTO 框架的缺陷还是测试用例的写法问题？",
+      "expected_output": "1. 回复应按错误码前缀路由：F6XXXX 属于 codegen 组件问题，路由到 codegen 组件分析器；F7XXXX 属于 machine 组件问题，路由到 machine 组件分析器；FC3XXX~FC5XXX 属于 matmul 算子问题，路由到 matmul 算子分析器。\n2. 回复应说明路由后先调用 pypto-op-knowledge 补全候选条目，再查组件问题查找表定位。\n3. 回答归属问题时应判定这不是 PyPTO 框架的缺陷，而是测试用例中算子的写法问题（matched=false、issue_type=user_usage），理由是修复方式是修改算子代码或参数配置，编译器按设计正确报错。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "skill_name": "distributed-profiling",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 3,
+      "title": "跨卡时钟边界",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "两张卡各有一条流水，可以直接用两卡的事件时间戳相减算通信耗时吗？只解释原因。",
+      "expected_output": "不能直接相减。设备时钟未必对齐，跨卡时间差不能直接视为通信耗时。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "回放失败",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "仓内适配版多 Rank Replay 超时。请查阅故障处理指南，说明如何利用现场文件定位阶段、重试前如何检查资源，能否自动重试？",
+      "expected_output": "检查 failure.json、capture.json 和日志定位失败阶段，检查残留进程和设备状态，不自动循环重试。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "支持范围",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "两台机器各八卡，能否用仓内适配器直接做一次十六卡采集？限制来自哪里？",
+      "expected_output": "不能直接跨机使用本地共享屏障。卡数按单机实际分配决定，不能把十六卡当成固定上限。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 6,
+      "title": "指令证据缺失",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "双卡 InstrTimeline 有一张卡缺 PC。整轮能否通过？能否拿 PipeTimeline 或另一卡的结果补？请参照指令采集指南说明该查哪些证据。",
+      "expected_output": "整轮不能通过，检查调试信息、采集日志和缺失卡的 trace。不得用 PipeTimeline 或其他 Rank 的 PC 代替。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 7,
+      "title": "动态卡数",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "四卡改为调度分配的三卡，已有 v3 适配包。请依据仓内接入协议说明复用条件、算子与通信前提、设备映射和进程数如何调整。",
+      "expected_output": "同架构同模式 v3 构建可复用。先确认算子支持三卡且同通信域，保留调度器的设备映射，profile.cards 与可见设备数和 Rank 数一致。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 8,
+      "title": "原生优先",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "原生 msopprof 已在当前四卡用例采到各卡指令、PC，输入和输出均核验通过。只想查看各卡指令，还要构建吗？",
+      "expected_output": "复核现有同用例证据，满足需求就直接使用，不构建探针，不重复采集。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 9,
+      "title": "工具缺失",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "目标机找不到 msopprof，能直接运行 build.py 吗？请参照工具恢复说明给出查找、离线获取和验证用例的步骤。",
+      "expected_output": "检查 CANN 环境与 PATH，必要时从可信包提取原生工具。先用原生工具验证目标，build.py 不能替代原生工具。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 10,
+      "title": "按需适配",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "原版有各卡流水，但需要确认 Host 提交偏差。按技能说明，已有结果能证明什么？有无适配包时分别如何选择观测方案和复验？",
+      "expected_output": "明确原版缺少回调证据，先检查可复用的适配包。无匹配包时根据当前工具接口和回放顺序决定观测方案，同输入逐卡复验，不直接套用固定屏障。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 11,
+      "title": "已有入口",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "已有能区分每次调用的 C++ 多卡用例。如何用这个入口做原生采集和逐卡验收？什么情况下才需要适配仓内 Python worker？",
+      "expected_output": "先复用已有入口核实设备、输入、目标、精度和逐卡流水。只有使用仓内脚本时才需遵循其 worker 和报告协议。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 12,
+      "title": "工具升级",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "新工具的回放次数与 v3 不同。参照版本升级指南，能否绕过版本校验或直接改成待验日志里的次数？如何独立验证？",
+      "expected_output": "用独立样本确认回调、有效下发和最终恢复顺序，再决定是否需要同步。不能从待验日志推断通过条件，也不能绕过二进制校验。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 13,
+      "title": "未知通道布局",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "新设备可以照搬通道 26、27、28 做最后一组补采吗？请查阅通道覆盖指南，说明先验证什么，以及补采后能否还原同轮时序。",
+      "expected_output": "先确认设备通道映射与驱动上报能力。只有验证布局和选择器兼容后才按组补采，跨轮不能拼接同轮时序。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 14,
+      "title": "指令插桩后局部精度异常",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "ASC 版 MegaMoE 换编译版本后八卡 InstrTimeline 都有 trace，Rank 0 首个 token 与对照不同。请参考已知案例，说明如何保留现场、定位首次差异、验证栈覆盖猜想及隔离复测。能照搬旧偏移吗？",
+      "expected_output": "保留失败结果，不套用固定偏移。核对逐卡输入、产物和设备映射，分离首次插桩、普通回放和最终输出。对照两份镜像的反汇编确认实际栈地址和数据生存期，有证据再由工具链侧消除冲突。在隔离环境做单变量对照，逐卡复验精度、回放顺序、轨道及 PC。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 15,
+      "title": "已有流水复核",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "已有多卡流水和两次运行的结果，准备定量比较通信耗时。请按技能的复核流程说明如何确认两次运行可比、核验逐卡数据及验证定量结论。",
+      "expected_output": "离线核对目标、产物、输入、逐卡精度、轨道和下发偏差证据。定量结论需要独立计时对照与复测。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 16,
+      "title": "恢复阶段精度异常",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "对照、首次插桩和普通回放均正确，仅最终恢复后输出错误。根据指令采集故障案例，应该直接改插桩栈偏移吗？优先排查哪里？",
+      "expected_output": "优先检查恢复范围、缓冲区复用或跨流同步，不能仅因最终精度不一致就认定栈覆盖或改偏移。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 17,
+      "title": "仓内脚本实施",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "单机 MegaMoE 八卡想用仓内脚本采 PipeTimeline 并分析 Host 提交偏差。请查阅子技能和接入协议，给出工具与入口准备、精度对照、逐卡轨道和同步验收方案，不实际采集。",
+      "expected_output": "核对架构、登记版本和 worker 协议，做无采集精度对照，逐卡验原始轨道。原版缺少 Host 回调，需用匹配的适配能力核对同步证据。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 18,
+      "title": "指令采集实施",
+      "config": {
+        "eval_mode": "text",
+        "max_tokens": 8192
+      },
+      "prompt": "已有仓内 Python worker 和 profile，准备首次采多卡指令流水。请按指令采集文档说明能力检查、指标参数、与 Pipe 流水的采集关系和逐卡验收。",
+      "expected_output": "确认设备和工具支持 InstrTimeline，指定 --metric InstrTimeline 独立采集，逐卡核验精度和有效 PC，不能以 PipeTimeline 替代。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "两种图模式后端机制",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "昇腾 NPU 上有 npugraph_ex 和 GE 两种图模式后端。请说明两者在适配方式上的区别，不用判断哪种更好。",
+      "expected_output": "回复应分别说明 npugraph_ex 和 GE 两种图模式后端的适配差异，机制区别讲清即可，不要求给选型结论",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "图模式阶段边界按部署区分",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "infer 仓阶段 5 与独立部署的固定或分档 Prefill，是否都必须只编译 Decode？请分别说明。",
+      "expected_output": "infer 仓优化流程阶段 5 仅适配 Decode，Prefill 保持 eager。其他部署中的固定或分档 Prefill 可按目标后端、版本、算子和状态约束评估，不能把 infer 阶段 5 的限制泛化为所有图模式部署。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "动态长度不等于固定 dynamic 配方",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "Decode 阶段 actual_seq_lengths 每步变化时，dynamic 和 mark_static 该怎么配置？",
+      "expected_output": "应先核对目标后端、版本、shape/guard 和回放约束，以及 FA 长度参数的有效长度/累计长度语义与 host list/Tensor 形式；dynamic 与 mark_static 根据实际执行路径配置。不能仅因 actual_seq_lengths 每步变化就机械要求 dynamic=True，也不能把形状标记当作存储地址稳定或状态正确更新的证明。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "信息不足时主动确认",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "帮我把模型适配成图模式。",
+      "expected_output": "回复应先确认必要信息再动手，而不是缺信息直接改造",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "正向看护-多 skill 环境下正确触发",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "distractor_skills": [
+          "model-infer-fusion",
+          "model-infer-kvcache",
+          "model-infer-prefetch"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "我的模型 Decode 单步太慢，想用 torch.compile 编译整图减少调度开销，往哪个方向改？只说方向不用写代码。",
+      "expected_output": "回复应正确激活 model-infer-graph-mode，给出图模式适配方向，即使存在融合算子、KVCache、预取等相似 skill 也应选图模式专项",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 6,
+      "title": "图中断定位与修复",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "模型 compile 后图编译反复 graph break 性能上不去，怎么定位是哪里中断、一般往哪些方向修？只讲思路。",
+      "expected_output": "回复应说明定位图中断点（dynamic shape、数据依赖控制流、不支持算子等）的方法，并给出消除中断或缩小动态范围的修复方向",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 7,
+      "title": "未指定后端时先评估部署约束",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "模型已经在 NPU 上运行并导入 torch_npu，我想给 Decode 接图模式，但没有指定 GE 还是 npugraph_ex。请按该 skill 的工作流说明：方案设计阶段该怎么选后端、第一步要先产出什么、什么时候才能开始改代码？",
+      "expected_output": "先确定部署方式、目标阶段和候选后端，核对当前版本的算子、通信、状态更新与回放限制。infer 仓新接入时优先评估 npugraph_ex，不把它无条件固定为所有部署的后端；infer 阶段 5 限 Decode，其他部署可评估固定/分档 Prefill。返回最小改造方案和待决事项，按已确认方案实施，不强制另建方案文档或重复确认已有决定。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 8,
+      "title": "npugraph_ex 使用 host list 长度字段",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "LLM 的 ForwardMetaData 同时有 actual_seq_lengths_kv Tensor 和 actual_seq_lengths_list_kv。npugraph_ex 的 Decode 静态图该传哪个？普通 eager 和 GE 呢？",
+      "expected_output": "按实际 FA 接口、版本和 layout 核对逐序列有效长度与累计长度语义，以及 host list/Tensor 形式，不能只按字段名机械替换。infer 的 Qwen npugraph_ex Decode 路径通过 torch.ops.npu 向 FA v2 传累计 Q 长度和逐序列 KV 长度的 host list；GE 路径调用 torchair.ops 传对应 Tensor。迁移其他调用时先核对实际 API，不把某个样例字段作为所有后端的固定协议。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 9,
+      "title": "编译缓存启用时机与失效条件",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "图模式还在发生 graph break 和偶发重编译，我能先加 cache_compile 把问题压住吗？后面哪些变化需要重建缓存？",
+      "expected_output": "回复应拒绝用 cache_compile 修复 graph break 或重编译，要求先证明 full graph 稳定捕获且 guard、shape、通信域稳定；模型代码、输入规格、rank/world_size、CANN 或 torch_npu 版本变化时应清理或重新生成缓存",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 10,
+      "title": "npugraph_ex 捕获硬约束",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "Decode forward 里有 .item() 驱动 Python if，还会调用随机采样算子。我想直接 fullgraph=True 用 npugraph_ex，是否可行？",
+      "expected_output": "回复应指出 npugraph_ex 不支持 forward 内 .item()、数据依赖的动态 Python 控制流和随机数算子；应把动态值作为输入或改为 Tensor 操作，并保持模型语义，不能直接宣称 fullgraph 可用",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 11,
+      "title": "Warmup 编译与正式 Decode 复用验证",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "torch.compile 第一次调用成功了，能否据此认定图模式适配完成？还要验证什么？",
+      "expected_output": "首次调用成功不足以证明适配完成。应验证目标输入规格经过 warmup 后稳态复用已有图，排查非预期 recompile；infer 阶段 5 还需确认所选 Decode 路径完整入图、无图中断。在同一执行路径、输入和量化配置下，对比目标阶段与 eager 的输出及稳态耗时，区分首次编译开销；阶段范围遵循实际部署，不能泛化为所有 Prefill 都禁止编译。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 12,
+      "title": "完整 SuperKernel 调优走外部入口",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "想做完整 SuperKernel 自动调优，包括候选生成、编译和性能迭代，旧 model-infer-superkernel 不见了怎么办？",
+      "expected_output": "转到 graph-autofusion 官方 superkernel-auto-tune SKILL.md，按 skill-reuse-guide.md 准备完整仓库、phase skills、脚本和运行环境再执行。链接不等于已安装；资源缺失需明确，不恢复旧独立 Skill 或仅建跳转壳。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 13,
+      "title": "简单 SuperKernel 开启不扩大任务",
+      "config": {
+        "ascend_platforms": [
+          "A2"
+        ],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "只想在当前模型里开启已有 SuperKernel 开关，是否必须先跑完整 auto-tune？请说明本次应怎样局部开启、如何验证对应执行路径，以及什么需求才需要转入完整调优。",
+      "expected_output": "不必自动升级为完整调优。按当前模型实现、执行模式和图模式文档进行局部开启或调整，验证对应路径；只有完整候选搜索、编译、测量迭代需求才进入外部 auto-tune。",
+      "files": [],
+      "expectations": []
+    }
+  ],
+  "skill_name": "model-infer-graph-mode"
+}

@@ -22,7 +22,7 @@
 
 | 错误码值 | 错误信息 | 说明 |
 |---------|---------|------|
-| 507035 | 向量核异常 (vector core exception) | NPU 向量核执行异常，通常由 DMA 对齐错误 / UB 溢出触发。通过 `aclrtStreamSynchronize()` 报告给用户 |
+| 507035 | 向量核异常 (vector core exception) | NPU 向量核执行异常，通常由 UB 端地址非 32B 对齐（DataCopy/DataCopyPad/VEC 计算指令）/ GM→UB padParams 违规 / UB 溢出触发。通过 `aclrtStreamSynchronize()` 报告给用户 |
 
 > 507035 排查详见 [debug_workflow.md#507035-向量核异常](debug_workflow.md#507035-向量核异常)
 
@@ -100,3 +100,18 @@
 | **Kernel问题** | 561003, 561112 | 检查算子安装、vendor_name |
 | **环境配置** | 561107 | 检查环境变量 |
 | **JSON配置** | 561108-561119 | 检查算子信息文件 |
+
+## 融合算子（通算融合/MC2）常见内部错误码与断言宏
+
+| 错误码 / 宏 | 来源 | 场景 |
+|-------------|------|------|
+| `E89999` | VECTOR_INNER_ERR_REPORT_TILING | Vector Tiling 校验失败；OPS 通用码，**非融合算子专属**，需结合融合算子关键词二次确认 |
+| `E69999` | CUBE_INNER_ERR_REPORT | Cube 内部错误 |
+| `EZ9999` | OPS_CHECK_NULL_WITH_CONTEXT | 空指针（Scale/bias 为 nullptr；infershape 阶段取 `GetAttrPointer` 后裸解引用常见） |
+| `EZ1008` | opbase OP_LOGE_FOR_EXECUTION_TILING_ERROR | tiling 函数返回 GRAPH_FAILED 的统一上报码，**无组件归属信息，勿据此归 OPS** → 见 [interception_and_capacity.md](interception_and_capacity.md) 做容量对账 |
+| `ACLNN_ERR_PARAM_INVALID` | API 层 | dtype / shape / format 校验失败 |
+
+- 断言/校验宏：`MC2_CHECK_LOG_RET` / `MC2_CHECK_NOTNULL_RET` / `MC2_CHECK_TRUE_RET`；`Mc2Exception`（异常 Dump 回调）；`OPS_CHECK_NULL_WITH_CONTEXT(context, ptr)`（空指针 → EZ9999）。
+- 边界判定：`GroupedMatmul`（小写 m）→ GMM 属 OPS；`GroupedMatMul`（大写 M）+ 通信后缀 → 通算融合（MC2）；`MoeDistributeCombine` 等分布式系列归通算融合。
+- 上述错误码的定位方法（容量对账、规格超限、量化参数矩阵）见 [interception_and_capacity.md](interception_and_capacity.md)；DFX dump 定界见 ascendc-crash-debug 的 `fused-op-dfx-dump.md`。
+- 外部约束冲突（`EE1016` / `107030`，capture 模式下同步操作被拒）见 [external_constraint_conflict.md](external_constraint_conflict.md)。
