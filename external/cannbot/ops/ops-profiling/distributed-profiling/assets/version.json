@@ -1,0 +1,26 @@
+{
+  "revision": "distributed-pipe-v3",
+  "msopprof": "27.0.0.dev202612022300",
+  "commit": "7c46a1ddd8c4f1bb4e5bfcdebed4315a60d26160",
+  "cann": "9.3.0",
+  "aarch64": {
+    "executable": "9c951e0fb6d5d398d978419bbe5aaa394bdcdd2915d898b5d6f422d7269c4ff3",
+    "injection": "01bcfe3f734ae07fe0232d455fc9602fda85e48a3fc29418612aa3d729945e4b",
+    "source": "6a2430afcb785103c50123f3b68e6625b2a56619646ee2232b0e245b6e6b2692",
+    "reference_probe": "0a012d574dd9bb2f0a9d0b0f83c64f67a1ec3035f4060b0dbde595a33ce5af95"
+  },
+  "x86_64": {
+    "executable": "f1f56d5544e03d1052d5d2d1a1f3cbcae9d25a1d30f1249b7300f66df8bb93ae",
+    "injection": "0f1d9e68aed65d01dcde375d2d151c31156bbfc6c0af1954e0baa84c47f5055d",
+    "source": "6a2430afcb785103c50123f3b68e6625b2a56619646ee2232b0e245b6e6b2692",
+    "reference_probe": "164bb7a0280d78d5d4c610e71b458724b6f9919ade77d1c36d4735c9ad1aecad"
+  },
+  "device_probe": {
+    "x86_64": "ada63f6df0909536c52cd67278db500939d086c96484a95e736fc8c564957642",
+    "aarch64": "81d49566a3385d2e6fa6dee1da00e2dc3429ff806b95c2d2197f94210d9a8308"
+  },
+  "biu_selector": {
+    "source": "0702b59be8ac0f14babc4bfa17c38c4aac221e184fdc295e577d14398056a5f8",
+    "aarch64": "43188e285c175927a7aba062d2666ddd9b922fd4634ba21699432d66d3e5726e"
+  }
+}

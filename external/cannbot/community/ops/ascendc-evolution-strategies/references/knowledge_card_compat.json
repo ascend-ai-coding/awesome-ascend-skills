@@ -1,0 +1,3145 @@
+{
+  "cards": {
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a1_fp32_intermediate.md": {
+      "aliases": [
+        "A1"
+      ],
+      "context": "A1: FP32 Intermediate Computation (FP32中间计算) 参考实现在DAG中显式地进行了类型转换：输入数据类型U (BF16/FP16) 被转换为T (FP32) 后进行所有计算，最后转换回U输出。 elementwise moe normalization optimizer compute_bound task.optimization paradigm.elementwise topic.mixture_of_experts topic.compute.normalization topic.optimizer A1",
+      "description": "参考实现在DAG中显式地进行了类型转换：输入数据类型U (BF16/FP16) 被转换为T (FP32) 后进行所有计算，最后转换回U输出。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.mixture_of_experts",
+        "topic.compute.normalization",
+        "topic.optimizer"
+      ],
+      "title": "A1: FP32 Intermediate Computation (FP32中间计算)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a2_welford_algorithm.md": {
+      "aliases": [
+        "A2"
+      ],
+      "context": "A2: Welford Numerically Stable Mean/Var (Welford数值稳定算法) 在训练模式下，BatchNorm需要计算当前batch的均值和方差用于前向传播，同时更新running_mean和running_var。 normalization task.optimization topic.compute.normalization A2",
+      "description": "在训练模式下，BatchNorm需要计算当前batch的均值和方差用于前向传播，同时更新running_mean和running_var。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization"
+      ],
+      "title": "A2: Welford Numerically Stable Mean/Var (Welford数值稳定算法)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a3_rounding_mode.md": {
+      "aliases": [
+        "A3"
+      ],
+      "context": "A3: Rounding Mode Control (舍入模式控制) 参考实现在FP16版本中采用了多层次类型转换策略来平衡精度与性能。 attention matmul quantization task.optimization topic.attention topic.programming_model.execution_unit.cube topic.compute.quantization A3",
+      "description": "参考实现在FP16版本中采用了多层次类型转换策略来平衡精度与性能。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.quantization"
+      ],
+      "title": "A3: Rounding Mode Control (舍入模式控制)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a4_pipeline_barrier.md": {
+      "aliases": [
+        "A4"
+      ],
+      "context": "A4: SetFlag/WaitFlag Event Sync (事件同步保证精度) 参考实现在关键计算节点插入了PipeBarrier<PIPE_V>()进行向量管道同步，确保数据转换和计算操作的正确顺序。 attention elementwise flash_attention task.optimization topic.attention paradigm.elementwise A4",
+      "description": "参考实现在关键计算节点插入了PipeBarrier<PIPE_V>()进行向量管道同步，确保数据转换和计算操作的正确顺序。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "paradigm.elementwise"
+      ],
+      "title": "A4: SetFlag/WaitFlag Event Sync (事件同步保证精度)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a5_softmax_stability.md": {
+      "aliases": [
+        "A5"
+      ],
+      "context": "A5: Numerical Safety & Special Value Handling (数值安全与特殊值处理) 参考实现在计算输出值时，通过Compare+Select组合实现了对NaN（Not a Number）的特殊处理。 attention broadcast_mask flash_attention task.optimization topic.attention topic.data_movement.memory_access A5",
+      "description": "参考实现在计算输出值时，通过Compare+Select组合实现了对NaN（Not a Number）的特殊处理。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "A5: Numerical Safety & Special Value Handling (数值安全与特殊值处理)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a6_high_precision_rsqrt.md": {
+      "aliases": [
+        "A6"
+      ],
+      "context": "A6: High-Precision rsqrt via Newton-Raphson (高精度rsqrt) Layer Norm的归一化需要计算1/sqrt(var + eps)。 normalization task.optimization topic.compute.normalization A6",
+      "description": "Layer Norm的归一化需要计算1/sqrt(var + eps)。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization"
+      ],
+      "title": "A6: High-Precision rsqrt via Newton-Raphson (高精度rsqrt)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a7_index_boundary.md": {
+      "aliases": [
+        "A7"
+      ],
+      "context": "A7: Index & Boundary Safety (索引与边界安全处理) 参考实现提供了完整的InferShapeForMultiScaleDeformableAttentionGrad函数，精确计算三个输出(grad_value, index_scatter pooling_gather task.optimization topic.compute.indexing A7",
+      "description": "参考实现提供了完整的InferShapeForMultiScaleDeformableAttentionGrad函数，精确计算三个输出(grad_value,",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing"
+      ],
+      "title": "A7: Index & Boundary Safety (索引与边界安全处理)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/a8_quant_precision.md": {
+      "aliases": [
+        "A8"
+      ],
+      "context": "A8: Quantization-Specific Precision (量化专用精度处理) 参考实现通过Maxs和Mins指令精确控制量化边界，确保量化值严格限制在[quant_min, quant_max]范围内。 quantization task.optimization topic.compute.quantization A8",
+      "description": "参考实现通过Maxs和Mins指令精确控制量化边界，确保量化值严格限制在[quant_min, quant_max]范围内。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.quantization"
+      ],
+      "title": "A8: Quantization-Specific Precision (量化专用精度处理)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/d1_mixed_precision.md": {
+      "aliases": [
+        "D1"
+      ],
+      "context": "D1: Mixed Precision Architecture (混合精度架构) 参考实现仅支持 float32 输入类型，这在实际 AI 推理场景中是不足的。 datapath compute_bound task.optimization topic.compute.composite D1",
+      "description": "参考实现仅支持 float32 输入类型，这在实际 AI 推理场景中是不足的。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "D1: Mixed Precision Architecture (混合精度架构)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/d2_template_kernel.md": {
+      "aliases": [
+        "D2"
+      ],
+      "context": "D2: Template Kernel Type Dispatch (模板化内核类型分发) 参考实现通过C++模板机制实现了对多种数据类型的统一支持。 elementwise normalization special compute_bound scalar_compute task.optimization paradigm.elementwise topic.compute.normalization topic.compute.composite topic.programming_model.execution_unit.scalar D2",
+      "description": "参考实现通过C++模板机制实现了对多种数据类型的统一支持。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.compute.composite",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "D2: Template Kernel Type Dispatch (模板化内核类型分发)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/d3_tilingkey_dispatch.md": {
+      "aliases": [
+        "D3"
+      ],
+      "context": "D3: TilingKey-Driven Type Dispatch (TilingKey驱动类型分发) 参考实现通过模板类FakeQuantAffineCachemaskFp32和FakeQuantAffineCachemaskFp16实现了对FP16和FP32两种数据类型的完整支持。 matmul moe quantization special task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.compute.quantization topic.compute.composite D3",
+      "description": "参考实现通过模板类FakeQuantAffineCachemaskFp32和FakeQuantAffineCachemaskFp16实现了对FP16和FP32两种数据类型的完整支持。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.compute.quantization",
+        "topic.compute.composite"
+      ],
+      "title": "D3: TilingKey-Driven Type Dispatch (TilingKey驱动类型分发)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/d4_fp8_int4_conversion.md": {
+      "aliases": [
+        "D4"
+      ],
+      "context": "D4: FP8/INT4 Quantization Conversion (FP8/INT4量化输出类型) 参考实现 使用固定的 CAST_ROUND 模式进行类型转换，这可能在某些场景下引入系统性偏差。 quantization ub_memory_pressure task.optimization topic.compute.quantization topic.memory D4",
+      "description": "参考实现 使用固定的 CAST_ROUND 模式进行类型转换，这可能在某些场景下引入系统性偏差。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.quantization",
+        "topic.memory"
+      ],
+      "title": "D4: FP8/INT4 Quantization Conversion (FP8/INT4量化输出类型)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/d5_bf16_special_handling.md": {
+      "aliases": [
+        "D5"
+      ],
+      "context": "D5: BF16 & Platform-Specific Handling (BF16/多平台处理) 参考实现针对不同的Ascend芯片（910B, 910_93, 910_95, 310P, kirinx90等）提供了特定的配置支持。 datapath no_overlap task.optimization topic.compute.composite topic.implementation.pipeline D5",
+      "description": "参考实现针对不同的Ascend芯片（910B, 910_93, 910_95, 310P, kirinx90等）提供了特定的配置支持。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.implementation.pipeline"
+      ],
+      "title": "D5: BF16 & Platform-Specific Handling (BF16/多平台处理)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p100_gathermask_replacement.md": {
+      "aliases": [
+        "P100"
+      ],
+      "context": "P100: GatherMask 替代逐元素 SetValue/GetValue (GatherMask Replacement) 当需要从连续 tensor 中按固定间隔取元素重组数据时（如 RoPE 奇偶分拆、解交织、矩阵转置等），优化前用 `for` 循环逐元素 elementwise special index_scatter attention scalar_compute scalar_loading compute_bound task.optimization paradigm.elementwise topic.compute.composite topic.compute.indexing topic.attention topic.programming_model.execution_unit.scalar P100",
+      "description": "当需要从连续 tensor 中按固定间隔取元素重组数据时（如 RoPE 奇偶分拆、解交织、矩阵转置等），优化前用 `for` 循环逐元素",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.composite",
+        "topic.compute.indexing",
+        "topic.attention",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P100: GatherMask 替代逐元素 SetValue/GetValue (GatherMask Replacement)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p101_gathermask_host_column_split.md": {
+      "aliases": [
+        "P101"
+      ],
+      "context": "P101: GatherMask 替代 Host 侧列拆分 (GatherMask Replaces Host-Side Column Split) 当输入为 interleaved 多分量格式（如 `(N,4)` 的 `[x1,y1,x2,y2, x1,y1,x2,y2, ...]`）时，传统做法是 elementwise special index_scatter attention mte2_stall scalar_loading task.optimization paradigm.elementwise topic.compute.composite topic.compute.indexing topic.attention topic.data_movement.memory_access P101",
+      "description": "当输入为 interleaved 多分量格式（如 `(N,4)` 的 `[x1,y1,x2,y2, x1,y1,x2,y2, ...]`）时，传统做法是",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.composite",
+        "topic.compute.indexing",
+        "topic.attention",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P101: GatherMask 替代 Host 侧列拆分 (GatherMask Replaces Host-Side Column Split)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p102_scalar_matmul_to_cv_fusion_rewrite.md": {
+      "aliases": [
+        "P102"
+      ],
+      "context": "P102: 标量/向量模拟矩阵运算 → MIX CV 融合重写 当 kernel 用**标量循环或纯 Vector 指令模拟矩阵运算**（dot product、matmul、三角求解、链式矩阵乘加）时，P94/P95 cv_fusion matmul attention special scalar_compute compute_bound task.optimization topic.programming_model.execution_unit.cube topic.attention topic.compute.composite topic.programming_model.execution_unit.scalar P102",
+      "description": "当 kernel 用**标量循环或纯 Vector 指令模拟矩阵运算**（dot product、matmul、三角求解、链式矩阵乘加）时，P94/P95",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.compute.composite",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P102: 标量/向量模拟矩阵运算 → MIX CV 融合重写"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p103_cube_neumann_triangular_solve.md": {
+      "aliases": [
+        "P103"
+      ],
+      "context": "P103: Cube Neumann 乘积式三角求逆（替代标量 forward substitution） 下三角线性系统求解（forward substitution / back substitution）是 O(C²) 的**标量串行链**：每一行依赖前面所有行的结果，无法向量化，是 cv_fusion attention special scalar_compute compute_bound task.optimization topic.programming_model.execution_unit.cube topic.attention topic.compute.composite topic.programming_model.execution_unit.scalar P103",
+      "description": "下三角线性系统求解（forward substitution / back substitution）是 O(C²) 的**标量串行链**：每一行依赖前面所有行的结果，无法向量化，是",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.compute.composite",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P103: Cube Neumann 乘积式三角求逆（替代标量 forward substitution）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p104_matmul_multi_core_tiling_expansion.md": {
+      "aliases": [
+        "P104"
+      ],
+      "context": "P104: Matmul 多核切分扩展（Multi-Core Tiling Expansion） '`MatmulApiTiling::GetTiling(TCubeTiling&)` 自动给出的 `singleCoreM / singleCoreN` matmul parallelism_underutil tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.parallelism topic.implementation.tiling P104",
+      "description": "'`MatmulApiTiling::GetTiling(TCubeTiling&)` 自动给出的 `singleCoreM / singleCoreN`",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.parallelism",
+        "topic.implementation.tiling"
+      ],
+      "title": "P104: Matmul 多核切分扩展（Multi-Core Tiling Expansion）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p105_matmul_l2_cache_tile_sizing.md": {
+      "aliases": [
+        "P105"
+      ],
+      "context": "P105: Matmul L2 Cache Tile 尺寸规划（L2 Cache Tile Sizing） 大矩阵乘中，若一次性把所有 base 块顺序下发，A/B 子块在 L2 中会被后续 tile 反复挤出，造成 MTE2 重读。 matmul memory_bound mte2_bound task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access P105",
+      "description": "大矩阵乘中，若一次性把所有 base 块顺序下发，A/B 子块在 L2 中会被后续 tile 反复挤出，造成 MTE2 重读。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P105: Matmul L2 Cache Tile 尺寸规划（L2 Cache Tile Sizing）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p106_matmul_batch_merge_to_m.md": {
+      "aliases": [
+        "P106"
+      ],
+      "context": "P106: Matmul Batch 维度合并到 M（Batch Merge to M） 在 BatchMatMul 中，当 B 矩阵无 batch（`batchB == 1`）且 A 未转置（`!transA`）时，可以把 A matmul parallelism_underutil tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.parallelism topic.implementation.tiling P106",
+      "description": "在 BatchMatMul 中，当 B 矩阵无 batch（`batchB == 1`）且 A 未转置（`!transA`）时，可以把 A",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.parallelism",
+        "topic.implementation.tiling"
+      ],
+      "title": "P106: Matmul Batch 维度合并到 M（Batch Merge to M）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p107_matmul_serpentine_traversal.md": {
+      "aliases": [
+        "P107"
+      ],
+      "context": "P107: Matmul Serpentine 反向遍历（Serpentine Traversal） 在 L2 级 Tiling 中，若按行优先正向遍历 N 方向 tile，每切换一行 M 就要重新从 L2 加载远端 B 行。 matmul memory_bound mte2_bound task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access P107",
+      "description": "在 L2 级 Tiling 中，若按行优先正向遍历 N 方向 tile，每切换一行 M 就要重新从 L2 加载远端 B 行。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P107: Matmul Serpentine 反向遍历（Serpentine Traversal）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p108_matmul_platform_routing.md": {
+      "aliases": [
+        "P108"
+      ],
+      "context": "P108: Matmul 平台路由（Platform Routing） Ascend C Matmul Tiling 设计强烈依赖硬件特征（`NpuArch`、`GetCoreNumAic`、L1/L0 容量、Cube matmul portability task.optimization topic.programming_model.execution_unit.cube P108",
+      "description": "Ascend C Matmul Tiling 设计强烈依赖硬件特征（`NpuArch`、`GetCoreNumAic`、L1/L0 容量、Cube",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "title": "P108: Matmul 平台路由（Platform Routing）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p109_reduction_multi_axis_tiling.md": {
+      "aliases": [
+        "P109"
+      ],
+      "context": "P109: Reduction 多轴 Tiling 系统化设计 将任意 N 维 shape + axes 先合轴为 A/R 交替序列，再按单轴归约（AR/ARA）逐维处理。 reduction normalization softmax tiling_mismatch scalar_compute task.optimization topic.compute.reduction topic.compute.normalization topic.implementation.tiling topic.programming_model.execution_unit.scalar P109",
+      "description": "将任意 N 维 shape + axes 先合轴为 A/R 交替序列，再按单轴归约（AR/ARA）逐维处理。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.reduction",
+        "topic.compute.normalization",
+        "topic.implementation.tiling",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P109: Reduction 多轴 Tiling 系统化设计"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p10_vectorized_copy.md": {
+      "aliases": [
+        "P10"
+      ],
+      "context": "P10: Vectorized Data Copy & Instructions (向量化数据与指令) 参考实现在mask生成逻辑中采用了Compare+Select的组合指令，而非简单的CompareScalar。 datapath mte2_stall no_overlap undersize_transfer task.optimization topic.compute.composite topic.data_movement.memory_access topic.implementation.pipeline P10",
+      "description": "参考实现在mask生成逻辑中采用了Compare+Select的组合指令，而非简单的CompareScalar。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P10: Vectorized Data Copy & Instructions (向量化数据与指令)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p110_reduction_ub_accumulator_reuse.md": {
+      "aliases": [
+        "P110"
+      ],
+      "context": "P110: Reduction UB 累加器复用 在 AR/ARA FullLoad 模式下，整行/整块数据一次驻留 UB，归约后的中间结果直接复用 UB buffer 作为累加器，避免重复搬入；在 reduction normalization softmax ub_pressure scalar_compute task.optimization topic.compute.reduction topic.compute.normalization topic.memory topic.programming_model.execution_unit.scalar P110",
+      "description": "在 AR/ARA FullLoad 模式下，整行/整块数据一次驻留 UB，归约后的中间结果直接复用 UB buffer 作为累加器，避免重复搬入；在",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.reduction",
+        "topic.compute.normalization",
+        "topic.memory",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P110: Reduction UB 累加器复用"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p111_sort_two_level_merge_tiling.md": {
+      "aliases": [
+        "P111"
+      ],
+      "context": "P111: Sort 两级归并 Tiling 系统化设计 当 `N > tileSize × coreNum` 时，Sort / TopK 必须走 Pattern C：先在各核内部把多个有序 tile sort topk ub_overflow sync_overhead scalar_compute task.optimization topic.compute.ordering topic.memory topic.implementation.pipeline topic.programming_model.execution_unit.scalar P111",
+      "description": "当 `N > tileSize × coreNum` 时，Sort / TopK 必须走 Pattern C：先在各核内部把多个有序 tile",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.ordering",
+        "topic.memory",
+        "topic.implementation.pipeline",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P111: Sort 两级归并 Tiling 系统化设计"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p112_elementwise_vectorized_tile_sizing.md": {
+      "aliases": [
+        "P112"
+      ],
+      "context": "P112: Elementwise 向量化 Tile 尺寸设计 Elementwise 算子无跨元素依赖，应优先展平为 1D，并按 Vector 单元宽度与 UB 容量切分 tile。 elementwise vec_underutilization mte2_stall tail_block task.optimization paradigm.elementwise topic.data_movement.memory_access topic.implementation.tiling P112",
+      "description": "Elementwise 算子无跨元素依赖，应优先展平为 1D，并按 Vector 单元宽度与 UB 容量切分 tile。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.data_movement.memory_access",
+        "topic.implementation.tiling"
+      ],
+      "title": "P112: Elementwise 向量化 Tile 尺寸设计"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p113_broadcast_aligned_tiling.md": {
+      "aliases": [
+        "P113"
+      ],
+      "context": "P113: Broadcast 对齐 Tiling 设计 Broadcast 算子先通过 DimensionCollapse 把多轴问题降维，再判断是 OneDim（合轴后单维）还是多维广播。 broadcast elementwise mte2_stall ub_pressure tail_block task.optimization topic.data_movement.memory_access paradigm.elementwise topic.memory topic.implementation.tiling P113",
+      "description": "Broadcast 算子先通过 DimensionCollapse 把多轴问题降维，再判断是 OneDim（合轴后单维）还是多维广播。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement.memory_access",
+        "paradigm.elementwise",
+        "topic.memory",
+        "topic.implementation.tiling"
+      ],
+      "title": "P113: Broadcast 对齐 Tiling 设计"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p114_transpose_nd_tiling_with_alignment.md": {
+      "aliases": [
+        "P114"
+      ],
+      "context": "P114: Transpose 多维对齐 Tiling 设计 small-channel transpose 类算子先把问题统一建模为 `[C, N] → [N, C]`，其中 `C ≤ 16` 为小通道维，`N` conversion transpose mte2_stall vec_underutilization tail_block task.optimization topic.data_movement.layout_transform topic.data_movement.memory_access topic.implementation.tiling P114",
+      "description": "small-channel transpose 类算子先把问题统一建模为 `[C, N] → [N, C]`，其中 `C ≤ 16` 为小通道维，`N`",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement.layout_transform",
+        "topic.data_movement.memory_access",
+        "topic.implementation.tiling"
+      ],
+      "title": "P114: Transpose 多维对齐 Tiling 设计"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p115_flashattention_tiling_routing.md": {
+      "aliases": [
+        "P115"
+      ],
+      "context": "P115: FlashAttention Tiling 路由 FlashAttention 类算子采用四层文档架构（L1 路由 → L2 地基 → L3 设计流 → L4 变体）。 attention flash_attention tiling_mismatch cube_underutilization sync_overhead task.optimization topic.attention topic.implementation.tiling topic.programming_model.execution_unit.cube topic.implementation.pipeline P115",
+      "description": "FlashAttention 类算子采用四层文档架构（L1 路由 → L2 地基 → L3 设计流 → L4 变体）。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.tiling",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P115: FlashAttention Tiling 路由"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p116_gqa_grouped_m_head_merge.md": {
+      "aliases": [
+        "P116"
+      ],
+      "context": "P116: GQA Grouped-M 头合并（G 个 Query Head 合并进 Matmul M 维） GQA 中 `N_q = N_kv * G`，同一 KV head 被连续 G 个 query head 共享。 attention flash_attention cube_underutilization tiling_imbalance task.optimization topic.attention topic.programming_model.execution_unit.cube topic.implementation.tiling P116",
+      "description": "GQA 中 `N_q = N_kv * G`，同一 KV head 被连续 G 个 query head 共享。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.tiling"
+      ],
+      "title": "P116: GQA Grouped-M 头合并（G 个 Query Head 合并进 Matmul M 维）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p117_matmul_api_tiling_host_recipe.md": {
+      "aliases": [
+        "P117"
+      ],
+      "context": "P117: 双 BMM 链 MatmulApiTiling Host 配方（SetBufferSpace + SetFixSplit + depthA1 流水微调） Attention 类算子的 QK^T / PV 是两个 chained matmul。 attention flash_attention matmul cv_fusion cube_underutilization task.optimization topic.attention topic.programming_model.execution_unit.cube P117",
+      "description": "Attention 类算子的 QK^T / PV 是两个 chained matmul。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "title": "P117: 双 BMM 链 MatmulApiTiling Host 配方（SetBufferSpace + SetFixSplit + depthA1 流水微调）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p118_mask_precompute_parallel_aiv.md": {
+      "aliases": [
+        "P118"
+      ],
+      "context": "P118: Causal Mask 独立 AIV Kernel 并行预生成（按需 Dense 替代通用压缩表） Causal mask 不该占用 attention 主路径的计算/搬运时间。 attention flash_attention broadcast_mask no_overlap mte2_stall task.optimization topic.attention topic.data_movement.memory_access topic.implementation.pipeline P118",
+      "description": "Causal mask 不该占用 attention 主路径的计算/搬运时间。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P118: Causal Mask 独立 AIV Kernel 并行预生成（按需 Dense 替代通用压缩表）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p119_two_pass_to_online_softmax.md": {
+      "aliases": [
+        "P119"
+      ],
+      "context": "P119: Two-Pass Softmax → Online Softmax 单遍 KV 流式改写 两遍 softmax——pass1 扫全部 KV 求行 max，pass2 再扫一遍算 `exp(s - max)` 并累加分子分母——把 attention flash_attention softmax mte2_stall no_overlap task.optimization topic.attention topic.compute.normalization topic.data_movement.memory_access topic.implementation.pipeline P119",
+      "description": "两遍 softmax——pass1 扫全部 KV 求行 max，pass2 再扫一遍算 `exp(s - max)` 并累加分子分母——把",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.compute.normalization",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P119: Two-Pass Softmax → Online Softmax 单遍 KV 流式改写"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p11_tail_block_handling.md": {
+      "aliases": [
+        "P11"
+      ],
+      "context": "P11: Tail Block Handling (尾块与边界处理) 参考实现精心设计了尾块处理机制以解决数据量不能被核心数整除的问题：1) 双轨制计算：同时计算正常核（normCoreHandleDefaultValues/normCoreHandleSparses）和尾核（tailCoreHandleDefaultValues/tailCoreHandleSpar… pooling_gather tiling_imbalance task.optimization topic.compute.indexing topic.implementation.tiling P11",
+      "description": "参考实现精心设计了尾块处理机制以解决数据量不能被核心数整除的问题：1) 双轨制计算：同时计算正常核（normCoreHandleDefaultValues/normCoreHandleSparses）和尾核（tailCoreHandleDefaultValues/tailCoreHandleSpar…",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.implementation.tiling"
+      ],
+      "title": "P11: Tail Block Handling (尾块与边界处理)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p120_fa_vec_dot_to_cube_mmad.md": {
+      "aliases": [
+        "P120"
+      ],
+      "context": "P120: FA 向量点积模拟 Matmul → Cube mmad 重写（QK^T / PV 上 Cube） kernel 内层循环用 `Mul + ReduceSum` 逐 `(qi, kj)` 对算 QK^T 点积、用标量 `Muls + Add` attention flash_attention cv_fusion compute_bound scalar_compute task.optimization topic.attention topic.programming_model.execution_unit.cube topic.programming_model.execution_unit.scalar P120",
+      "description": "kernel 内层循环用 `Mul + ReduceSum` 逐 `(qi, kj)` 对算 QK^T 点积、用标量 `Muls + Add`",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P120: FA 向量点积模拟 Matmul → Cube mmad 重写（QK^T / PV 上 Cube）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p121_fa_splitfuse_cv_pipeline.md": {
+      "aliases": [
+        "P121"
+      ],
+      "context": "P121: FA SplitFuse CV 流水拓扑（AIC QK+PV / AIV softmax+rescaleO，GM workspace 握手槽 + PRE_LAUNCH 预发射） FlashAttention 单核内的四个阶段天然分属两种核：`QK^T`(cube)、`softmax update`(vector)、`PV`(cube)、`O attention flash_attention cv_fusion no_overlap partial_overlap task.optimization topic.attention topic.programming_model.execution_unit.cube topic.implementation.pipeline P121",
+      "description": "FlashAttention 单核内的四个阶段天然分属两种核：`QK^T`(cube)、`softmax update`(vector)、`PV`(cube)、`O",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P121: FA SplitFuse CV 流水拓扑（AIC QK+PV / AIV softmax+rescaleO，GM workspace 握手槽 + PRE_LAUNCH 预发射）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p122_kv_stack_large_tile_l1_adaptive.md": {
+      "aliases": [
+        "P122"
+      ],
+      "context": "P122: KV 堆叠大块化 + L1 容量自适应 Q/KV 划分 KV tile 是 32/128 小块且尺寸硬编码时，每次 QK^T 的 N 维、PV 的 K 维喂不饱 mmad，且每 32~128 个 attention flash_attention matmul cube_bound mte1_stall no_overlap task.optimization topic.attention topic.programming_model.execution_unit.cube topic.data_movement.memory_access topic.implementation.pipeline P122",
+      "description": "KV tile 是 32/128 小块且尺寸硬编码时，每次 QK^T 的 N 维、PV 的 K 维喂不饱 mmad，且每 32~128 个",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P122: KV 堆叠大块化 + L1 容量自适应 Q/KV 划分"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p123_causal_kv_skip_boundary_mask.md": {
+      "aliases": [
+        "P123"
+      ],
+      "context": "P123: Causal/Sparse KV 范围跳过 + 边界 Tile Mask 特化 + dtype×mask 编译期分发 causal 的朴素实现是\"全量 KV 循环 + 逐元素兜底\"：KV 循环永远跑满 `kvLen/BN` 轮，每轮对 score 逐元素判断可见性并填 attention flash_attention compute_bound cube_bound task.optimization topic.attention topic.programming_model.execution_unit.cube P123",
+      "description": "causal 的朴素实现是\"全量 KV 循环 + 逐元素兜底\"：KV 循环永远跑满 `kvLen/BN` 轮，每轮对 score 逐元素判断可见性并填",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "title": "P123: Causal/Sparse KV 范围跳过 + 边界 Tile Mask 特化 + dtype×mask 编译期分发"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p124_mla_nope_rope_concat_gemm_k.md": {
+      "aliases": [
+        "P124"
+      ],
+      "context": "P124: MLA nope+rope 拼接进单 GEMM K 维（embed-split K 维流水，一次 L0C 累加） MLA 的 QK^T 中 Q = [Q_nope | Q_rope]、K = [K_nope | K_rope] 是两个独立 GM 张量。 attention flash_attention cube_bound mte2_stall task.optimization topic.attention topic.programming_model.execution_unit.cube topic.data_movement.memory_access P124",
+      "description": "MLA 的 QK^T 中 Q = [Q_nope | Q_rope]、K = [K_nope | K_rope] 是两个独立 GM 张量。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P124: MLA nope+rope 拼接进单 GEMM K 维（embed-split K 维流水，一次 L0C 累加）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p125_cross_task_cube_prefetch.md": {
+      "aliases": [
+        "P125"
+      ],
+      "context": "P125: 跨任务 Cube 预取（任务边界提前发射下一任务首个 QK^T，消除切换空泡） CV 流水（P121）的 PRE_LAUNCH 预发射只覆盖**任务内** KV 维；任务边界处流水照样断——当前任务最后一个 PV 还没算完时 attention flash_attention cv_fusion no_overlap partial_overlap task.optimization topic.attention topic.programming_model.execution_unit.cube topic.implementation.pipeline P125",
+      "description": "CV 流水（P121）的 PRE_LAUNCH 预发射只覆盖**任务内** KV 维；任务边界处流水照样断——当前任务最后一个 PV 还没算完时",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P125: 跨任务 Cube 预取（任务边界提前发射下一任务首个 QK^T，消除切换空泡）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p126_gm_tiling_table_task_schedule.md": {
+      "aliases": [
+        "P126"
+      ],
+      "context": "P126: GM Tiling 表驱动变长任务调度（任务列表拍平进 GM，一次 launch 跑全 batch decode） decode 场景每个 batch 的 kvSeqlen 都不同，老派做法是 kernel 内按 `totalQ / coreNum` 均匀切分、逐 attention flash_attention tiling_imbalance scalar_compute task.optimization topic.attention topic.implementation.tiling topic.programming_model.execution_unit.scalar P126",
+      "description": "decode 场景每个 batch 的 kvSeqlen 都不同，老派做法是 kernel 内按 `totalQ / coreNum` 均匀切分、逐",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.tiling",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P126: GM Tiling 表驱动变长任务调度（任务列表拍平进 GM，一次 launch 跑全 batch decode）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p127_conversion_pattern_specialization_routing.md": {
+      "aliases": [
+        "P127"
+      ],
+      "context": "P127: Conversion 模式特化路由（Transpose/Permute 禁止通用 gather 主路径） Layout-transform 类算子（permute / transpose / reshape 触发拷贝 / split / concat）的全部代价在地址重排。 special elementwise mte2_stall scalar_compute compute_bound task.optimization topic.compute.composite paradigm.elementwise topic.data_movement.memory_access topic.programming_model.execution_unit.scalar P127",
+      "description": "Layout-transform 类算子（permute / transpose / reshape 触发拷贝 / split / concat）的全部代价在地址重排。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "paradigm.elementwise",
+        "topic.data_movement.memory_access",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P127: Conversion 模式特化路由（Transpose/Permute 禁止通用 gather 主路径）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p128_fp32_via_bf16_hilo_3gemm.md": {
+      "aliases": [
+        "P128"
+      ],
+      "context": "P128: FP32-via-BF16 Hi/Lo 拆分 3-GEMM（Cube 不吃 fp32 时的保精度路径） 910B Cube 的 Mmad 不直接消费 fp32 输入。 matmul special compute_bound task.optimization topic.programming_model.execution_unit.cube topic.compute.composite P128",
+      "description": "910B Cube 的 Mmad 不直接消费 fp32 输入。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.composite"
+      ],
+      "title": "P128: FP32-via-BF16 Hi/Lo 拆分 3-GEMM（Cube 不吃 fp32 时的保精度路径）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p129_fused_img2col_loaddata3d.md": {
+      "aliases": [
+        "P129"
+      ],
+      "context": "P129: Fused img2col LoadData3D 随路展开（含 band 窗口化突破 L1 容量） 卷积的 im2col GM 物化路径流量为 `特征图→UB→GM→L1→L0`，GM 往返可占整算子 70%。 matmul special mte2_stall task.optimization topic.programming_model.execution_unit.cube topic.compute.composite topic.data_movement.memory_access P129",
+      "description": "卷积的 im2col GM 物化路径流量为 `特征图→UB→GM→L1→L0`，GM 往返可占整算子 70%。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P129: Fused img2col LoadData3D 随路展开（含 band 窗口化突破 L1 容量）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p12_broadcast_mask.md": {
+      "aliases": [
+        "P12"
+      ],
+      "context": "P12: Broadcast & Mask Operations (广播与掩码操作) 参考实现使用SelectWithBytesMask高阶API实现mask应用，替代手动if-else或Add操作。 broadcast_mask ub_memory_pressure task.optimization topic.data_movement.memory_access topic.memory P12",
+      "description": "参考实现使用SelectWithBytesMask高阶API实现mask应用，替代手动if-else或Add操作。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement.memory_access",
+        "topic.memory"
+      ],
+      "title": "P12: Broadcast & Mask Operations (广播与掩码操作)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p130_1x1conv_flipped_gemm.md": {
+      "aliases": [
+        "P130"
+      ],
+      "context": "P130: 1×1 Conv 翻转 GEMM（原始布局即操作数，免 wrepack/im2col） 1×1 卷积的 im2col 是恒等变换：NCHW 原始布局的 x 本身就是 `[K=Ci, M=H*W]` 的 GEMM B 操作数。 matmul special compute_bound mte2_stall task.optimization topic.programming_model.execution_unit.cube topic.compute.composite topic.data_movement.memory_access P130",
+      "description": "1×1 卷积的 im2col 是恒等变换：NCHW 原始布局的 x 本身就是 `[K=Ci, M=H*W]` 的 GEMM B 操作数。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P130: 1×1 Conv 翻转 GEMM（原始布局即操作数，免 wrepack/im2col）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p131_weight_repack_lru_cache.md": {
+      "aliases": [
+        "P131"
+      ],
+      "context": "P131: Host 侧权重预打包结果 LRU 缓存（Weight Repack Cache） 权重布局变换（K-major repack、fractal 重排、量化打包等）的输出是（weight 内容, shape, dtype, matmul special quantization compute_bound task.optimization topic.programming_model.execution_unit.cube topic.compute.composite topic.compute.quantization P131",
+      "description": "权重布局变换（K-major repack、fractal 重排、量化打包等）的输出是（weight 内容, shape, dtype,",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.composite",
+        "topic.compute.quantization"
+      ],
+      "title": "P131: Host 侧权重预打包结果 LRU 缓存（Weight Repack Cache）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p132_chunk_scan_three_stage_decomposition.md": {
+      "aliases": [
+        "P132"
+      ],
+      "context": "P132: 线性递归 chunk-scan 三阶段分解（块内预计算 / 块间状态扫描 / 输出投影） 线性递归 / 状态空间类算子（Gated Delta Rule、Gated Linear Attention、Mamba 等，**无 QK^T、无 ssm linear_attention recurrent matmul cv_fusion reduction compute_bound scalar_compute task.optimization topic.compute.composite topic.attention topic.programming_model.execution_unit.cube topic.compute.reduction topic.programming_model.execution_unit.scalar P132",
+      "description": "线性递归 / 状态空间类算子（Gated Delta Rule、Gated Linear Attention、Mamba 等，**无 QK^T、无",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.reduction",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P132: 线性递归 chunk-scan 三阶段分解（块内预计算 / 块间状态扫描 / 输出投影）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p133_ssm_stage1_cv_pipeline.md": {
+      "aliases": [
+        "P133"
+      ],
+      "context": "P133: 块内预计算 AIC/AIV CV 流水（cube 算 KKT/求逆、vector 算 cumsum/exp/前代，6-flag 定向握手） P132 三阶段分解后，Stage1 块内预计算是**多级 matmul + 向量预处理交错**的序列：prep → KKT/QKT → ssm linear_attention recurrent cv_fusion matmul no_overlap partial_overlap compute_bound task.optimization topic.compute.composite topic.attention topic.programming_model.execution_unit.cube topic.implementation.pipeline P133",
+      "description": "P132 三阶段分解后，Stage1 块内预计算是**多级 matmul + 向量预处理交错**的序列：prep → KKT/QKT →",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P133: 块内预计算 AIC/AIV CV 流水（cube 算 KKT/求逆、vector 算 cumsum/exp/前代，6-flag 定向握手）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p134_ssm_chunk_group_partitioning.md": {
+      "aliases": [
+        "P134"
+      ],
+      "context": "P134: chunk-group 任务划分（group 间串行 + group 内 (nv, chunk) 多核并行） P132 三阶段后，块间状态递推（Stage2）强制 **chunk 之间串行**——第 k+1 个 chunk 的状态依赖第 k 个。 ssm linear_attention recurrent matmul cv_fusion tiling_imbalance no_overlap mte2_stall task.optimization topic.compute.composite topic.attention topic.programming_model.execution_unit.cube topic.implementation.tiling topic.implementation.pipeline P134",
+      "description": "P132 三阶段后，块间状态递推（Stage2）强制 **chunk 之间串行**——第 k+1 个 chunk 的状态依赖第 k 个。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.tiling",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P134: chunk-group 任务划分（group 间串行 + group 内 (nv, chunk) 多核并行）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p135_delta_rule_inverse_divide_conquer.md": {
+      "aliases": [
+        "P135"
+      ],
+      "context": "P135: delta-rule 矩阵求逆分治（对角向量前代 + 非对角 cube MM） Delta Rule（GDN/KDA）类算子块内预计算要解一个 `C×C` 下三角线性系统（GDR：`attn_1 = (I + KKT·attn)^{-1}`），其中 ssm linear_attention recurrent matmul reduction compute_bound scalar_compute task.optimization topic.compute.composite topic.attention topic.programming_model.execution_unit.cube topic.compute.reduction topic.programming_model.execution_unit.scalar P135",
+      "description": "Delta Rule（GDN/KDA）类算子块内预计算要解一个 `C×C` 下三角线性系统（GDR：`attn_1 = (I + KKT·attn)^{-1}`），其中",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.reduction",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P135: delta-rule 矩阵求逆分治（对角向量前代 + 非对角 cube MM）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p136_ssm_intermediate_bf16_quant.md": {
+      "aliases": [
+        "P136"
+      ],
+      "context": "P136: SSM 中间量 bf16 量化 + 状态 UB 常驻（head grouping） 三阶段 chunk-scan（P132）会物化大量中间量：`v_beta / q_prime / attn_1 / k_cumdecay ssm linear_attention recurrent matmul ub_memory_pressure mte2_stall task.optimization topic.compute.composite topic.attention topic.programming_model.execution_unit.cube topic.memory topic.data_movement.memory_access P136",
+      "description": "三阶段 chunk-scan（P132）会物化大量中间量：`v_beta / q_prime / attn_1 / k_cumdecay",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.memory",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P136: SSM 中间量 bf16 量化 + 状态 UB 常驻（head grouping）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p137_sparse_topk_compact_gather_to_cube.md": {
+      "aliases": [
+        "P137"
+      ],
+      "context": "P137: Token 级稀疏 Attention 的 workspace 紧凑化走 Cube（top-k 不再回退 Vector） Token 级稀疏（top-k）FA 被误认为\"不规则索引无法用 Cube\"。 attention flash_attention scalar_loading cube_bound task.optimization topic.attention topic.programming_model.execution_unit.scalar topic.programming_model.execution_unit.cube P137",
+      "description": "Token 级稀疏（top-k）FA 被误认为\"不规则索引无法用 Cube\"。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.scalar",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "title": "P137: Token 级稀疏 Attention 的 workspace 紧凑化走 Cube（top-k 不再回退 Vector）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p138_host_tiling_l0_capacity_guard.md": {
+      "aliases": [
+        "P138"
+      ],
+      "context": "P138: host tiling 查询 L0A/L0C 容量并按需自适应降维（跨硬件稳定性） Cube 侧 host tiling 常用**当前 SoC 实测值写死**（如 `groupTile` / `baseM` 按 910B3 attention flash_attention matmul near_optimal db_not_effective task.optimization topic.attention topic.programming_model.execution_unit.cube P138",
+      "description": "Cube 侧 host tiling 常用**当前 SoC 实测值写死**（如 `groupTile` / `baseM` 按 910B3",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "title": "P138: host tiling 查询 L0A/L0C 容量并按需自适应降维（跨硬件稳定性）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p139_multi_slot_workspace_zero_init.md": {
+      "aliases": [
+        "P139"
+      ],
+      "context": "P139: 多槽流水 workspace 全槽零初始化（防 padded 行 NaN → 偶发崩溃） P14 式 CV 预发射用 `kPreloadNum=2` 双槽流水时，一次性零初始化（`ZeroWorkspaceRows`）**只填 flash_attention attention elementwise near_optimal task.optimization topic.attention paradigm.elementwise P139",
+      "description": "P14 式 CV 预发射用 `kPreloadNum=2` 双槽流水时，一次性零初始化（`ZeroWorkspaceRows`）**只填",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "paradigm.elementwise"
+      ],
+      "title": "P139: 多槽流水 workspace 全槽零初始化（防 padded 行 NaN → 偶发崩溃）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p13_special_algorithms.md": {
+      "aliases": [
+        "P13"
+      ],
+      "context": "P13: Special Algorithms & High-Level AscendC APIs (特殊算法与高阶API) 参考实现采用了面向对象的设计模式，定义了FakeQuantAffineCachemaskBase基类和FakeQuantAffineCachemaskFp32/FakeQuantAffineCachemaskFp16派生类。 special compute_bound task.optimization topic.compute.composite P13",
+      "description": "参考实现采用了面向对象的设计模式，定义了FakeQuantAffineCachemaskBase基类和FakeQuantAffineCachemaskFp32/FakeQuantAffineCachemaskFp16派生类。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "P13: Special Algorithms & High-Level AscendC APIs (特殊算法与高阶API)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p140_mla_large_m_tile.md": {
+      "aliases": [
+        "P140"
+      ],
+      "context": "P140: MLA（kvHeads=1）的 M-tile 放大到 qHeads（UB/L0 自适应） FA 里单个 Cube GEMM 的 M 维上限 = **共享同一份 K/V 的查询行数**。 attention flash_attention cube_bound scalar_loading task.optimization topic.attention topic.programming_model.execution_unit.cube topic.programming_model.execution_unit.scalar P140",
+      "description": "FA 里单个 Cube GEMM 的 M 维上限 = **共享同一份 K/V 的查询行数**。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P140: MLA（kvHeads=1）的 M-tile 放大到 qHeads（UB/L0 自适应）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p142_attention_ub_o_accumulator.md": {
+      "aliases": [
+        "P142"
+      ],
+      "context": "P142: Attention UB 常驻 O 累加器 Flash Attention 每处理一个 KV tile 都要更新输出 O：… attention flash_attention mte3_stall no_overlap partial_overlap task.optimization topic.attention topic.data_movement.memory_access topic.implementation.pipeline P142",
+      "description": "Flash Attention 每处理一个 KV tile 都要更新输出 O：…",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P142: Attention UB 常驻 O 累加器"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p143_attention_host_launch_merge.md": {
+      "aliases": [
+        "P143"
+      ],
+      "context": "P143: Attention host 端 launch 合并 + per-shape tiling 缓存 910B2C 上小 shape / fp32 路径的 attention 容易被 host 侧固定开销主导：每次调用重复 `at::empty`、workspace attention flash_attention matmul scalar_loading no_overlap task.optimization topic.attention topic.programming_model.execution_unit.cube topic.programming_model.execution_unit.scalar topic.implementation.pipeline P143",
+      "description": "910B2C 上小 shape / fp32 路径的 attention 容易被 host 侧固定开销主导：每次调用重复 `at::empty`、workspace",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.programming_model.execution_unit.scalar",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P143: Attention host 端 launch 合并 + per-shape tiling 缓存"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p144_host_pool_bnstats_scalar_pass.md": {
+      "aliases": [
+        "P144"
+      ],
+      "context": "P144: host 端计算全局池化与 BN 训练统计，标量传参替代设备归约/往返同步 CV-Attn（CP8 门控广播）与含 `BN(training)` 的算子，其数学链常是：… attention elementwise normalization no_overlap scalar_loading task.optimization topic.attention paradigm.elementwise topic.compute.normalization topic.implementation.pipeline topic.programming_model.execution_unit.scalar P144",
+      "description": "CV-Attn（CP8 门控广播）与含 `BN(training)` 的算子，其数学链常是：…",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.implementation.pipeline",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P144: host 端计算全局池化与 BN 训练统计，标量传参替代设备归约/往返同步"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p145_multilaunch_no_same_launch_gm_rw.md": {
+      "aliases": [
+        "P145"
+      ],
+      "context": "P145: 多 launch 纯 AIV 流水架构（避免同 launch GM 写后读） **910B2C 同一次 kernel launch 内，MTE3 写 GM → MTE2 读 GM 的可见性不可靠**：… attention elementwise normalization no_overlap mte3_stall task.optimization topic.attention paradigm.elementwise topic.compute.normalization topic.implementation.pipeline topic.data_movement.memory_access P145",
+      "description": "**910B2C 同一次 kernel launch 内，MTE3 写 GM → MTE2 读 GM 的可见性不可靠**：…",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.implementation.pipeline",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P145: 多 launch 纯 AIV 流水架构（避免同 launch GM 写后读）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p146_910b2c_alignment_scalar_hardening.md": {
+      "aliases": [
+        "P146"
+      ],
+      "context": "P146: 910B2C 非对齐 DMA 与标量通道加固套件 910B2C 上小空间维（H×W ≤ 23×23）算子的搬运/标量行为与常规假设差异很大，违反即… attention elementwise normalization broadcast_mask mte2_stall scalar_loading ub_memory_pressure task.optimization topic.attention paradigm.elementwise topic.compute.normalization topic.data_movement.memory_access topic.programming_model.execution_unit.scalar P146",
+      "description": "910B2C 上小空间维（H×W ≤ 23×23）算子的搬运/标量行为与常规假设差异很大，违反即…",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.data_movement.memory_access",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P146: 910B2C 非对齐 DMA 与标量通道加固套件"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p147_npu_conv_12sig_rounding_emulation.md": {
+      "aliases": [
+        "P147"
+      ],
+      "context": "P147: NPU 卷积输入 12-sig-bit 舍入模拟（host 侧复现 F.conv2d 数值） 910B2C 的 `F.conv2d` 参考实现会先把**激活与卷积核**都转成 **12 有效位（12-sig-bit, RNE）**… attention cv_fusion elementwise compute_bound scalar_compute task.optimization topic.attention topic.programming_model.execution_unit.cube paradigm.elementwise topic.programming_model.execution_unit.scalar P147",
+      "description": "910B2C 的 `F.conv2d` 参考实现会先把**激活与卷积核**都转成 **12 有效位（12-sig-bit, RNE）**…",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "paradigm.elementwise",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P147: NPU 卷积输入 12-sig-bit 舍入模拟（host 侧复现 F.conv2d 数值）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p148_fixed_offset_l0c_accumulation.md": {
+      "aliases": [
+        "P148"
+      ],
+      "context": "P148: 有界分数下免 running-max，并让 PV 在 L0C 跨 chunk 累加 当 score 上界可静态证明时，用每个 slot 首 chunk 的行 max 作为固定偏移 m0，后续 chunk 不再做 alpha 重标定，PV 的 mmad 可在 L0C 中跨 chunk 纯累加，slot 末尾只 flush 一次；省掉 V2 阶段与 ws_o 的 GM 往返。要求 L0C 能同时容纳 acc_o 与 acc_s，O/combine 使用 fp32，P 的表示范围不足以承载无偏移值时必须回退。 attention flash_attention memory_bound no_overlap task.optimization topic.attention topic.kv_cache P148",
+      "description": "当 score 上界可静态证明时，用每个 slot 首 chunk 的行 max 作为固定偏移 m0，后续 chunk 不再做 alpha 重标定，PV 的 mmad 可在 L0C 中跨 chunk 纯累加，slot 末尾只 flush 一次；省掉 V2 阶段与 ws_o 的 GM 往返。要求 L0C 能同时容纳 acc_o 与 acc_s，O/combine 使用 fp32，P 的表示范围不足以承载无偏移值时必须回退。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.kv_cache"
+      ],
+      "title": "P148: 有界分数下免 running-max，并让 PV 在 L0C 跨 chunk 累加"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p149_ring_prelaunch_constraint.md": {
+      "aliases": [
+        "P149"
+      ],
+      "context": "P149: CV 环加深：RING 槽与 PRELAUNCH 的硬约束 CV 环里 PRELAUNCH 必须不大于 k_slots-1，超过会让 gather 等待一个尚未发出的信用而同核自锁；要增加在飞深度应增加 RING 槽，并把可证明冗余的消费者完成标记删除、将 FIX_M 排空推迟一迭代。每个被推迟的 Set 必须在 slot 收尾补 Wait，数量严格配平。 attention cv_fusion sync_overhead no_overlap task.optimization topic.attention topic.data_movement P149",
+      "description": "CV 环里 PRELAUNCH 必须不大于 k_slots-1，超过会让 gather 等待一个尚未发出的信用而同核自锁；要增加在飞深度应增加 RING 槽，并把可证明冗余的消费者完成标记删除、将 FIX_M 排空推迟一迭代。每个被推迟的 Set 必须在 slot 收尾补 Wait，数量严格配平。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement"
+      ],
+      "title": "P149: CV 环加深：RING 槽与 PRELAUNCH 的硬约束"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p14_cv_pipeline_preload.md": {
+      "aliases": [
+        "P14"
+      ],
+      "context": "P14: CV 流水预发射 (CV Pipeline Preload) Cube 核和 Vector 核交替执行不同迭代阶段的任务，用环形任务缓存交错编排，消除跨核空等。 attention cv_fusion flash_attention matmul no_overlap task.optimization topic.attention topic.programming_model.execution_unit.cube topic.implementation.pipeline P14",
+      "description": "Cube 核和 Vector 核交替执行不同迭代阶段的任务，用环形任务缓存交错编排，消除跨核空等。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P14: CV 流水预发射 (CV Pipeline Preload)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p150_adjacent_ref_batching.md": {
+      "aliases": [
+        "P150"
+      ],
+      "context": "P150: 相邻引用合批（slot-pair batching）摊薄 per-ref 固定成本 把 topk 引用列表中相邻两个 slot 合成一次流水：QK 用 N=2*BS、fixpipe 一次 [GP,2BS]、softmax 按 2BS 宽、PV 用 K=2BS 两步累加同一 L0C，使每 ref 的 gemm/fixpipe/vector launch/barrier 组数减半而字节不变。要求每 ref 字节小、没有单 pipe 饱和、引用数至少为 2；zN tile 必须按 parent tile + 行偏移写，不能把两个 [BS,D] 顺序摆放当成 [2BS,D]。 attention topk no_overlap sync_overhead task.optimization topic.attention topic.parallelism P150",
+      "description": "把 topk 引用列表中相邻两个 slot 合成一次流水：QK 用 N=2*BS、fixpipe 一次 [GP,2BS]、softmax 按 2BS 宽、PV 用 K=2BS 两步累加同一 L0C，使每 ref 的 gemm/fixpipe/vector launch/barrier 组数减半而字节不变。要求每 ref 字节小、没有单 pipe 饱和、引用数至少为 2；zN tile 必须按 parent tile + 行偏移写，不能把两个 [BS,D] 顺序摆放当成 [2BS,D]。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.parallelism"
+      ],
+      "title": "P150: 相邻引用合批（slot-pair batching）摊薄 per-ref 固定成本"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p151_mgroup_batching.md": {
+      "aliases": [
+        "P151"
+      ],
+      "context": "P151: MIX(CV) per-task 固定成本墙：优先 M 方向合批，而不是加宽 N MIX(CV) kernel 中中间量经 GM ring 从 Cube 交给 Vector 时，每个 task 都要付跨核握手、L0C alloc/free、Fixpipe 发射与两侧标量链的固定成本；当该成本与 task 的有效 pipe 时间同量级时，沿天然复用的 M 轴把多行合成一个 task（mGroup）比加宽 N 更可行，因为 N 方向受 L1 tile 双缓冲容量限制。 cv_fusion matmul sync_overhead tiling_imbalance task.optimization topic.data_movement topic.parallelism P151",
+      "description": "MIX(CV) kernel 中中间量经 GM ring 从 Cube 交给 Vector 时，每个 task 都要付跨核握手、L0C alloc/free、Fixpipe 发射与两侧标量链的固定成本；当该成本与 task 的有效 pipe 时间同量级时，沿天然复用的 M 轴把多行合成一个 task（mGroup）比加宽 N 更可行，因为 N 方向受 L1 tile 双缓冲容量限制。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement",
+        "topic.parallelism"
+      ],
+      "title": "P151: MIX(CV) per-task 固定成本墙：优先 M 方向合批，而不是加宽 N"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p152_v_independent_ring.md": {
+      "aliases": [
+        "P152"
+      ],
+      "context": "P152: 把 V 从共享 L1 页槽拆成独立环，并在 PV 头部预取 当 AIC 相位为 QK(m)→PV(m-1) 且 K/V 共用 L1 页槽时，PV 开头必须等所有 QK gemm 退役才能复用页槽，形成 M_MTE2 全排空。把 V 拆到独立 L1 环后，QK 与 V 的 DMA 可解耦；在 PV 头部、等待 AIV 的窗口内预取前几组 V 页，可删掉全排空。要求 L1 有余量；D 较大时独立 V 环可能放不下。 attention cv_fusion no_overlap mte2_stall task.optimization topic.attention topic.memory P152",
+      "description": "当 AIC 相位为 QK(m)→PV(m-1) 且 K/V 共用 L1 页槽时，PV 开头必须等所有 QK gemm 退役才能复用页槽，形成 M_MTE2 全排空。把 V 拆到独立 L1 环后，QK 与 V 的 DMA 可解耦；在 PV 头部、等待 AIV 的窗口内预取前几组 V 页，可删掉全排空。要求 L1 有余量；D 较大时独立 V 环可能放不下。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.memory"
+      ],
+      "title": "P152: 把 V 从共享 L1 页槽拆成独立环，并在 PV 头部预取"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p153_l0b_parity_double_slot.md": {
+      "aliases": [
+        "P153"
+      ],
+      "context": "P153: L0B 按 chunk 奇偶轮转的双 slot，重叠 K/V 填充与 mma 当 L0B 把 K 与 V 各占固定半区且单缓冲时，chunk c+1 的 MTE1 填充要等 chunk c 的 mma 读完同一 buffer，AIC 关键路径变成 Σ(装载+mma)。把 L0B 改成两个等大 slot 按 chunk 奇偶轮转（K 只被 C1 消费、V 只被 C2 消费，生命周期不相交），每 slot 一条 M_MTE1 信用，并删除因此冗余的 ring-tail 整迭代 drain，可让 fill 与 mma 重叠。 attention cv_fusion mte1_stall no_overlap task.optimization topic.memory topic.data_movement P153",
+      "description": "当 L0B 把 K 与 V 各占固定半区且单缓冲时，chunk c+1 的 MTE1 填充要等 chunk c 的 mma 读完同一 buffer，AIC 关键路径变成 Σ(装载+mma)。把 L0B 改成两个等大 slot 按 chunk 奇偶轮转（K 只被 C1 消费、V 只被 C2 消费，生命周期不相交），每 slot 一条 M_MTE1 信用，并删除因此冗余的 ring-tail 整迭代 drain，可让 fill 与 mma 重叠。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.memory",
+        "topic.data_movement"
+      ],
+      "title": "P153: L0B 按 chunk 奇偶轮转的双 slot，重叠 K/V 填充与 mma"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p154_block_m_max_l0c.md": {
+      "aliases": [
+        "P154"
+      ],
+      "context": "P154: 在 L0C 预算内把 block_m 取到最大 16 对齐值 CV 融合 attention 的每个 KV 迭代有固定条数的 L1→L0 装载、mma、Fixpipe 与跨核 flag，条数与 block_m 无关；当 profiling 显示 AIC scalar/发射是瓶颈而非 MTE2/mac 饱和时，增大 block_m 可用同样指令数多算行，按 1/block_m 降低 task 数、迭代数与每 score 的 K/V 字节。block_m 取 L0C 预算允许的最大 16 对齐值，并为 UB epilogue 留足空间。 attention cv_fusion scalar_compute cube_underutilization task.optimization topic.memory topic.parallelism P154",
+      "description": "CV 融合 attention 的每个 KV 迭代有固定条数的 L1→L0 装载、mma、Fixpipe 与跨核 flag，条数与 block_m 无关；当 profiling 显示 AIC scalar/发射是瓶颈而非 MTE2/mac 饱和时，增大 block_m 可用同样指令数多算行，按 1/block_m 降低 task 数、迭代数与每 score 的 K/V 字节。block_m 取 L0C 预算允许的最大 16 对齐值，并为 UB epilogue 留足空间。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.memory",
+        "topic.parallelism"
+      ],
+      "title": "P154: 在 L0C 预算内把 block_m 取到最大 16 对齐值"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p155_softmax_flattened_tile_stream.md": {
+      "aliases": [
+        "P155"
+      ],
+      "context": "P155: softmax 两趟合成一条扁平 tile 流并提前 2 tile 预取 CV 环的 softmax 常写成 pass1 求行 max、pass2 做 exp/和/P 落盘，两趟读同一批分数 tile。把两趟看成一个 item 的 2*ngrp 扁平 tile 流（前 ng 个是 pass1，后 ng 个是 pass2），DMA 提前 2 个 tile 发射，复用现成的 4 槽与 (q&1) 两个 flag id，可把 SC→P 的交付延迟缩短；工作量不变，收益来自关键路径上的到达时间。 attention softmax sync_overhead mte2_stall task.optimization topic.attention topic.data_movement P155",
+      "description": "CV 环的 softmax 常写成 pass1 求行 max、pass2 做 exp/和/P 落盘，两趟读同一批分数 tile。把两趟看成一个 item 的 2*ngrp 扁平 tile 流（前 ng 个是 pass1，后 ng 个是 pass2），DMA 提前 2 个 tile 发射，复用现成的 4 槽与 (q&1) 两个 flag id，可把 SC→P 的交付延迟缩短；工作量不变，收益来自关键路径上的到达时间。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement"
+      ],
+      "title": "P155: softmax 两趟合成一条扁平 tile 流并提前 2 tile 预取"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p156_0x2_handshake_batching.md": {
+      "aliases": [
+        "P156"
+      ],
+      "context": "P156: CV 环 0x2 配对握手批量化（按形状门控） CV 融合环用 mode-0x2 成对事件时，若槽信用每 task 一次，少量 task/核的形状会形成配对标步墙。把信用改成每 2 task 一次：生产者在偶数 per-core task acquire、奇数 task acquire-nowait；消费者两个 sub-block 都在奇数 task set，保持成对语义。必须重推环不变式并按形状门控，大 shape 可能变慢。 cv_fusion attention sync_overhead scalar_compute task.optimization topic.data_movement topic.architecture P156",
+      "description": "CV 融合环用 mode-0x2 成对事件时，若槽信用每 task 一次，少量 task/核的形状会形成配对标步墙。把信用改成每 2 task 一次：生产者在偶数 per-core task acquire、奇数 task acquire-nowait；消费者两个 sub-block 都在奇数 task set，保持成对语义。必须重推环不变式并按形状门控，大 shape 可能变慢。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement",
+        "topic.architecture"
+      ],
+      "title": "P156: CV 环 0x2 配对握手批量化（按形状门控）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p157_native_stride_addressing.md": {
+      "aliases": [
+        "P157"
+      ],
+      "context": "P157: attention 前向按原生 stride 寻址，删除布局转换的全张量拷贝 评测/前向时间包含框架侧 permute+contiguous 辅助 kernel；当输入最后一维 stride==1 时，kernel 可直接按 (b,h,s) 原生 stride 寻址，host 不再物化连续布局，只下发 9 个 stride，wrapper 用 transpose 视图替代 permute+contiguous。可消除多次全张量拷贝，且数值逐位不变；最后一维不连续或不支持 stride 参数时不可用。 attention datapath mte2_stall memory_bound task.optimization topic.attention topic.data_movement P157",
+      "description": "评测/前向时间包含框架侧 permute+contiguous 辅助 kernel；当输入最后一维 stride==1 时，kernel 可直接按 (b,h,s) 原生 stride 寻址，host 不再物化连续布局，只下发 9 个 stride，wrapper 用 transpose 视图替代 permute+contiguous。可消除多次全张量拷贝，且数值逐位不变；最后一维不连续或不支持 stride 参数时不可用。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement"
+      ],
+      "title": "P157: attention 前向按原生 stride 寻址，删除布局转换的全张量拷贝"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p158_head_major_kv_layout.md": {
+      "aliases": [
+        "P158"
+      ],
+      "context": "P158: head-major K/V 布局把 strided 小 burst 变成连续 burst BSH 布局下 K/V 每行只有 D*sizeof(dtype) 字节，行 stride 为 Hkv*D；当 D 较小（例如 fp16 D=128 时每行 256B）时，AIC MTE2 以小 burst 读取，成为瓶颈。用 npu_confusion_transpose 一次性把 K/V 转成 [B,Hkv,S,D] 连续布局，kernel 用 native stride 寻址后每个 [S_tile,D] 是连续大 burst。收益需扣除转置成本；K/V 小、Sq 小或大 D 时可能不划算。 attention datapath mte2_stall memory_bound task.optimization topic.attention topic.data_movement P158",
+      "description": "BSH 布局下 K/V 每行只有 D*sizeof(dtype) 字节，行 stride 为 Hkv*D；当 D 较小（例如 fp16 D=128 时每行 256B）时，AIC MTE2 以小 burst 读取，成为瓶颈。用 npu_confusion_transpose 一次性把 K/V 转成 [B,Hkv,S,D] 连续布局，kernel 用 native stride 寻址后每个 [S_tile,D] 是连续大 burst。收益需扣除转置成本；K/V 小、Sq 小或大 D 时可能不划算。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement"
+      ],
+      "title": "P158: head-major K/V 布局把 strided 小 burst 变成连续 burst"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p159_frozen_shift_free_softmax.md": {
+      "aliases": [
+        "P159"
+      ],
+      "context": "P159: 有界 logits 下 softmax 去 frozen-shift softmax 对行常量平移不变；经典 online softmax 的 running-max 只用于防 exp 溢出。若能证明 QK 分数（乘 scale 后）在目标 dtype 的 exp 安全范围内且有上界，可完全去掉 shift，直接 exp(S*scale)，l 与 PV 只累加，末尾除 l。无界或分布未知时必须回退到保留 running-max（带 shift）；只有原算子契约本身要求截断时才可使用 clamp，且需验证其语义，否则 fp16 P 会溢出/NaN。 attention softmax vec_underutilization compute_bound task.optimization topic.attention topic.precision P159",
+      "description": "softmax 对行常量平移不变；经典 online softmax 的 running-max 只用于防 exp 溢出。若能证明 QK 分数（乘 scale 后）在目标 dtype 的 exp 安全范围内且有上界，可完全去掉 shift，直接 exp(S*scale)，l 与 PV 只累加，末尾除 l。无界或分布未知时必须回退到保留 running-max（带 shift）；只有原算子契约本身要求截断时才可使用 clamp，且需验证其语义，否则 fp16 P 会溢出/NaN。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.precision"
+      ],
+      "title": "P159: 有界 logits 下 softmax 去 frozen-shift"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p160_n2_mg_merge.md": {
+      "aliases": [
+        "P160"
+      ],
+      "context": "P160: 把 kv_end 相同的连续 q-block 合进一个 ring（n2_mg 合并） 当任务映射使同一 KV head 的连续 q-block 共享相同 kv_end 时，可把多个 q-block 合成一个 ring group，用一次 ring 填/排空覆盖多个 block，摊薄 PRELAUNCH/FIX/心跳与 task 边界成本。只对连续子块 kv_end 全等成立；flag id 与 ws_o slab 数随 group 大小变化，必须 host/kernel 同步修改。 attention cv_fusion tiling_imbalance sync_overhead task.optimization topic.attention topic.parallelism P160",
+      "description": "当任务映射使同一 KV head 的连续 q-block 共享相同 kv_end 时，可把多个 q-block 合成一个 ring group，用一次 ring 填/排空覆盖多个 block，摊薄 PRELAUNCH/FIX/心跳与 task 边界成本。只对连续子块 kv_end 全等成立；flag id 与 ws_o slab 数随 group 大小变化，必须 host/kernel 同步修改。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.parallelism"
+      ],
+      "title": "P160: 把 kv_end 相同的连续 q-block 合进一个 ring（n2_mg 合并）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p161_transpose_wrapper_vs_kernel.md": {
+      "aliases": [
+        "P161"
+      ],
+      "context": "P161: head-major 转置放 wrapper 还是 kernel：算端到端带宽账 把 BSH K/V 转 head-major 有两条实现：wrapper 用 npu_confusion_transpose（专用高带宽路径，额外一次全张量读写）或 kernel 内 fused 转置 + 双缓冲（省独立变换，但与 ring 共用 AIV MTE2/MTE3）。选择取决于端到端带宽账：若 kernel 内转置效率低于 wrapper 路径，保留 wrapper；若能用不抢 ring 的专用 DMA 或 wrapper 不可用，再评估 fused。 attention datapath mte2_stall memory_bound task.optimization topic.data_movement topic.memory P161",
+      "description": "把 BSH K/V 转 head-major 有两条实现：wrapper 用 npu_confusion_transpose（专用高带宽路径，额外一次全张量读写）或 kernel 内 fused 转置 + 双缓冲（省独立变换，但与 ring 共用 AIV MTE2/MTE3）。选择取决于端到端带宽账：若 kernel 内转置效率低于 wrapper 路径，保留 wrapper；若能用不抢 ring 的专用 DMA 或 wrapper 不可用，再评估 fused。",
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement",
+        "topic.memory"
+      ],
+      "title": "P161: head-major 转置放 wrapper 还是 kernel：算端到端带宽账"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p16_cost_driven_core_partition.md": {
+      "aliases": [
+        "P16"
+      ],
+      "context": "P16: Cost-Driven Core Partition (基于代价模型的多粒度分核优化) 与简单的按元素/行数均分不同，本策略通过构建计算代价模型（考虑对齐开销、轴权重等硬件特性），对每个计算块评估实际代价，然后采用多粒度层次化分配（Batch→Row→Block）将负载按代价均衡地分配到各核。 cv_fusion flash_attention tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.attention topic.implementation.tiling P16",
+      "description": "与简单的按元素/行数均分不同，本策略通过构建计算代价模型（考虑对齐开销、轴权重等硬件特性），对每个计算块评估实际代价，然后采用多粒度层次化分配（Batch→Row→Block）将负载按代价均衡地分配到各核。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.implementation.tiling"
+      ],
+      "title": "P16: Cost-Driven Core Partition (基于代价模型的多粒度分核优化)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p17_cv_parallel_block_sizing.md": {
+      "aliases": [
+        "P17"
+      ],
+      "context": "P17: CV Parallel Block Sizing (CV并行基本块大小设计) 在 Flash Attention 等需要 Cube 和 Vector 并行执行的融合算子中，合理设计 Cube 基本块（mBaseSize）和 cv_fusion flash_attention matmul tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.attention topic.implementation.tiling P17",
+      "description": "在 Flash Attention 等需要 Cube 和 Vector 并行执行的融合算子中，合理设计 Cube 基本块（mBaseSize）和",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.implementation.tiling"
+      ],
+      "title": "P17: CV Parallel Block Sizing (CV并行基本块大小设计)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p18_l1_7buf_resident_partition.md": {
+      "aliases": [
+        "P18"
+      ],
+      "context": "P18: L1 7-Buffer Resident Partitioning (L1 七缓冲常驻分区) 针对 Cube 核上 GM→L1→L0→Cube 的多级数据搬运流水线，将 L1 总容量（512KB）静态划分为 7 个等大小块（每块 72KB）：QP attention cv_fusion flash_attention mte2_stall partial_overlap task.optimization topic.attention topic.programming_model.execution_unit.cube topic.data_movement.memory_access topic.implementation.pipeline P18",
+      "description": "针对 Cube 核上 GM→L1→L0→Cube 的多级数据搬运流水线，将 L1 总容量（512KB）静态划分为 7 个等大小块（每块 72KB）：QP",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P18: L1 7-Buffer Resident Partitioning (L1 七缓冲常驻分区)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p19_custom_pingpong_double_buffer.md": {
+      "aliases": [
+        "P19"
+      ],
+      "context": "P19: 自定义多级 PingPong 双缓冲 绕过 TQue 标准队列机制，用手写 ping/pong 轮转实现 L0A/L0B/L1 等多级存储的双缓冲。 normalization mte2_stall mte3_stall no_overlap task.optimization topic.compute.normalization topic.data_movement.memory_access topic.implementation.pipeline P19",
+      "description": "绕过 TQue 标准队列机制，用手写 ping/pong 轮转实现 L0A/L0B/L1 等多级存储的双缓冲。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P19: 自定义多级 PingPong 双缓冲"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p1_double_buffer.md": {
+      "aliases": [
+        "P1"
+      ],
+      "context": "P1: 双缓冲机制 (Double Buffering) 用两个 buffer 交替工作：一个用于计算时，另一个用于 DMA 搬运。 datapath bus_contention mte2_stall mte3_stall no_overlap partial_overlap task.optimization topic.compute.composite topic.data_movement.memory_access topic.implementation.pipeline P1",
+      "description": "用两个 buffer 交替工作：一个用于计算时，另一个用于 DMA 搬运。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P1: 双缓冲机制 (Double Buffering)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p20_triple_buffer_rotation.md": {
+      "aliases": [
+        "P20"
+      ],
+      "context": "P20: 三缓冲轮转（BuffersPolicy3buff） 在 AIC/AIV 混合核架构下，三缓冲允许搬运、Cube 计算、Vector 计算三个阶段同时进行，形成三级流水。 datapath mte2_stall task.optimization topic.compute.composite topic.data_movement.memory_access P20",
+      "description": "在 AIC/AIV 混合核架构下，三缓冲允许搬运、Cube 计算、Vector 计算三个阶段同时进行，形成三级流水。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P20: 三缓冲轮转（BuffersPolicy3buff）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p21_matrix2x2_buffer_policy.md": {
+      "aliases": [
+        "P21"
+      ],
+      "context": "P21: 二维矩阵缓冲策略（Matrix2x2BufferPolicy） 针对 Matmul 切 M 和切 K 两个维度同时需要流水的场景，用 2x2=4 个 buffer 组成二维矩阵，按列优先分配、使用和释放。 matmul cv_fusion ub_memory_pressure task.optimization topic.programming_model.execution_unit.cube topic.memory P21",
+      "description": "针对 Matmul 切 M 和切 K 两个维度同时需要流水的场景，用 2x2=4 个 buffer 组成二维矩阵，按列优先分配、使用和释放。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.memory"
+      ],
+      "title": "P21: 二维矩阵缓冲策略（Matrix2x2BufferPolicy）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p22_tquebind_bidirectional_reuse.md": {
+      "aliases": [
+        "P22"
+      ],
+      "context": "P22: TQueBind 双向复用队列 对于既需要从 GM 搬入又需要搬出到 GM 的数据（如 conv_states），使用 TQueBind 将 VECIN 和 VECOUT elementwise normalization ub_memory_pressure task.optimization paradigm.elementwise topic.compute.normalization topic.memory P22",
+      "description": "对于既需要从 GM 搬入又需要搬出到 GM 的数据（如 conv_states），使用 TQueBind 将 VECIN 和 VECOUT",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.memory"
+      ],
+      "title": "P22: TQueBind 双向复用队列"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p24_nd2nz_format_copy.md": {
+      "aliases": [
+        "P24"
+      ],
+      "context": "P24: ND↔NZ 格式转换搬运 在 GM→L1 搬运阶段同时完成 ND→NZ 格式转换，避免额外 TransData 指令。 matmul no_overlap task.optimization topic.programming_model.execution_unit.cube topic.implementation.pipeline P24",
+      "description": "在 GM→L1 搬运阶段同时完成 ND→NZ 格式转换，避免额外 TransData 指令。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P24: ND↔NZ 格式转换搬运"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p25_datacopy_pad_alignment.md": {
+      "aliases": [
+        "P25"
+      ],
+      "context": "P25: DataCopyPad 带 Padding 的搬运 当源数据列数不对齐 32B 时，使用 DataCopyPad + DataCopyPadExtParams 在搬运过程中自动补零对齐。 datapath undersize_transfer task.optimization topic.compute.composite topic.data_movement.memory_access P25",
+      "description": "当源数据列数不对齐 32B 时，使用 DataCopyPad + DataCopyPadExtParams 在搬运过程中自动补零对齐。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P25: DataCopyPad 带 Padding 的搬运"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p26_stride_fused_transpose.md": {
+      "aliases": [
+        "P26"
+      ],
+      "context": "P26: Stride 搬运模式（转置与列提取） 通过 srcStride=0（连读）+ dstStride=跳步（跳写）实现零拷贝转置，将 UB 上连续数据写回 GM 上不连续布局。 matmul flash_attention elementwise partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.attention paradigm.elementwise topic.implementation.pipeline P26",
+      "description": "通过 srcStride=0（连读）+ dstStride=跳步（跳写）实现零拷贝转置，将 UB 上连续数据写回 GM 上不连续布局。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "paradigm.elementwise",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P26: Stride 搬运模式（转置与列提取）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p28_hardevent_producer_consumer.md": {
+      "aliases": [
+        "P28"
+      ],
+      "context": "P28: 自定义 HardEvent 生产者-消费者同步 用编译期确定的 HardEvent 类型（MTE2_MTE1, MTE1_M, M_FIX 等）建立精确的生产者-消费者关系，替代粗粒度 matmul cv_fusion bus_contention task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access P28",
+      "description": "用编译期确定的 HardEvent 类型（MTE2_MTE1, MTE1_M, M_FIX 等）建立精确的生产者-消费者关系，替代粗粒度",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P28: 自定义 HardEvent 生产者-消费者同步"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p29_crosscore_aic_aiv_sync.md": {
+      "aliases": [
+        "P29"
+      ],
+      "context": "P29: 跨核同步（AIC-AIV CrossCore Sync） 在 AIC（Cube 核）和 AIV（Vector 核）之间传递数据时，通过 CrossCoreSetFlag/CrossCoreWaitFlag cv_fusion flash_attention no_overlap partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.attention topic.implementation.pipeline P29",
+      "description": "在 AIC（Cube 核）和 AIV（Vector 核）之间传递数据时，通过 CrossCoreSetFlag/CrossCoreWaitFlag",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P29: 跨核同步（AIC-AIV CrossCore Sync）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p2_adaptive_tiling.md": {
+      "aliases": [
+        "P2"
+      ],
+      "context": "P2: Adaptive Tiling (自适应分块策略) 参考实现的Tiling不是固定值，而是根据平台UB大小和数据类型动态计算。 elementwise normalization optimizer pooling_gather quantization mte2_stall partial_overlap scalar_loading tiling_imbalance undersize_transfer task.optimization paradigm.elementwise topic.compute.normalization topic.optimizer topic.compute.indexing topic.compute.quantization P2",
+      "description": "参考实现的Tiling不是固定值，而是根据平台UB大小和数据类型动态计算。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.optimizer",
+        "topic.compute.indexing",
+        "topic.compute.quantization"
+      ],
+      "title": "P2: Adaptive Tiling (自适应分块策略)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p30_dense_pipebarrier_vector.md": {
+      "aliases": [
+        "P30"
+      ],
+      "context": "P30: PipeBarrier 密集插入的纯 Vector 同步 在递推类算子（y0→y1→y2 依赖链）中，每条 Vector 指令后插入 PipeBarrier<PIPE_V>，确保前一条指令结果写入 elementwise normalization reduction compute_bound task.optimization paradigm.elementwise topic.compute.normalization topic.compute.reduction P30",
+      "description": "在递推类算子（y0→y1→y2 依赖链）中，每条 Vector 指令后插入 PipeBarrier<PIPE_V>，确保前一条指令结果写入",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.compute.reduction"
+      ],
+      "title": "P30: PipeBarrier 密集插入的纯 Vector 同步"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p32_scatter_block_stride.md": {
+      "aliases": [
+        "P32"
+      ],
+      "context": "P32: Scatter Block Update 的 stride 寻址 支持输入张量 dim-0 非连续（通过 inputStride0_ 和 inputStride1_），实现 input[indices[k,0], index_scatter mte3_stall undersize_transfer task.optimization topic.compute.indexing topic.data_movement.memory_access P32",
+      "description": "支持输入张量 dim-0 非连续（通过 inputStride0_ 和 inputStride1_），实现 input[indices[k,0],",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P32: Scatter Block Update 的 stride 寻址"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p33_gather_offset_table.md": {
+      "aliases": [
+        "P33"
+      ],
+      "context": "P33: Gather 偏移表驱动的结构化数据提取 通过预计算字节偏移表，使用 Gather 指令一次性从混合矩阵中提取多个子张量，偏移表只计算一次常驻 UB。 pooling_gather mte2_stall undersize_transfer task.optimization topic.compute.indexing topic.data_movement.memory_access P33",
+      "description": "通过预计算字节偏移表，使用 Gather 指令一次性从混合矩阵中提取多个子张量，偏移表只计算一次常驻 UB。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P33: Gather 偏移表驱动的结构化数据提取"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p34_weight_load_once_reuse.md": {
+      "aliases": [
+        "P34"
+      ],
+      "context": "P34: Weight 常驻与预计算复用 将 weight/scale 等小尺寸、跨 loop 不变的数据在 Process 开头搬入 UB 并 cast 到 FP32，之后在整个 normalization matmul bus_contention mte2_stall task.optimization topic.compute.normalization topic.programming_model.execution_unit.cube topic.data_movement.memory_access P34",
+      "description": "将 weight/scale 等小尺寸、跨 loop 不变的数据在 Process 开头搬入 UB 并 cast 到 FP32，之后在整个",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P34: Weight 常驻与预计算复用"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p35_tbuf_resident_accumulator.md": {
+      "aliases": [
+        "P35"
+      ],
+      "context": "P35: TBuf 常驻中间累加器 使用 TBuf<VECCALC> 分配的 buffer 不参与队列管理，在 Init 中分配后在整个 Process 生命周期内常驻，用于存储跨迭代的递推状态或梯度累加器。 reduction normalization elementwise partial_overlap ub_memory_pressure task.optimization topic.compute.reduction topic.compute.normalization paradigm.elementwise topic.implementation.pipeline topic.memory P35",
+      "description": "使用 TBuf<VECCALC> 分配的 buffer 不参与队列管理，在 Init 中分配后在整个 Process 生命周期内常驻，用于存储跨迭代的递推状态或梯度累加器。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.reduction",
+        "topic.compute.normalization",
+        "paradigm.elementwise",
+        "topic.implementation.pipeline",
+        "topic.memory"
+      ],
+      "title": "P35: TBuf 常驻中间累加器"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p37_grad_accumulator_cross_batch.md": {
+      "aliases": [
+        "P37"
+      ],
+      "context": "P37: 梯度累加器跨 batch 常驻 gradWeight 需要在所有 batch 和 seq 上累加。 optimizer elementwise ub_memory_pressure task.optimization topic.optimizer paradigm.elementwise topic.memory P37",
+      "description": "gradWeight 需要在所有 batch 和 seq 上累加。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.optimizer",
+        "paradigm.elementwise",
+        "topic.memory"
+      ],
+      "title": "P37: 梯度累加器跨 batch 常驻"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p38_softmax_state_resident.md": {
+      "aliases": [
+        "P38"
+      ],
+      "context": "P38: Softmax 状态 Buffer 跨 S2 循环常驻 Flash Attention 的 online softmax 需要在 S2 方向多次循环中累积 softmaxMax/Sum/Exp attention flash_attention ub_memory_pressure task.optimization topic.attention topic.memory P38",
+      "description": "Flash Attention 的 online softmax 需要在 S2 方向多次循环中累积 softmaxMax/Sum/Exp",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.memory"
+      ],
+      "title": "P38: Softmax 状态 Buffer 跨 S2 循环常驻"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p3_small_d_optimization.md": {
+      "aliases": [
+        "P3"
+      ],
+      "context": "P3: Small-D Multi-Row Merging (小D多行合并优化) 当embedding_dim ≤ 512时，参考实现采用完全不同的算法：索引排序+连续处理。 normalization tiling_imbalance undersize_transfer task.optimization topic.compute.normalization topic.implementation.tiling topic.data_movement.memory_access P3",
+      "description": "当embedding_dim ≤ 512时，参考实现采用完全不同的算法：索引排序+连续处理。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "topic.implementation.tiling",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P3: Small-D Multi-Row Merging (小D多行合并优化)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p40_workspace_double_buffer.md": {
+      "aliases": [
+        "P40"
+      ],
+      "context": "P40: Workspace 双缓冲中间结果常驻 Cube 和 Vector 之间通过 workspace GM 传递中间结果，每个 core 分配 2 份 workspace，通过 loop datapath mte3_stall task.optimization topic.compute.composite topic.data_movement.memory_access P40",
+      "description": "Cube 和 Vector 之间通过 workspace GM 传递中间结果，每个 core 分配 2 份 workspace，通过 loop",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P40: Workspace 双缓冲中间结果常驻"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p41_gamma_scale_resident.md": {
+      "aliases": [
+        "P41"
+      ],
+      "context": "P41: gamma/scale/offset 常驻 UB gamma（RmsNorm 权重）、quantization scale/offset 等小张量在整个 kernel 生命周期内只搬入一次，常驻 normalization mte2_stall task.optimization topic.compute.normalization topic.data_movement.memory_access P41",
+      "description": "gamma（RmsNorm 权重）、quantization scale/offset 等小张量在整个 kernel 生命周期内只搬入一次，常驻",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P41: gamma/scale/offset 常驻 UB"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p42_workspace_zone_reuse.md": {
+      "aliases": [
+        "P42"
+      ],
+      "context": "P42: workspace buffer 多区域分时复用 一块大的 TBuf<VECCALC> 被划分为多个逻辑区域，供 RmsNorm 和 RoPE 交替使用。 datapath ub_memory_pressure task.optimization topic.compute.composite topic.memory P42",
+      "description": "一块大的 TBuf<VECCALC> 被划分为多个逻辑区域，供 RmsNorm 和 RoPE 交替使用。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.memory"
+      ],
+      "title": "P42: workspace buffer 多区域分时复用"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p43_grad_pingpong_deferred_scatter.md": {
+      "aliases": [
+        "P43"
+      ],
+      "context": "P43: 反向梯度 4路PingPong 常驻与 Scatter-Add 延迟写回 反向传播中 dK/dV 梯度累积在 workspace 的 4 路 PingPong buffer 中（selectdKPPPidx % elementwise normalization mte2_stall partial_overlap task.optimization paradigm.elementwise topic.compute.normalization topic.data_movement.memory_access topic.implementation.pipeline P43",
+      "description": "反向传播中 dK/dV 梯度累积在 workspace 的 4 路 PingPong buffer 中（selectdKPPPidx %",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P43: 反向梯度 4路PingPong 常驻与 Scatter-Add 延迟写回"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p44_transpose_buffer_resident.md": {
+      "aliases": [
+        "P44"
+      ],
+      "context": "P44: Transpose Buffer 常驻复用 gradTransposeBuf_ 作为转置后的梯度数据常驻 UB，在整个 numIters 迭代循环中被 colNormGrad/rowNormGrad matmul flash_attention undersize_transfer task.optimization topic.programming_model.execution_unit.cube topic.attention topic.data_movement.memory_access P44",
+      "description": "gradTransposeBuf_ 作为转置后的梯度数据常驻 UB，在整个 numIters 迭代循环中被 colNormGrad/rowNormGrad",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P44: Transpose Buffer 常驻复用"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p45_topk_index_cache_iterator.md": {
+      "aliases": [
+        "P45"
+      ],
+      "context": "P45: 稀疏 Attention 离散块处理 将 topK 选出的离散 block indices 预取到片上 cache 数组中，封装为 L1ChunkIterator 迭代器，按 attention flash_attention undersize_transfer task.optimization topic.attention topic.data_movement.memory_access P45",
+      "description": "将 topK 选出的离散 block indices 预取到片上 cache 数组中，封装为 L1ChunkIterator 迭代器，按",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P45: 稀疏 Attention 离散块处理"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p46_matmulimpl_highlevel_api.md": {
+      "aliases": [
+        "P46"
+      ],
+      "context": "P46: MatmulImpl 高阶矩阵乘 API (MatmulImpl High-Level API) 用 `matmul::MatmulImpl` 高阶 API + MDL 配置替代手写 L0/L1 缓冲管理，将 ~160 行手写 matmul cv_fusion matmul moe compute_bound task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts P46",
+      "description": "用 `matmul::MatmulImpl` 高阶 API + MDL 配置替代手写 L0/L1 缓冲管理，将 ~160 行手写 matmul",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts"
+      ],
+      "title": "P46: MatmulImpl 高阶矩阵乘 API (MatmulImpl High-Level API)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p47_diagonal_block_scheduling.md": {
+      "aliases": [
+        "P47"
+      ],
+      "context": "P47: 对角线块调度 (Diagonal Block Scheduling) 用 MNBlockIdxCompute 对角线分配替代线性行优先分块，优化多核场景下的 L2 cache 复用和负载均衡。 cv_fusion matmul compute_bound tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.implementation.tiling P47",
+      "description": "用 MNBlockIdxCompute 对角线分配替代线性行优先分块，优化多核场景下的 L2 cache 复用和负载均衡。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.tiling"
+      ],
+      "title": "P47: 对角线块调度 (Diagonal Block Scheduling)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p48_multi_quant_dispatch.md": {
+      "aliases": [
+        "P48"
+      ],
+      "context": "P48: 多量化模式编译期分发 (Multi-Quantization Mode Dispatch) 通过 TilingKey + 编译期宏分发支持 A8W8/A4W4/A16W8/A8W4 MSD 等多种量化路径。 matmul moe quantization compute_bound scalar_compute task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.compute.quantization topic.programming_model.execution_unit.scalar P48",
+      "description": "通过 TilingKey + 编译期宏分发支持 A8W8/A4W4/A16W8/A8W4 MSD 等多种量化路径。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.compute.quantization",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P48: 多量化模式编译期分发 (Multi-Quantization Mode Dispatch)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p49_hw_dequantization.md": {
+      "aliases": [
+        "P49"
+      ],
+      "context": "P49: 硬件加速反量化 (Hardware-Accelerated Dequantization) 用 AscendDequant 硬件融合指令（int32→float32 * scale 一步完成）+ Brcb 广播指令替代软件循环反量化，将 matmul moe quantization compute_bound task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.compute.quantization P49",
+      "description": "用 AscendDequant 硬件融合指令（int32→float32 * scale 一步完成）+ Brcb 广播指令替代软件循环反量化，将",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.compute.quantization"
+      ],
+      "title": "P49: 硬件加速反量化 (Hardware-Accelerated Dequantization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p4_load_balance.md": {
+      "aliases": [
+        "P4"
+      ],
+      "context": "P4: 多核负载均衡 (Multi-core Load Balancing) 将数据均匀分配到所有 NPU 核，避免某些核空闲、某些核过载。 matmul moe quantization tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.compute.quantization topic.implementation.tiling P4",
+      "description": "将数据均匀分配到所有 NPU 核，避免某些核空闲、某些核过载。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.compute.quantization",
+        "topic.implementation.tiling"
+      ],
+      "title": "P4: 多核负载均衡 (Multi-core Load Balancing)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p50_swiglu_fusion.md": {
+      "aliases": [
+        "P50"
+      ],
+      "context": "P50: SwiGLU 融合流水线 (SwiGLU Fusion Pipeline) 用高阶 SwiGLU API + Ping-Pong 双缓冲实现 AIC-AIV 流水线，将 5 步手动 sigmoid+gate 操作压缩为单条 cv_fusion moe compute_bound partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.implementation.pipeline P50",
+      "description": "用高阶 SwiGLU API + Ping-Pong 双缓冲实现 AIC-AIV 流水线，将 5 步手动 sigmoid+gate 操作压缩为单条",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P50: SwiGLU 融合流水线 (SwiGLU Fusion Pipeline)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p51_dynamic_aic_aiv_ratio.md": {
+      "aliases": [
+        "P51"
+      ],
+      "context": "P51: 动态 AIC/AIV 核配比 (Dynamic AIC/AIV Core Ratio) 根据 K 维大小动态选择 AIC:AIV 比例（1:1 vs 1:2 vs CUBE_ONLY），在 Cube 密集和 Vector 密集场景间自动切换，释放闲置核资源。 cv_fusion matmul tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.implementation.tiling P51",
+      "description": "根据 K 维大小动态选择 AIC:AIV 比例（1:1 vs 1:2 vs CUBE_ONLY），在 Cube 密集和 Vector 密集场景间自动切换，释放闲置核资源。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.tiling"
+      ],
+      "title": "P51: 动态 AIC/AIV 核配比 (Dynamic AIC/AIV Core Ratio)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p52_l2_cache_hint.md": {
+      "aliases": [
+        "P52"
+      ],
+      "context": "P52: L2 Cache Hint 优化 (L2 Cache Hint Optimization) 通过 SetL2CacheHint 在多核竞争场景下主动禁用 L2 缓存，避免缓存抖动（cache thrashing）。 cv_fusion matmul l2_cache_thrash task.optimization topic.programming_model.execution_unit.cube topic.memory P52",
+      "description": "通过 SetL2CacheHint 在多核竞争场景下主动禁用 L2 缓存，避免缓存抖动（cache thrashing）。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.memory"
+      ],
+      "title": "P52: L2 Cache Hint 优化 (L2 Cache Hint Optimization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p53_l1_resident_reuse.md": {
+      "aliases": [
+        "P53"
+      ],
+      "context": "P53: L1 常驻复用策略 (L1 Resident Reuse) 在 FlashAttention/IFA 等 Cube 密集型算子中，将 Q 矩阵（左矩阵）在首次 N 方向迭代时加载到 L1 后常驻，后续 cv_fusion flash_attention partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.attention topic.implementation.pipeline P53",
+      "description": "在 FlashAttention/IFA 等 Cube 密集型算子中，将 Q 矩阵（左矩阵）在首次 N 方向迭代时加载到 L1 后常驻，后续",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P53: L1 常驻复用策略 (L1 Resident Reuse)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p54_launch_overhead_optimization.md": {
+      "aliases": [
+        "P54"
+      ],
+      "context": "P54: 头开销优化策略 (Launch Overhead Optimization) 头开销定义为算子启动到开始搬运 Tensor 数据（MTE2）的耗时，这段代码主要由 Scalar 流水执行，完成计算初始化工作。 datapath scalar_loading task.optimization topic.compute.composite topic.programming_model.execution_unit.scalar P54",
+      "description": "头开销定义为算子启动到开始搬运 Tensor 数据（MTE2）的耗时，这段代码主要由 Scalar 流水执行，完成计算初始化工作。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P54: 头开销优化策略 (Launch Overhead Optimization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p55_block_reduce_max_optimization.md": {
+      "aliases": [
+        "P55"
+      ],
+      "context": "P55: BlockReduceMax 替代 DataCopy slice (Block-level Reduction Optimization) 当需要从 UB 中按固定间隔提取元素（如每 8 个元素取 1 个）并写回 GM 时，使用 BlockReduceMax 指令替代 DataCopy attention normalization compute_bound scalar_compute task.optimization topic.attention topic.compute.normalization topic.programming_model.execution_unit.scalar P55",
+      "description": "当需要从 UB 中按固定间隔提取元素（如每 8 个元素取 1 个）并写回 GM 时，使用 BlockReduceMax 指令替代 DataCopy",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.compute.normalization",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P55: BlockReduceMax 替代 DataCopy slice (Block-level Reduction Optimization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p56_datacopy_batch_output.md": {
+      "aliases": [
+        "P56"
+      ],
+      "context": "P56: DataCopy UB2GM 合并输出 (Batch DataCopy Output) 将多次小批量 DataCopy UB2GM 操作合并为一次大批量写回，减少 MTE3 指令发射次数，提升写回效率。 pooling_gather mte2_stall mte3_stall task.optimization topic.compute.indexing topic.data_movement.memory_access P56",
+      "description": "将多次小批量 DataCopy UB2GM 操作合并为一次大批量写回，减少 MTE3 指令发射次数，提升写回效率。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P56: DataCopy UB2GM 合并输出 (Batch DataCopy Output)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p57_flashdecode_g_partition.md": {
+      "aliases": [
+        "P57"
+      ],
+      "context": "P57: FlashDecode G 分核归约 (FlashDecode G-Partition Reduction) 在 FlashDecode 场景下，当 B 和 N2 都很小而 G 很大时，传统归约方案只使用很少的核数。 flash_attention no_overlap task.optimization topic.attention topic.implementation.pipeline P57",
+      "description": "在 FlashDecode 场景下，当 B 和 N2 都很小而 G 很大时，传统归约方案只使用很少的核数。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P57: FlashDecode G 分核归约 (FlashDecode G-Partition Reduction)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p58_tnd_load_balance_partition.md": {
+      "aliases": [
+        "P58"
+      ],
+      "context": "P58: TND 负载均衡分核 (TND Load-Balanced Partition) 在 TND（T=B*S 合轴）场景下，通过线段抽象和贪心算法实现跨核负载均衡分配。 flash_attention tiling_imbalance task.optimization topic.attention topic.implementation.tiling P58",
+      "description": "在 TND（T=B*S 合轴）场景下，通过线段抽象和贪心算法实现跨核负载均衡分配。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.tiling"
+      ],
+      "title": "P58: TND 负载均衡分核 (TND Load-Balanced Partition)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p59_output_transpose_fusion.md": {
+      "aliases": [
+        "P59"
+      ],
+      "context": "P59: 输出 Transpose 融合 (Output Transpose Fusion) 在 IFA 等算子输出阶段，通过 DataCopy stride 参数实现输出格式转换（Transpose），避免额外的转置算子调用。 pooling_gather mte2_stall mte3_stall task.optimization topic.compute.indexing topic.data_movement.memory_access P59",
+      "description": "在 IFA 等算子输出阶段，通过 DataCopy stride 参数实现输出格式转换（Transpose），避免额外的转置算子调用。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P59: 输出 Transpose 融合 (Output Transpose Fusion)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p5_pipeline_sync.md": {
+      "aliases": [
+        "P5"
+      ],
+      "context": "P5: 流水线同步优化 (Pipeline Sync) 用细粒度的 PipeBarrier/SetFlag/WaitFlag 替代粗粒度的 SyncAll，只在真正有数据依赖的地方同步，减少不必要的等待。 attention flash_attention scalar_compute scalar_loading task.optimization topic.attention topic.programming_model.execution_unit.scalar P5",
+      "description": "用细粒度的 PipeBarrier/SetFlag/WaitFlag 替代粗粒度的 SyncAll，只在真正有数据依赖的地方同步，减少不必要的等待。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P5: 流水线同步优化 (Pipeline Sync)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p60_kv_nz_format_optimization.md": {
+      "aliases": [
+        "P60"
+      ],
+      "context": "P60: KV NZ 格式优化 (KV NZ Format Optimization) 将 KV 矩阵从 ND 格式改为 NZ（Channel-first）格式，使数据布局与 Cube 计算的 L0 输入格式一致，消除 MM1/MM2 flash_attention matmul mte2_stall undersize_transfer task.optimization topic.attention topic.programming_model.execution_unit.cube topic.data_movement.memory_access P60",
+      "description": "将 KV 矩阵从 ND 格式改为 NZ（Channel-first）格式，使数据布局与 Cube 计算的 L0 输入格式一致，消除 MM1/MM2",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P60: KV NZ 格式优化 (KV NZ Format Optimization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p61_l2_cache_optimization.md": {
+      "aliases": [
+        "P61"
+      ],
+      "context": "P61: L2 Cache 优化 (L2 Cache Optimization) 通过关闭双页表功能（开启 KV 的 L2 Cache），减少 GM 访问延迟。 flash_attention l2_cache_thrash task.optimization topic.attention topic.memory P61",
+      "description": "通过关闭双页表功能（开启 KV 的 L2 Cache），减少 GM 访问延迟。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.memory"
+      ],
+      "title": "P61: L2 Cache 优化 (L2 Cache Optimization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p62_sparse_dense_dual_path_dispatch_dra.md": {
+      "aliases": [
+        "P62"
+      ],
+      "context": "P62: Draft: Sparse/Dense Dual-Path Dispatch by Reachable Coverage（按可达覆盖度切换 sparse/dense 双路径，草稿） 部分 sparse attention 训练算子并不会无条件执行 gather-merge sparse path。 flash_attention tiling_imbalance task.optimization topic.attention topic.implementation.tiling P62",
+      "description": "部分 sparse attention 训练算子并不会无条件执行 gather-merge sparse path。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.tiling"
+      ],
+      "title": "P62: Draft: Sparse/Dense Dual-Path Dispatch by Reachable Coverage（按可达覆盖度切换 sparse/dense 双路径，草稿）"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p63_iterate_async_interface.md": {
+      "aliases": [
+        "P63"
+      ],
+      "context": "P63: Iterate 异步接口避免 AIC/AIV 同步依赖 (Iterate Async Interface) 在 MIX（AIC+AIV 混合编程）场景中，使用 Matmul Iterate<false> 或 IterateAll<false> 异步接口替代同步 matmul no_overlap task.optimization topic.programming_model.execution_unit.cube topic.implementation.pipeline P63",
+      "description": "在 MIX（AIC+AIV 混合编程）场景中，使用 Matmul Iterate<false> 或 IterateAll<false> 异步接口替代同步",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P63: Iterate 异步接口避免 AIC/AIV 同步依赖 (Iterate Async Interface)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p64_gm_address_conflict_avoidance.md": {
+      "aliases": [
+        "P64"
+      ],
+      "context": "P64: 避免 GM 同地址访问冲突 (GM Address Conflict Avoidance) MTE2/MTE3/Scalar 访问 GM 时按 512 字节粒度对齐处理，多核同时访问连续 512 字节范围内的地址会被串行处理。 index_scatter bus_contention task.optimization topic.compute.indexing topic.data_movement.memory_access P64",
+      "description": "MTE2/MTE3/Scalar 访问 GM 时按 512 字节粒度对齐处理，多核同时访问连续 512 字节范围内的地址会被串行处理。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P64: 避免 GM 同地址访问冲突 (GM Address Conflict Avoidance)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p65_ub_bank_conflict_avoidance.md": {
+      "aliases": [
+        "P65"
+      ],
+      "context": "P65: UB Bank 冲突规避 (UB Bank Conflict Avoidance) UB（192KB）划分为 48 个 bank（16 个 bank group，每组 3 个 bank），每 bank 4KB。 datapath bus_contention task.optimization topic.compute.composite topic.data_movement.memory_access P65",
+      "description": "UB（192KB）划分为 48 个 bank（16 个 bank group，每组 3 个 bank），每 bank 4KB。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P65: UB Bank 冲突规避 (UB Bank Conflict Avoidance)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p66_gm_512b_alignment.md": {
+      "aliases": [
+        "P66"
+      ],
+      "context": "P66: GM 地址 512B 对齐优化带宽 (GM 512B Alignment Bandwidth) AI 处理器内部设计约束下，GM 地址 512B 对齐可最有效发挥带宽效率。 datapath mte2_stall undersize_transfer fixp_bound task.optimization topic.compute.composite topic.data_movement.memory_access P66",
+      "description": "AI 处理器内部设计约束下，GM 地址 512B 对齐可最有效发挥带宽效率。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P66: GM 地址 512B 对齐优化带宽 (GM 512B Alignment Bandwidth)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p67_vector_counter_mode.md": {
+      "aliases": [
+        "P67"
+      ],
+      "context": "P67: Vector Counter 模式 (Vector Counter Mode) Normal 模式下 Vector API 需手动计算 repeatTimes、区分主块/尾块、多次设置 mask，涉及大量 Scalar broadcast_mask elementwise scalar_compute scalar_loading task.optimization topic.data_movement.memory_access paradigm.elementwise topic.programming_model.execution_unit.scalar P67",
+      "description": "Normal 模式下 Vector API 需手动计算 repeatTimes、区分主块/尾块、多次设置 mask，涉及大量 Scalar",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.data_movement.memory_access",
+        "paradigm.elementwise",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P67: Vector Counter 模式 (Vector Counter Mode)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p68_low_latency_reduction.md": {
+      "aliases": [
+        "P68"
+      ],
+      "context": "P68: 低延迟归约指令组合 (Low-Latency Reduction Instruction Combination) 归约操作中，WholeReduceSum 等归约指令延迟约为 Add 指令的 2-5 倍。 attention normalization compute_bound task.optimization topic.attention topic.compute.normalization P68",
+      "description": "归约操作中，WholeReduceSum 等归约指令延迟约为 Add 指令的 2-5 倍。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.compute.normalization"
+      ],
+      "title": "P68: 低延迟归约指令组合 (Low-Latency Reduction Instruction Combination)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p69_ub_fused_vector_chain.md": {
+      "aliases": [
+        "P69"
+      ],
+      "context": "P69: UB 融合连续 Vector 计算 (UB Fused Vector Chain) 多次 Vector 计算且前一次输出是后一次输入时，反例做法是每次计算后将结果从 UB 搬到 GM 再搬回 UB。 elementwise normalization compute_bound task.optimization paradigm.elementwise topic.compute.normalization P69",
+      "description": "多次 Vector 计算且前一次输出是后一次输入时，反例做法是每次计算后将结果从 UB 搬到 GM 再搬回 UB。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization"
+      ],
+      "title": "P69: UB 融合连续 Vector 计算 (UB Fused Vector Chain)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p6_multi_algo_selection.md": {
+      "aliases": [
+        "P6"
+      ],
+      "context": "P6: Multi-Algorithm Adaptive Selection (多算法自适应选择) Welford算法是BatchNorm训练场景的核心算法，相比传统的两遍计算（先算均值再算方差），Welford算法单次遍历即可同时得到均值和方差，且数值稳定性更好。 datapath ub_memory_pressure task.optimization topic.compute.composite topic.memory P6",
+      "description": "Welford算法是BatchNorm训练场景的核心算法，相比传统的两遍计算（先算均值再算方差），Welford算法单次遍历即可同时得到均值和方差，且数值稳定性更好。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.memory"
+      ],
+      "title": "P6: Multi-Algorithm Adaptive Selection (多算法自适应选择)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p70_fp_buffer_inline_quant.md": {
+      "aliases": [
+        "P70"
+      ],
+      "context": "P70: FP Buffer 随路量化 (FixPipe Buffer Inline Quantization) 对矩阵乘结果进行量化时，反例做法是将 CO1 结果搬到 workspace 再搬到 UB 进行 Vector 量化计算。 matmul quantization mte2_stall ub_memory_pressure task.optimization topic.programming_model.execution_unit.cube topic.compute.quantization topic.data_movement.memory_access topic.memory P70",
+      "description": "对矩阵乘结果进行量化时，反例做法是将 CO1 结果搬到 workspace 再搬到 UB 进行 Vector 量化计算。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.compute.quantization",
+        "topic.data_movement.memory_access",
+        "topic.memory"
+      ],
+      "title": "P70: FP Buffer 随路量化 (FixPipe Buffer Inline Quantization)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p71_matmul_ibshare_l1.md": {
+      "aliases": [
+        "P71"
+      ],
+      "context": "P71: Matmul IBShare L1 共享矩阵 (Matmul IBShare L1 Sharing) MIX 场景下多个 AIV 核使用相同的 A 或 B 矩阵数据时，默认每个 AIV 都独立从 GM 搬运到 L1。 matmul l2_cache_thrash mte2_stall task.optimization topic.programming_model.execution_unit.cube topic.memory topic.data_movement.memory_access P71",
+      "description": "MIX 场景下多个 AIV 核使用相同的 A 或 B 矩阵数据时，默认每个 AIV 都独立从 GM 搬运到 L1。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.memory",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P71: Matmul IBShare L1 共享矩阵 (Matmul IBShare L1 Sharing)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p72_matmul_split_k.md": {
+      "aliases": [
+        "P72"
+      ],
+      "context": "P72: Matmul 多核切 K (Matmul Multi-Core Split-K) 当矩阵 M 和 N 较小无法有效切分多核时，可沿 K 轴切分实现多核并行。 matmul tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.implementation.tiling P72",
+      "description": "当矩阵 M 和 N 较小无法有效切分多核时，可沿 K 轴切分实现多核并行。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.tiling"
+      ],
+      "title": "P72: Matmul 多核切 K (Matmul Multi-Core Split-K)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p73_cv_parallel_aic_aiv_ratio.md": {
+      "aliases": [
+        "P73"
+      ],
+      "context": "P73: CV 并行 AIC:AIV 比例与多 Workspace 流水 (CV Parallel AIC:AIV Ratio & Multi-Workspace Pipeline) GroupedMatmul 等 Cube+Vector 融合算子中，当 Vector 计算为主要瓶颈时，可将 AIC:AIV 启动比例从默认 cv_fusion matmul moe tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.implementation.tiling P73",
+      "description": "GroupedMatmul 等 Cube+Vector 融合算子中，当 Vector 计算为主要瓶颈时，可将 AIC:AIV 启动比例从默认",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.implementation.tiling"
+      ],
+      "title": "P73: CV 并行 AIC:AIV 比例与多 Workspace 流水 (CV Parallel AIC:AIV Ratio & Multi-Workspace Pipeline)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p74_selective_l2_cache_disable.md": {
+      "aliases": [
+        "P74"
+      ],
+      "context": "P74: L2 Cache 选择性禁用 (Selective L2 Cache Disable) 在 KV cache 数据量远大于 L2 容量的推理场景中，通过 `SetL2CacheHint(CacheMode::CACHE_MODE_DISABLE)` datapath l2_cache_thrash task.optimization topic.compute.composite topic.memory P74",
+      "description": "在 KV cache 数据量远大于 L2 容量的推理场景中，通过 `SetL2CacheHint(CacheMode::CACHE_MODE_DISABLE)`",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.memory"
+      ],
+      "title": "P74: L2 Cache 选择性禁用 (Selective L2 Cache Disable)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p75_dual_aiv_workload_split.md": {
+      "aliases": [
+        "P75"
+      ],
+      "context": "P75: 双 AIV M/S1 轴工作量分裂 (Dual AIV M/S1-Axis Workload Split) 利用 Ascend 910B 的 1:2 AIC:AIV 核比例，将 Vector 阶段的 M 轴或 S1 轴工作量在两个 AIV 核之间分裂。 cv_fusion moe tiling_imbalance task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.implementation.tiling P75",
+      "description": "利用 Ascend 910B 的 1:2 AIC:AIV 核比例，将 Vector 阶段的 M 轴或 S1 轴工作量在两个 AIV 核之间分裂。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.implementation.tiling"
+      ],
+      "title": "P75: 双 AIV M/S1 轴工作量分裂 (Dual AIV M/S1-Axis Workload Split)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p76_v_template_kv_premerge.md": {
+      "aliases": [
+        "P76"
+      ],
+      "context": "P76: V_TEMPLATE KV 预合并 Workspace (V_TEMPLATE KV Pre-Merge Workspace) 在 Sparse Attention 的 V_TEMPLATE 模式下，由 Vector 核在 Cube 计算之前将分散在 PageAttention flash_attention mte2_stall undersize_transfer task.optimization topic.attention topic.data_movement.memory_access P76",
+      "description": "在 Sparse Attention 的 V_TEMPLATE 模式下，由 Vector 核在 Cube 计算之前将分散在 PageAttention",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P76: V_TEMPLATE KV 预合并 Workspace (V_TEMPLATE KV Pre-Merge Workspace)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p77_l1_chunk_iterator_sparse_aggregatio.md": {
+      "aliases": [
+        "P77"
+      ],
+      "context": "P77: L1 Chunk Iterator 稀疏块自适应聚合 (L1 Chunk Iterator Sparse Block Adaptive Aggregation) 在 Sparse Attention 推理场景中，多个不连续的 sparse block 可能无法单独填满一个 L1 buffer。 flash_attention no_overlap task.optimization topic.attention topic.implementation.pipeline P77",
+      "description": "在 Sparse Attention 推理场景中，多个不连续的 sparse block 可能无法单独填满一个 L1 buffer。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P77: L1 Chunk Iterator 稀疏块自适应聚合 (L1 Chunk Iterator Sparse Block Adaptive Aggregation)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p78_onchip_cache_matmul_acceleration.md": {
+      "aliases": [
+        "P78"
+      ],
+      "context": "P78: 片上缓存加速 Matmul (On-Chip Cache Matmul Acceleration) 利用 TSCM（Tensor Shared Cache Memory）或 L1 Carry 路径将 Matmul 的输入矩阵预加载到片上缓存，避免 matmul l2_cache_thrash task.optimization topic.programming_model.execution_unit.cube topic.memory P78",
+      "description": "利用 TSCM（Tensor Shared Cache Memory）或 L1 Carry 路径将 Matmul 的输入矩阵预加载到片上缓存，避免",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.memory"
+      ],
+      "title": "P78: 片上缓存加速 Matmul (On-Chip Cache Matmul Acceleration)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p79_grad_cube23_fusion.md": {
+      "aliases": [
+        "P79"
+      ],
+      "context": "P79: Grad Cube2+Cube3 融合计算 (Grad Cube2+Cube3 Fusion for d=64) 在 Flash Attention 反向传播中，Cube2（dS*K→dQ）和 Cube3（dS^T*Q→dK, S^T*dY→dV）共享输入矩阵 matmul compute_bound task.optimization topic.programming_model.execution_unit.cube P79",
+      "description": "在 Flash Attention 反向传播中，Cube2（dS*K→dQ）和 Cube3（dS^T*Q→dK, S^T*dY→dV）共享输入矩阵",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "title": "P79: Grad Cube2+Cube3 融合计算 (Grad Cube2+Cube3 Fusion for d=64)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p7_data_alignment.md": {
+      "aliases": [
+        "P7"
+      ],
+      "context": "P7: 32B Alignment + DataCopyPad (数据对齐与填充) 参考实现充分利用了Ascend C的向量化指令（如Adds、Cast、Duplicate等）进行高效计算。 index_scatter matmul mte2_stall undersize_transfer task.optimization topic.compute.indexing topic.programming_model.execution_unit.cube topic.data_movement.memory_access P7",
+      "description": "参考实现充分利用了Ascend C的向量化指令（如Adds、Cast、Duplicate等）进行高效计算。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.indexing",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P7: 32B Alignment + DataCopyPad (数据对齐与填充)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p80_sink_task_pipeline_injection.md": {
+      "aliases": [
+        "P80"
+      ],
+      "context": "P80: Sink Token 流水线注入与 S2 块跳过 (Sink Task Pipeline Injection and S2 Block Skip) 在 Streaming LLM 的 Attention Sink 场景中，将 sink token（前 N 个 token 的 KV cache）作为独立 flash_attention no_overlap partial_overlap task.optimization topic.attention topic.implementation.pipeline P80",
+      "description": "在 Streaming LLM 的 Attention Sink 场景中，将 sink token（前 N 个 token 的 KV cache）作为独立",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P80: Sink Token 流水线注入与 S2 块跳过 (Sink Task Pipeline Injection and S2 Block Skip)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p81_resident_ub_tbuf_reuse.md": {
+      "aliases": [
+        "P81"
+      ],
+      "context": "P81: Resident UB/TBuf Buffer Reuse (UB/TBuf 常驻 Buffer 复用) 将小尺寸参数、跨迭代状态、梯度累加器或迭代式中间结果一次性搬入或初始化到 UB/TBuf 常驻 buffer，并在整个 `Process` attention normalization optimizer ub_memory_pressure task.optimization topic.attention topic.compute.normalization topic.optimizer topic.memory P81",
+      "description": "将小尺寸参数、跨迭代状态、梯度累加器或迭代式中间结果一次性搬入或初始化到 UB/TBuf 常驻 buffer，并在整个 `Process`",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.compute.normalization",
+        "topic.optimizer",
+        "topic.memory"
+      ],
+      "title": "P81: Resident UB/TBuf Buffer Reuse (UB/TBuf 常驻 Buffer 复用)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p82_manual_multi_buffer_pipeline_policy.md": {
+      "aliases": [
+        "P82"
+      ],
+      "context": "P82: BufferPolicy Class for Multi-Stage Pipeline (手写 BufferPolicy 类替代 TQue 的多阶段流水策略) 当标准 `TQue` 或单一双缓冲无法表达复杂的 buffer 访问路径时，可以手写 `BufferPolicy` 类，通过显式的 buffer special no_overlap task.optimization topic.compute.composite topic.implementation.pipeline P82",
+      "description": "当标准 `TQue` 或单一双缓冲无法表达复杂的 buffer 访问路径时，可以手写 `BufferPolicy` 类，通过显式的 buffer",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P82: BufferPolicy Class for Multi-Stage Pipeline (手写 BufferPolicy 类替代 TQue 的多阶段流水策略)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p83_l1_resident_reuse_partition.md": {
+      "aliases": [
+        "P83"
+      ],
+      "context": "P83: L1 Resident Reuse with Multi-Buffer Partitioning (L1 常驻复用与多 Buffer 分区) 在 FlashAttention、IFA、MLA 等 Cube 密集型算子中，可将 Q 或左矩阵在首次迭代时搬入 L1 后常驻，并结合 L1 matmul partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.implementation.pipeline P83",
+      "description": "在 FlashAttention、IFA、MLA 等 Cube 密集型算子中，可将 Q 或左矩阵在首次迭代时搬入 L1 后常驻，并结合 L1",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P83: L1 Resident Reuse with Multi-Buffer Partitioning (L1 常驻复用与多 Buffer 分区)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p84_vector_compute_efficiency_patterns.md": {
+      "aliases": [
+        "P84"
+      ],
+      "context": "P84: Vector Compute Efficiency Patterns (UB 内 Vector 计算效率优化模式) 在纯 Vector 或 Vector 主导的算子中，性能瓶颈常来自三类 UB 内部效率损失：Scalar 侧为每个 Vector API elementwise normalization optimizer compute_bound scalar_compute task.optimization paradigm.elementwise topic.compute.normalization topic.optimizer topic.programming_model.execution_unit.scalar P84",
+      "description": "在纯 Vector 或 Vector 主导的算子中，性能瓶颈常来自三类 UB 内部效率损失：Scalar 侧为每个 Vector API",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.optimizer",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P84: Vector Compute Efficiency Patterns (UB 内 Vector 计算效率优化模式)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p85_on_chip_buffer_zone_reuse.md": {
+      "aliases": [
+        "P85"
+      ],
+      "context": "P85: On-Chip Buffer Zone Reuse (片上 Buffer 分区与分时复用) 当算子包含多个串行计算阶段，且各阶段的临时 buffer 生命周期不重叠时，可将它们映射到同一块 UB TBuf 或 GM workspace special ub_memory_pressure task.optimization topic.compute.composite topic.memory P85",
+      "description": "当算子包含多个串行计算阶段，且各阶段的临时 buffer 生命周期不重叠时，可将它们映射到同一块 UB TBuf 或 GM workspace",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.memory"
+      ],
+      "title": "P85: On-Chip Buffer Zone Reuse (片上 Buffer 分区与分时复用)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p86_matmul_api_transport_efficiency_tun.md": {
+      "aliases": [
+        "P86"
+      ],
+      "context": "P86: Matmul Internal Data-Path Efficiency Tuning (Matmul 高阶 API 内部数据通路效率调优) 该策略统一覆盖四类同源优化：选择更合适的调度模板（MDL/NBuffer33/Preload）、放大 base block 提升计算访存比、使能 matmul mte2_stall no_overlap undersize_transfer task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access topic.implementation.pipeline P86",
+      "description": "该策略统一覆盖四类同源优化：选择更合适的调度模板（MDL/NBuffer33/Preload）、放大 base block 提升计算访存比、使能",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P86: Matmul Internal Data-Path Efficiency Tuning (Matmul 高阶 API 内部数据通路效率调优)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p87_manual_mmad_pipeline_timing_control.md": {
+      "aliases": [
+        "P87"
+      ],
+      "context": "P87: Manual Mmad Pipeline Timing Control (手动 Mmad 流水线时序控制) 当 AscendC 的 Matmul 高阶 API 无法满足特定时序需求时，可以完全绕过 Matmul 库，手动控制 L0A/L0B/L0C matmul mte2_stall partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access topic.implementation.pipeline P87",
+      "description": "当 AscendC 的 Matmul 高阶 API 无法满足特定时序需求时，可以完全绕过 Matmul 库，手动控制 L0A/L0B/L0C",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P87: Manual Mmad Pipeline Timing Control (手动 Mmad 流水线时序控制)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p88_multiphase_compute_phase_decomposit.md": {
+      "aliases": [
+        "P88"
+      ],
+      "context": "P88: Multi-Phase Compute Phase Decomposition (多阶段计算拆分与资源重分配) 当算子内部存在前置预处理、主计算、后处理或某个会被主循环重复引用的子计算时，可将其拆成多个彼此串行的独立阶段，并在阶段边界通过 `SyncAll()`、独立 cv_fusion moe special ub_memory_pressure task.optimization topic.programming_model.execution_unit.cube topic.mixture_of_experts topic.compute.composite topic.memory P88",
+      "description": "当算子内部存在前置预处理、主计算、后处理或某个会被主循环重复引用的子计算时，可将其拆成多个彼此串行的独立阶段，并在阶段边界通过 `SyncAll()`、独立",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.mixture_of_experts",
+        "topic.compute.composite",
+        "topic.memory"
+      ],
+      "title": "P88: Multi-Phase Compute Phase Decomposition (多阶段计算拆分与资源重分配)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p89_ub_api_temp_buffer_sharing.md": {
+      "aliases": [
+        "P89"
+      ],
+      "context": "P89: UB 高阶 API 临时 Buffer 共享复用 (High-Level API Temp Buffer Sharing) 当算子使用需要临时 Buffer 的高阶 API（如 SoftMax）时，该临时空间会挤占其他计算空间。 normalization elementwise ub_memory_pressure task.optimization topic.compute.normalization paradigm.elementwise topic.memory P89",
+      "description": "当算子使用需要临时 Buffer 的高阶 API（如 SoftMax）时，该临时空间会挤占其他计算空间。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "paradigm.elementwise",
+        "topic.memory"
+      ],
+      "title": "P89: UB 高阶 API 临时 Buffer 共享复用 (High-Level API Temp Buffer Sharing)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p8_ub_memory_mgmt.md": {
+      "aliases": [
+        "P8"
+      ],
+      "context": "P8: UB Memory Partitioning (UB内存分区管理) 在有限 UB 容量下为多个 tensor 合理分配空间：按 32B 对齐计算 buffer 大小、按生命周期合并/复用 buffer、溢出时缩减 tileSize 或降级 BUFFER_NUM，消除 UB overflow 并释放空间给更大 tile 或双缓冲。 datapath bus_contention mte3_stall partial_overlap ub_memory_pressure task.optimization topic.compute.composite topic.data_movement.memory_access topic.implementation.pipeline topic.memory P8",
+      "description": "在有限 UB 容量下为多个 tensor 合理分配空间：按 32B 对齐计算 buffer 大小、按生命周期合并/复用 buffer、溢出时缩减 tileSize 或降级 BUFFER_NUM，消除 UB overflow 并释放空间给更大 tile 或双缓冲。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.data_movement.memory_access",
+        "topic.implementation.pipeline",
+        "topic.memory"
+      ],
+      "title": "P8: UB Memory Partitioning (UB内存分区管理)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p90_conditional_pipebarrier.md": {
+      "aliases": [
+        "P90"
+      ],
+      "context": "P90: 条件性 PipeBarrier 基于矩阵规模 (Conditional PipeBarrier by Matrix Size) 在手动 Matmul 流水线中，当 L0C 处于累加模式（`isL0CAccum=true`）时，根据矩阵乘的 M/N 规模动态决定是否插入 matmul flash_attention scalar_loading partial_overlap task.optimization topic.programming_model.execution_unit.cube topic.attention topic.programming_model.execution_unit.scalar topic.implementation.pipeline P90",
+      "description": "在手动 Matmul 流水线中，当 L0C 处于累加模式（`isL0CAccum=true`）时，根据矩阵乘的 M/N 规模动态决定是否插入",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention",
+        "topic.programming_model.execution_unit.scalar",
+        "topic.implementation.pipeline"
+      ],
+      "title": "P90: 条件性 PipeBarrier 基于矩阵规模 (Conditional PipeBarrier by Matrix Size)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p91_softmax_grad_precompute.md": {
+      "aliases": [
+        "P91"
+      ],
+      "context": "P91: Softmax 梯度预计算独立阶段 (Softmax Gradient Pre-Computation Phase) 在 Flash Attention 反向传播中，将 softmax gradient 的计算（`sum_i = sum(dY_i * O_i, flash_attention compute_bound task.optimization topic.attention P91",
+      "description": "在 Flash Attention 反向传播中，将 softmax gradient 的计算（`sum_i = sum(dY_i * O_i,",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.attention"
+      ],
+      "title": "P91: Softmax 梯度预计算独立阶段 (Softmax Gradient Pre-Computation Phase)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p92_matmul_block_compute_ratio.md": {
+      "aliases": [
+        "P92"
+      ],
+      "context": "P92: Matmul 基本块计算访存比优化 (Matmul Base Block Compute-to-Memory Ratio) Matmul 基本块参数 `[baseM, baseN, baseK]` 直接影响 Cube 计算访存比和 MTE2 搬运效率。 matmul cv_fusion mte2_stall compute_bound task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access P92",
+      "description": "Matmul 基本块参数 `[baseM, baseN, baseK]` 直接影响 Cube 计算访存比和 MTE2 搬运效率。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P92: Matmul 基本块计算访存比优化 (Matmul Base Block Compute-to-Memory Ratio)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p93_matmul_k_stagger_access.md": {
+      "aliases": [
+        "P93"
+      ],
+      "context": "P93: Matmul K 轴错峰访问内存 (Matmul K-Axis Staggered Memory Access) 多核执行 Matmul 时，若输入矩阵 A 或 B 的 GM 地址相同，多核同时访问相同 GM 地址会导致地址冲突，MTE2 搬运效率降低。 matmul mte2_stall bus_contention task.optimization topic.programming_model.execution_unit.cube topic.data_movement.memory_access P93",
+      "description": "多核执行 Matmul 时，若输入矩阵 A 或 B 的 GM 地址相同，多核同时访问相同 GM 地址会导致地址冲突，MTE2 搬运效率降低。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.data_movement.memory_access"
+      ],
+      "title": "P93: Matmul K 轴错峰访问内存 (Matmul K-Axis Staggered Memory Access)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p94_scalar_reduction_to_vector.md": {
+      "aliases": [
+        "P94"
+      ],
+      "context": "P94: 标量归约向量化 (Scalar Reduction → Vector Reduce API) 检测 kernel 中逐元素的标量归约循环（`for(i) sum += x[i]`、`for(i) if (x[i] > max) max reduction normalization elementwise softmax optimizer scalar_compute compute_bound task.optimization topic.compute.reduction topic.compute.normalization paradigm.elementwise topic.optimizer topic.programming_model.execution_unit.scalar P94",
+      "description": "检测 kernel 中逐元素的标量归约循环（`for(i) sum += x[i]`、`for(i) if (x[i] > max) max",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.reduction",
+        "topic.compute.normalization",
+        "paradigm.elementwise",
+        "topic.optimizer",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P94: 标量归约向量化 (Scalar Reduction → Vector Reduce API)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p95_scalar_elementwise_to_vector.md": {
+      "aliases": [
+        "P95"
+      ],
+      "context": "P95: 标量逐元素运算向量化 (Scalar Element-wise → Adds/Muls Vector Chain) 检测 kernel 中逐元素标量算术循环（`for(i) y[i] = f(x[i])`），用 AscendC 标量-向量指令（`Adds`/`Muls`/`Subs`）和向量-向量指令（`Add`/`Mul`/`Div`/`Sub`）链替代。 elementwise normalization reduction broadcast_mask scalar_compute compute_bound task.optimization paradigm.elementwise topic.compute.normalization topic.compute.reduction topic.data_movement.memory_access topic.programming_model.execution_unit.scalar P95",
+      "description": "检测 kernel 中逐元素标量算术循环（`for(i) y[i] = f(x[i])`），用 AscendC 标量-向量指令（`Adds`/`Muls`/`Subs`）和向量-向量指令（`Add`/`Mul`/`Div`/`Sub`）链替代。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.normalization",
+        "topic.compute.reduction",
+        "topic.data_movement.memory_access",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P95: 标量逐元素运算向量化 (Scalar Element-wise → Adds/Muls Vector Chain)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p96_hardware_sort_replacement.md": {
+      "aliases": [
+        "P96"
+      ],
+      "context": "P96: 硬件排序引擎替代标量排序/选择 (Hardware Sort Engine Replacement) 检测 kernel 中的标量排序（bubble sort、selection sort）或 top-k 选择算法，用 AscendC 硬件 special index_scatter scalar_compute compute_bound task.optimization topic.compute.composite topic.compute.indexing topic.programming_model.execution_unit.scalar P96",
+      "description": "检测 kernel 中的标量排序（bubble sort、selection sort）或 top-k 选择算法，用 AscendC 硬件",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.compute.indexing",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P96: 硬件排序引擎替代标量排序/选择 (Hardware Sort Engine Replacement)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p97_zero_copy_subtensor.md": {
+      "aliases": [
+        "P97"
+      ],
+      "context": "P97: 零拷贝子张量切片 + 批量向量运算 (Zero-Copy Sub-Tensor Slicing) 当需要从 UB 大 tensor 中按偏移量取子集做批量运算时（如 NMS 的逐候选框 IoU、TopK 的逐行合并），传统做法是 `for` elementwise reduction special index_scatter scalar_compute scalar_loading mte2_stall task.optimization paradigm.elementwise topic.compute.reduction topic.compute.composite topic.compute.indexing topic.programming_model.execution_unit.scalar P97",
+      "description": "当需要从 UB 大 tensor 中按偏移量取子集做批量运算时（如 NMS 的逐候选框 IoU、TopK 的逐行合并），传统做法是 `for`",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "paradigm.elementwise",
+        "topic.compute.reduction",
+        "topic.compute.composite",
+        "topic.compute.indexing",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P97: 零拷贝子张量切片 + 批量向量运算 (Zero-Copy Sub-Tensor Slicing)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p98_hybrid_scalar_vector_dispatch.md": {
+      "aliases": [
+        "P98"
+      ],
+      "context": "P98: 混合标量/向量路径自适应调度 (Hybrid Scalar/Vector Dispatch) 向量化并非在所有 workload 大小上都优于标量。 reduction normalization elementwise softmax scalar_compute compute_bound near_optimal task.optimization topic.compute.reduction topic.compute.normalization paradigm.elementwise topic.programming_model.execution_unit.scalar P98",
+      "description": "向量化并非在所有 workload 大小上都优于标量。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.reduction",
+        "topic.compute.normalization",
+        "paradigm.elementwise",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P98: 混合标量/向量路径自适应调度 (Hybrid Scalar/Vector Dispatch)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p99_broadcast_batch_vector_ops.md": {
+      "aliases": [
+        "P99"
+      ],
+      "context": "P99: BroadCast + 批量向量运算替代逐行标量循环 (BroadCast + Batch Vector Ops) 当小向量（如 `rstd[gRows]`）需要广播到大矩阵（`[gRows, D]`）做逐元素运算时，优化前用 `for` 循环逐行执行 normalization elementwise reduction softmax scalar_compute scalar_loading compute_bound task.optimization topic.compute.normalization paradigm.elementwise topic.compute.reduction topic.programming_model.execution_unit.scalar P99",
+      "description": "当小向量（如 `rstd[gRows]`）需要广播到大矩阵（`[gRows, D]`）做逐元素运算时，优化前用 `for` 循环逐行执行",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "paradigm.elementwise",
+        "topic.compute.reduction",
+        "topic.programming_model.execution_unit.scalar"
+      ],
+      "title": "P99: BroadCast + 批量向量运算替代逐行标量循环 (BroadCast + Batch Vector Ops)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p9_deterministic_output.md": {
+      "aliases": [
+        "P9"
+      ],
+      "context": "P9: Deterministic Output via Workspace (确定性输出) 在多核并行场景下，如果多个核同时更新同一权重行，由于执行顺序不确定，最终结果虽然是正确的（原子加），但浮点累加顺序不同可能导致微小差异（非结合性）。 optimizer tiling_imbalance task.optimization topic.optimizer topic.implementation.tiling P9",
+      "description": "在多核并行场景下，如果多个核同时更新同一权重行，由于执行顺序不确定，最终结果虽然是正确的（原子加），但浮点累加顺序不同可能导致微小差异（非结合性）。",
+      "platforms": [
+        "a2"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.optimizer",
+        "topic.implementation.tiling"
+      ],
+      "title": "P9: Deterministic Output via Workspace (确定性输出)"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r1_vf_fusion.md": {
+      "aliases": [
+        "R1"
+      ],
+      "context": "R1: VF 函数融合 将多个独立的 `__simd_vf__` 函数合并为一个，减少中间结果的 Load/Store 操作，最大化寄存器复用。 datapath task.optimization topic.compute.composite R1",
+      "description": "将多个独立的 `__simd_vf__` 函数合并为一个，减少中间结果的 Load/Store 操作，最大化寄存器复用。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R1: VF 函数融合"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r2_register_reuse.md": {
+      "aliases": [
+        "R2"
+      ],
+      "context": "R2: 寄存器复用 通过布尔代数简化、指令重排和原地复用减少 RegTensor 使用量，避免超过 32 个限制导致的 spill/fill。 datapath task.optimization topic.compute.composite R2",
+      "description": "通过布尔代数简化、指令重排和原地复用减少 RegTensor 使用量，避免超过 32 个限制导致的 spill/fill。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R2: 寄存器复用"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r3_dual_issue.md": {
+      "aliases": [
+        "R3"
+      ],
+      "context": "R3: 指令双发射 通过循环展开和指令重排，暴露无数据依赖的指令对，最大化 A5 Vector Core 的双发射能力。 datapath compute_bound no_overlap task.optimization topic.compute.composite topic.implementation.pipeline R3",
+      "description": "通过循环展开和指令重排，暴露无数据依赖的指令对，最大化 A5 Vector Core 的双发射能力。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite",
+        "topic.implementation.pipeline"
+      ],
+      "title": "R3: 指令双发射"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r4_hw_loop.md": {
+      "aliases": [
+        "R4"
+      ],
+      "context": "R4: Hardware Loop 规范化 确保 VF 内的循环满足 Hardware Loop 编码要求，避免退化为 Software Loop。 datapath task.optimization topic.compute.composite R4",
+      "description": "确保 VF 内的循环满足 Hardware Loop 编码要求，避免退化为 Software Loop。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R4: Hardware Loop 规范化"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r5_unalign_opt.md": {
+      "aliases": [
+        "R5"
+      ],
+      "context": "R5: 非对齐访问优化 使用 UnalignRegForLoad/Store 优化非 32B 对齐地址的数据访问。 datapath task.optimization topic.compute.composite R5",
+      "description": "使用 UnalignRegForLoad/Store 优化非 32B 对齐地址的数据访问。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R5: 非对齐访问优化"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r6_low_latency_reduce.md": {
+      "aliases": [
+        "R6"
+      ],
+      "context": "R6: 低延迟归约 选择最优的归约指令组合，减少 Reduce 类操作的延迟。 datapath task.optimization topic.compute.composite R6",
+      "description": "选择最优的归约指令组合，减少 Reduce 类操作的延迟。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R6: 低延迟归约"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r7_simd_simt_hybrid.md": {
+      "aliases": [
+        "R7"
+      ],
+      "context": "R7: SIMD/SIMT 混合编程 对同一算子中的不同操作，根据访问模式选择 SIMD 或 SIMT 模型。 datapath task.optimization topic.compute.composite R7",
+      "description": "对同一算子中的不同操作，根据访问模式选择 SIMD 或 SIMT 模型。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R7: SIMD/SIMT 混合编程"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/r8_mutex_sync.md": {
+      "aliases": [
+        "R8"
+      ],
+      "context": "R8: Mutex 细粒度同步 使用 Mutex 替代粗粒度 SetFlag/WaitFlag，减少流水线停顿。 datapath task.optimization topic.compute.composite R8",
+      "description": "使用 Mutex 替代粗粒度 SetFlag/WaitFlag，减少流水线停顿。",
+      "platforms": [
+        "950"
+      ],
+      "tags": [
+        "task.optimization",
+        "topic.compute.composite"
+      ],
+      "title": "R8: Mutex 细粒度同步"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p162_decode_kv_tile_head_reuse.md": {
+      "description": "decode / 小 M attention 中 H 个 query head 共享同一份 K/V 行；按 (b,h) 发射 task 会把同一份 K/V gather H 遍，KV 流量被放大 H 倍，且每个 tile 的 gather→cast→vector 链堆满逐 head barrier。把 task 改为 (b, KV 分片)，每个 tile 只 gather 一次、G 个 head 在 UB 内复用，再用 split/merge 补并行度。",
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.kv_cache",
+        "topic.data_movement.memory_access",
+        "topic.implementation.tiling"
+      ],
+      "platforms": [
+        "a2"
+      ],
+      "aliases": [
+        "P162"
+      ],
+      "title": "P162: Decode KV-Tile 任务粒度 + Head 级 KV 复用（(b,h) → (b, kv-split) + split/merge）",
+      "context": "P162: Decode KV-Tile 任务粒度 + Head 级 KV 复用（(b,h) → (b, kv-split) + split/merge） decode / 小 M attention 中 H 个 query head 共享同一份 K/V 行；按 (b,h) 发射 task 会把同一份 K/V gather H 遍，KV 流量被放大 H 倍，且每个 tile 的 gather→cast→vector 链堆满逐 head barrier。把 task 改为 (b, KV 分片)，每个 tile 只 gather 一次、G 个 head 在 UB 内复用，再用 split/merge 补并行度。 attention flash_attention mte2_stall memory_bound task.optimization topic.attention topic.kv_cache topic.data_movement.memory_access topic.implementation.tiling P162"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p163_attention_staged_launch_cv.md": {
+      "description": "CV 融合 attention 若用 CrossCore flag 做单核内 AIC/AIV 流水，flag credit 会跨 launch 残留，同进程多次调用出现错乱；把 QK^T/PV 与 softmax 拆成 4 个独立 entry 顺序 launch，QK/PV 走 Cube Mmad、softmax 留 AIV、阶段间只靠同 stream 顺序同步，可获得稳定的 CV 分工。",
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.programming_model.execution_unit.cube",
+        "topic.programming_model.execution_unit.vector",
+        "topic.implementation.pipeline"
+      ],
+      "platforms": [
+        "a2"
+      ],
+      "aliases": [
+        "P163"
+      ],
+      "title": "P163: Attention 分阶段 Launch 的 Cube/AIV 分工（QK/PV 上 Cube、softmax 留 AIV、stream 顺序同步）",
+      "context": "P163: Attention 分阶段 Launch 的 Cube/AIV 分工（QK/PV 上 Cube、softmax 留 AIV、stream 顺序同步） CV 融合 attention 若用 CrossCore flag 做单核内 AIC/AIV 流水，flag credit 会跨 launch 残留，同进程多次调用出现错乱；把 QK^T/PV 与 softmax 拆成 4 个独立 entry 顺序 launch，QK/PV 走 Cube Mmad、softmax 留 AIV、阶段间只靠同 stream 顺序同步，可获得稳定的 CV 分工。 attention flash_attention no_overlap mte2_stall task.optimization topic.attention topic.programming_model.execution_unit.cube topic.programming_model.execution_unit.vector topic.implementation.pipeline P163"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p164_static_prep_host_offload.md": {
+      "description": "算子每次 forward 都重复做静态权重/掩码的 pad、cat、permute、contiguous 与 mask 构建，几十个 aten 小 kernel 可占 task-time 的 35-40%；把这些\"只由配置和 shape 决定\"的准备在 host 侧一次性构建（逐字节等价、单次 H2D），或至少把 per-head 的 narrow+copy 合批，可把每个 shape 一次的静态开销移出热路径。",
+      "tags": [
+        "task.optimization",
+        "topic.data_movement.memory_access",
+        "topic.implementation",
+        "topic.compute.composite"
+      ],
+      "platforms": [
+        "a2"
+      ],
+      "aliases": [
+        "P164"
+      ],
+      "title": "P164: 静态权重/掩码的 Forward 外预处理（host 侧字节等价预构建 + 小 copy 合批）",
+      "context": "P164: 静态权重/掩码的 Forward 外预处理（host 侧字节等价预构建 + 小 copy 合批） 算子每次 forward 都重复做静态权重/掩码的 pad、cat、permute、contiguous 与 mask 构建，几十个 aten 小 kernel 可占 task-time 的 35-40%；把这些\"只由配置和 shape 决定\"的准备在 host 侧一次性构建（逐字节等价、单次 H2D），或至少把 per-head 的 narrow+copy 合批，可把每个 shape 一次的静态开销移出热路径。 attention datapath mte3_stall scalar_loading memory_bound task.optimization topic.data_movement.memory_access topic.implementation topic.compute.composite P164"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p165_pure_pipe_multikernel_orchestration.md": {
+      "description": "把整条 attention-backward 链拆成若干只含一种执行单元的 launch：GEMM 全部走 ASCENDC_CUBE_ONLY（AIV 立即退出），pack/面板/scale/unpack 全部走纯 AIV；host 顺序编排，kernel 边界提供同步，不用 MIX 跨核握手。",
+      "tags": [
+        "task.optimization",
+        "topic.implementation.pipeline",
+        "topic.programming_model.execution_unit.cube",
+        "topic.attention"
+      ],
+      "platforms": [
+        "a2"
+      ],
+      "aliases": [
+        "P165"
+      ],
+      "title": "P165: 纯 Cube / 纯 AIV 分段多 kernel 编排（launch 边界即同步）",
+      "context": "P165: 纯 Cube / 纯 AIV 分段多 kernel 编排（launch 边界即同步） 把整条 attention-backward 链拆成若干只含一种执行单元的 launch：GEMM 全部走 ASCENDC_CUBE_ONLY（AIV 立即退出），pack/面板/scale/unpack 全部走纯 AIV；host 顺序编排，kernel 边界提供同步，不用 MIX 跨核握手。 attention matmul no_overlap scalar_loading task.optimization topic.implementation.pipeline topic.programming_model.execution_unit.cube topic.attention P165"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p166_bit_exact_reference_order_contract.md": {
+      "description": "当正确性门槛是逐元素 MARE 而不是全局 MERE 时，“数值更优”的改写会被近零元素放大成失败；本策略把参考实现的 DAG 顺序、归约树和分段精度当成硬约束逐条复现——fp32 全 K、scale 后置、面板 fp32、dterm 交给 torch 自身归约。",
+      "tags": [
+        "task.optimization",
+        "topic.attention",
+        "topic.compute.composite",
+        "topic.optimizer"
+      ],
+      "platforms": [
+        "a2"
+      ],
+      "aliases": [
+        "P166"
+      ],
+      "title": "P166: 位级精确参考序契约（在严格逐元素 gate 下，按参考的算子顺序与精度复现）",
+      "context": "P166: 位级精确参考序契约（在严格逐元素 gate 下，按参考的算子顺序与精度复现） 当正确性门槛是逐元素 MARE 而不是全局 MERE 时，“数值更优”的改写会被近零元素放大成失败；本策略把参考实现的 DAG 顺序、归约树和分段精度当成硬约束逐条复现——fp32 全 K、scale 后置、面板 fp32、dterm 交给 torch 自身归约。 attention matmul compute_bound task.optimization topic.attention topic.compute.composite topic.optimizer P166"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p167_row_batched_vector_softmax.md": {
+      "description": "把 softmax 的循环粒度从“一行一次”改成“R 行一批”：一次连续搬运 R 行、用 Pattern::Reduce::AR 一次算出 R 行的 max/sum，逐行只保留 mask/减 max/归一化等必要标量项，把每行的 barrier 与 GetValue 往返摊薄 R 倍。",
+      "tags": [
+        "task.optimization",
+        "topic.compute.normalization",
+        "paradigm.elementwise",
+        "topic.data_movement.memory_access"
+      ],
+      "platforms": [
+        "a2"
+      ],
+      "aliases": [
+        "P167"
+      ],
+      "title": "P167: 行批量化向量 softmax（R 行一次搬入 + 2D AR reduce）",
+      "context": "P167: 行批量化向量 softmax（R 行一次搬入 + 2D AR reduce） 把 softmax 的循环粒度从“一行一次”改成“R 行一批”：一次连续搬运 R 行、用 Pattern::Reduce::AR 一次算出 R 行的 max/sum，逐行只保留 mask/减 max/归一化等必要标量项，把每行的 barrier 与 GetValue 往返摊薄 R 倍。 attention softmax flash_attention scalar_loading mte3_stall mte2_stall task.optimization topic.compute.normalization paradigm.elementwise topic.data_movement.memory_access P167"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p168_tilelang_gemm_basic_tiles_persistent.md": {
+      "description": "TileLang 在 Ascend 上写 GEMM 的基础配方：A/B 分块进 L1（T.alloc_L1）、累加器进 L0C（T.alloc_L0C，fp32），K 维按 K_L1=64 分段，T.gemm_v0 用 init=(k==0) 在首段清 L0C；grid 用 m_num*n_num 一核一块，或用 T.Persistent 在 24 核上静态派发任意块数；开启 TL_ASCEND_AUTO_SYNC 与 TL_ASCEND_MEMORY_PLANNING 后无需手写 barrier，且支持任意非整除 M/N/K 的尾块。",
+      "tags": [
+        "task.design",
+        "task.implementation",
+        "topic.implementation.tiling",
+        "topic.memory",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "aliases": [
+        "P168"
+      ],
+      "title": "P168: TileLang GEMM 三级缓冲基础 Tile 配方 + Persistent 静态分核（alloc_L1/alloc_L0C/gemm_v0 + AUTO_SYNC 尾块）",
+      "context": "P168: TileLang GEMM 三级缓冲基础 Tile 配方 + Persistent 静态分核（alloc_L1/alloc_L0C/gemm_v0 + AUTO_SYNC 尾块） TileLang 在 Ascend 上写 GEMM 的基础配方：A/B 分块进 L1（T.alloc_L1）、累加器进 L0C（T.alloc_L0C，fp32），K 维按 K_L1=64 分段，T.gemm_v0 用 init=(k==0) 在首段清 L0C；grid 用 m_num*n_num 一核一块，或用 T.Persistent 在 24 核上静态派发任意块数；开启 TL_ASCEND_AUTO_SYNC 与 TL_ASCEND_MEMORY_PLANNING 后无需手写 barrier，且支持任意非整除 M/N/K 的尾块。 matmul compute_bound parallelism_underutil task.design task.implementation topic.implementation.tiling topic.memory topic.programming_model.execution_unit.cube P168"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p169_tilelang_int4_quant_matmul.md": {
+      "description": "TileLang 在 Ascend 上写量化 GEMM 的配方：int4 只能走默认 ascendc target（pto target 不支持），且 s4 的 L1→L0 加载指令无转置模式，transpose_A/transpose_B 一律禁用；GM 上 int4 是 nibble 打包（低 nibble=偶元素、高 nibble=奇元素），量化用 T.tile.cast(mode=\"CAST_RINT\") 在 device 上完成；int8×int8 在 L0C 以 int32 累积后 copy 到 workspace，再由 Vector 核按 VEC_NUM=2 切 block_M，在 UB 内做 fp32 per-channel scale 乘法并 CAST_RINT 出 fp16。",
+      "tags": [
+        "task.implementation",
+        "topic.precision",
+        "topic.implementation.tiling",
+        "topic.programming_model.execution_unit.cube"
+      ],
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "aliases": [
+        "P169"
+      ],
+      "title": "P169: TileLang int4/int8 量化 GEMM（ascendc-only nibble 打包 + int32 L0C 累积 + UB per-channel scale + CAST_RINT）",
+      "context": "P169: TileLang int4/int8 量化 GEMM（ascendc-only nibble 打包 + int32 L0C 累积 + UB per-channel scale + CAST_RINT） TileLang 在 Ascend 上写量化 GEMM 的配方：int4 只能走默认 ascendc target（pto target 不支持），且 s4 的 L1→L0 加载指令无转置模式，transpose_A/transpose_B 一律禁用；GM 上 int4 是 nibble 打包（低 nibble=偶元素、高 nibble=奇元素），量化用 T.tile.cast(mode=\"CAST_RINT\") 在 device 上完成；int8×int8 在 L0C 以 int32 累积后 copy 到 workspace，再由 Vector 核按 VEC_NUM=2 切 block_M，在 UB 内做 fp32 per-channel scale 乘法并 CAST_RINT 出 fp16。 matmul quantization mte2_stall memory_bound task.implementation topic.precision topic.implementation.tiling topic.programming_model.execution_unit.cube P169"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p170_tilelang_sfa_gqa_replicate_h.md": {
+      "description": "TileLang 写稀疏 FlashAttention GQA 的配方：head_kv 超过 64 时设 REPLICATE_H = head_kv//64 把同一批 Q head 复制到多核、每核只算 H_per_block=64 个 head，Vector 侧再按 v_block=H_per_block/2 分两半；UB 分配按 32B 对齐（ub_len=max(32/elem_bytes, v_block)）；任务网格是 batch×seq×REPLICATE_H×kv_group 四维压一维；L1 存 q/kv/acc_s、L0C 存 acc_s 与 acc_o 两个累加器、UB 存 online softmax 状态（m_i/sumexp/acc_o 的 v_block 份）；中间量全部外置 4 块 workspace。",
+      "tags": [
+        "task.design",
+        "task.implementation",
+        "topic.attention",
+        "topic.memory",
+        "topic.alignment"
+      ],
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "aliases": [
+        "P170"
+      ],
+      "title": "P170: TileLang SFA GQA 的 REPLICATE_H 头拆分（64 头/块 Cube M 舒适区 + v_block=H/2 双 AIV + ub_len 32B 对齐 + 4 外部 workspace）",
+      "context": "P170: TileLang SFA GQA 的 REPLICATE_H 头拆分（64 头/块 Cube M 舒适区 + v_block=H/2 双 AIV + ub_len 32B 对齐 + 4 外部 workspace） TileLang 写稀疏 FlashAttention GQA 的配方：head_kv 超过 64 时设 REPLICATE_H = head_kv//64 把同一批 Q head 复制到多核、每核只算 H_per_block=64 个 head，Vector 侧再按 v_block=H_per_block/2 分两半；UB 分配按 32B 对齐（ub_len=max(32/elem_bytes, v_block)）；任务网格是 batch×seq×REPLICATE_H×kv_group 四维压一维；L1 存 q/kv/acc_s、L0C 存 acc_s 与 acc_o 两个累加器、UB 存 online softmax 状态（m_i/sumexp/acc_o 的 v_block 份）；中间量全部外置 4 块 workspace。 attention flash_attention parallelism_underutil tiling_imbalance task.design task.implementation topic.attention topic.memory topic.alignment P170"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p171_tilelang_lightning_indexer_cv_split.md": {
+      "description": "TileLang 写 Lightning Indexer 的配方：Cube 侧 with T.Scope(\"C\") 内 Q_L1/K_L1 进 L1、T.gemm_v0(Q, K, C_L0, transpose_B=True, init=True) 打分，T.copy(C_L0, out, enable_relu=True) 在搬运路上融合 ReLU 激活，随后 T.set_cross_flag(\"FIX\", 0) 发完成信号；Vector 侧 with T.Scope(\"V\") 内 T.wait_cross_flag(0) 等 Cube 结果，做 reduce/weight 加权/topk 选择；pass_configs 开 TL_ASCEND_MEMORY_PLANNING 让生命周期不重叠的 UB buffer 复用同段地址，压 UB 占用。",
+      "tags": [
+        "task.design",
+        "task.implementation",
+        "topic.attention",
+        "topic.implementation.synchronization",
+        "topic.programming_model.execution_unit.cube",
+        "topic.programming_model.execution_unit.vector"
+      ],
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "aliases": [
+        "P171"
+      ],
+      "title": "P171: TileLang Lightning Indexer 手动 C/V Scope 分离（T.Scope(\\\"C\\\") gemm_v0(transpose_B) + copy(enable_relu) + set/wait cross_flag(\\\"FIX\\\",0) + MEMORY_PLANNING）",
+      "context": "P171: TileLang Lightning Indexer 手动 C/V Scope 分离（T.Scope(\\\"C\\\") gemm_v0(transpose_B) + copy(enable_relu) + set/wait cross_flag(\\\"FIX\\\",0) + MEMORY_PLANNING） TileLang 写 Lightning Indexer 的配方：Cube 侧 with T.Scope(\"C\") 内 Q_L1/K_L1 进 L1、T.gemm_v0(Q, K, C_L0, transpose_B=True, init=True) 打分，T.copy(C_L0, out, enable_relu=True) 在搬运路上融合 ReLU 激活，随后 T.set_cross_flag(\"FIX\", 0) 发完成信号；Vector 侧 with T.Scope(\"V\") 内 T.wait_cross_flag(0) 等 Cube 结果，做 reduce/weight 加权/topk 选择；pass_configs 开 TL_ASCEND_MEMORY_PLANNING 让生命周期不重叠的 UB buffer 复用同段地址，压 UB 占用。 attention no_overlap partial_overlap task.design task.implementation topic.attention topic.implementation.synchronization topic.programming_model.execution_unit.cube topic.programming_model.execution_unit.vector P171"
+    },
+    "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p172_tilelang_manual_flags_pipeline.md": {
+      "description": "TileLang Developer 级手工流水范式：UB buffer 按 stages=2 开成三维 (stages, sub_M/VEC_NUM, block_N)，循环外用 set_flag(\"mte3\",\"mte2\",0/1) 预启动两个 stage；循环内按 cur=mm%stages、nxt=(mm+1)%stages 交替——wait mte3→mte2(nxt) 预取下一块并 set mte2→v(nxt)，wait mte2→v(cur) 后计算，set v→mte3(cur) 通知搬出，wait v→mte3(cur) 后 copy 回 GM，最后 set mte3→mte2(cur) 释放该 stage；事件按 pipe 对独立编号，set/wait 数量必须严格配平。",
+      "tags": [
+        "task.optimization",
+        "topic.implementation.pipeline",
+        "topic.implementation.synchronization",
+        "topic.data_movement"
+      ],
+      "platforms": [
+        "a2",
+        "a3"
+      ],
+      "aliases": [
+        "P172"
+      ],
+      "title": "P172: TileLang Developer 手工流水（stages=2 三维 UB buffer + mte2→v→mte3 set/wait_flag 事件链 + 预发射 credit + set/wait 严格配对）",
+      "context": "P172: TileLang Developer 手工流水（stages=2 三维 UB buffer + mte2→v→mte3 set/wait_flag 事件链 + 预发射 credit + set/wait 严格配对） TileLang Developer 级手工流水范式：UB buffer 按 stages=2 开成三维 (stages, sub_M/VEC_NUM, block_N)，循环外用 set_flag(\"mte3\",\"mte2\",0/1) 预启动两个 stage；循环内按 cur=mm%stages、nxt=(mm+1)%stages 交替——wait mte3→mte2(nxt) 预取下一块并 set mte2→v(nxt)，wait mte2→v(cur) 后计算，set v→mte3(cur) 通知搬出，wait v→mte3(cur) 后 copy 回 GM，最后 set mte3→mte2(cur) 释放该 stage；事件按 pipe 对独立编号，set/wait 数量必须严格配平。 datapath elementwise no_overlap mte2_stall task.optimization topic.implementation.pipeline topic.implementation.synchronization topic.data_movement P172"
+    }
+  }
+}

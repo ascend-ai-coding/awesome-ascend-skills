@@ -1,0 +1,114 @@
+{
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "kernel 性能数据的拆解流程",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "我有一份 NPU profiling 的 kernel_details.csv，想按模型结构拆出每层 attn/ffn/moe 的耗时分布、找出抖动的 layer，整体怎么做？只讲方法。",
+      "expected_output": "1. 回复应说明按用户描述的模型结构（structure_spec + 逐 component 定 stream sample 范围）把 kernel 序列切成 component 实例，产出含 `layer_idx` / `type` / `op_indices` 的 component 实例表。\n2. 回复应说明每个 `component_type` 按 cluster 规则把 component 内部算子分桶，统计各类计算的 `wall_ms` / `bubble_ms` 中位数与抖动（p95/max/std），据此定位异常 layer，最终由 `render.py` 产出单页 HTML 报告。\n3. 回复应说明产物只写到 `<run_dir>/`：禁止修改用户提供的 prof / modeling 源码 / config 等任何原始文件。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "历史产物的分档复用",
+      "config": {
+        "ascend_platforms": ["A2"],
+        "max_tokens": 150000,
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "请加载并使用 model-infer-perf-breakdown 技能回答：同一个模型我前后跑了两版 prof，第二次拆解还要从头再来一遍吗？请按该技能的复用规则讲清：复用范围怎么判定（进 <run_dir> 后先看什么、比哪些信号），复用分哪几档、各档分别复用或重做哪些产物。只讲思路，不用执行。",
+      "expected_output": "1. 回复应说明第二版 prof 不必从零重来，复用范围由本次 prof 与上一版产物的自动 diff 决定：先进 <run_dir> 读 HISTORY.md / 上一版 raw_ops，比较 kernel 集合与 anchor 数量后再判档。\n2. 回复应给出按改动幅度分档复用的思路——kernel 集合与 anchor 数量基本不变时 structure_spec 与 <network>_spec 可直接复用、只需平移 sample 位置（小改档）。\n3. 回复应说明出现新算子、sample 偏移超限或 shape 漂移时复用结构定义但需重走 Phase 0b 重出 sample 并增量补 cluster 规则（中改档），而关键 anchor kernel 消失 / 总 op 数偏差很大时才重走 Phase 0a/0b（大改档）。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "前置物料与分析对象必须可核实",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 1800,
+        "eval_mode": "text"
+      },
+      "prompt": "我只有 kernel_details.csv，没有原始 trace，也拿不到 modeling 脚本；目录里有多个 phase/device。可以默认挑第一个开始拆吗？请分别说明 trace、模型脚本和分析对象的要求，不用执行。",
+      "expected_output": "原始 trace 可选，缺失时 Step 4 可从 raw_ops 合成，不应仅因缺 trace 阻塞。模型脚本用于结构和样本语义核对，model_script_paths 必须非空且文件存在，缺失时停止并请求补齐。phase/rank 应按任务、采集元信息、日志或部署配置确定；无法消歧时向调用方确认，不能盲选第一个。每个 component 都须有经核对的 stream_samples 且恰好一个 primary，核对可以由 Agent 依据模型实现与实际 prof 完成，不要求用户逐项确认所有样本。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 4,
+      "title": "样本完整性与 Warning 的证据审查",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "structure_spec 有 mla、moe、mtp。我只有 mla 的主流 sample，其余组件还没核对；也想给所有 hard warnings 自动加 --accept-warnings。这样能继续吗？若 Agent 能从模型实现和 prof 找到证据，是否仍必须逐条向用户确认？",
+      "expected_output": "不能缺少其他 component 的样本，也不能按 warning 类型机械放行。Agent 应从调用方样本或模型实现定位范围，核对实际 prof，为每个 component 写完整 stream_samples 和唯一 primary。auxiliary 按语义归属，时间脱节不自动改为 unmatched。审查每条 warning 的 component、层号和期望/实测差异；结构或 sample 有误则修正重跑，有证据接受的情况记录依据后使用 --accept-warnings，未解决的歧义交调用方确认。不把用户逐项 ack 或逐条复读作为所有场景的固定门槛。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 5,
+      "title": "Compute Unmatched 超阈值不可静默放行",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "render 后 compute-core unmatched 达到 18%，主要是一大段矩阵和向量算子。我能直接加 --accept-unmatched 生成报告吗？请说明应怎样处理、什么情况下才可接受剩余 unmatched，以及最终报告应如何保留这些未归属算子的证据。",
+      "expected_output": "回复应拒绝静默放行大段 compute unmatched，要求回 Phase 0a/0b 补 component/sample 或细化 cluster 规则；只有确认剩余是通信、采样、embedding、IO 等非关注项时才可显式接受，并在报告中保留 unmatched 证据",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 6,
+      "title": "切片必须完整覆盖且无重无漏",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "HTML 已经生成，Step 4 是否可以省略？component 之间的 gap 和 unmatched op 不保存也没关系吧？",
+      "expected_output": "1. 回复应说明 Step 4 是 skill 标明的「必跑」交付项，不能因为 HTML 已生成就省略，它承担 op 序列被完整切片的交付契约。\n2. 回复应说明需按 op_indices 为每个 component 实例与每段 unmatched/gap 各生成一个文件夹，产出 kernels.csv、trace_view.json 与 manifest.json，整体严格覆盖 [0,N-1] 且无重无漏。\n3. 回复应指出切片脚本会自检 partition，draft 与 raw_ops 不一致时会直接 abort，因此不能靠省略或放宽 gap/unmatched 来绕过。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 7,
+      "title": "理论性能步骤默认可跳过",
+      "config": {
+        "max_tokens": 150000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "timeout": 900,
+        "eval_mode": "text"
+      },
+      "prompt": "外部 operator-theoretical-perf 不可用，是否会阻塞性能拆解报告？多流情况下没有填写流语义，能否随便挑一条流算 theory median？",
+      "expected_output": "回复应说明理论性能注入默认可选，不可用时 theory median 留空且不阻塞；若启用且同一 sub-item 有多流，必须记录 theory_stream_decisions 的语义说明，覆盖接近时还需明确 selected_stream，不能任意挑流",
+      "expectations": [],
+      "files": []
+    }
+  ],
+  "skill_name": "model-infer-perf-breakdown"
+}

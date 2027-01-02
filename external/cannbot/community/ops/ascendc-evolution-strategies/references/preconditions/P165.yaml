@@ -1,0 +1,46 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------
+strategy_id: P165
+description: GEMM 链 + 逐元素/面板/scale 中间段，阶段间粗粒度数据依赖 适用性检查。
+
+strategy_meta:
+  id: "P165"
+  slug: "P165_pure_pipe_multikernel_orchestration"
+  title: "P165: 纯 Cube / 纯 AIV 分段多 kernel 编排（launch 边界即同步）"
+  bottlenecks: [no_overlap, scalar_loading]
+  op_families: [attention, matmul]
+  conflicts_with: []
+  synergizes_with: [P121, P145, P88, P143]
+  requires: []
+  complexity: "L2"
+  deprecated: false
+  has_preconditions: true
+  has_playbook: false
+  doc_repo: cannbot-knowledge
+  doc_path: "knowledge/contrib/ascendc/optimizations/evolution_strategies/cards/p165_pure_pipe_multikernel_orchestration.md"
+checks:
+  - id: has_gemm_chain
+    type: grep_count
+    pattern: "Mmad|Matmul|IterateAll"
+    files: [kernel]
+    expected: ">= 1"
+    fail_msg: "未发现 GEMM 链 → P165 不适用。"
+  - id: has_vector_stage
+    type: grep_count
+    pattern: "ReduceSum|ReduceMax|exp|Exp|Cast|Muls"
+    files: [kernel]
+    expected: ">= 1"
+    fail_msg: "未发现独立的逐元素/归约阶段 → P165 不适用。"
+  - id: not_already_segmented
+    type: grep_count
+    pattern: "ASCENDC_CUBE_ONLY"
+    files: [kernel, header]
+    expected: "== 0"
+    fail_msg: "已使用纯 Cube 分段（ASCENDC_CUBE_ONLY）→ P165 已应用或不适用。"

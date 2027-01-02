@@ -1,0 +1,93 @@
+{
+  "skill_name": "tune-orchestrator",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "调优编排三级状态机",
+      "config": {
+        "max_tokens": 120000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 150000
+        },
+        "ascend_platforms": ["A2"]
+      },
+      "prompt": "请介绍 PyPTO 算子性能调优流程编排器的三级状态机和工作流程。",
+      "expected_output": "回复应覆盖三级状态机结构：Level 1 主工作流（INIT→S1_SETUP→S2_COLLECT→S3_ANALYZE→S4_TUNE→S5_REPORT→DONE）、Level 2 S4_TUNE 子阶段（PHASE_FRONTEND→PHASE_SWIMLANE→PHASE_INCORE）、Level 3 每阶段的迭代周期（ITER_START→ITER_MODIFY→ITER_VERIFY→ITER_MEASURE→ITER_RECORD→ITER_JUDGE），以及失败时的回退机制。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "Todo 清单管理",
+      "config": {
+        "max_tokens": 100000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 120000
+        },
+        "ascend_platforms": ["A2"]
+      },
+      "prompt": "PyPTO 性能调优流程编排中，Todo 清单如何维护和更新？",
+      "expected_output": "说明编排器何时创建和更新 Todo，如何登记当前阶段、已完成和待完成步骤及每轮结果，以及如何核对记录后推进到下一轮或下一阶段。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "S4_TUNE 迭代机制",
+      "config": {
+        "max_tokens": 120000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 150000
+        },
+        "ascend_platforms": ["A2"]
+      },
+      "prompt": "PyPTO 调优进入 S4_TUNE 阶段后，各个子阶段之间如何流转和迭代？",
+      "expected_output": "回复应说明 S4_TUNE 的三个子阶段（前端调优→泳道图调优→核内调优）的执行顺序，每个子阶段的 ITER 迭代循环（修改→验证→测量→记录→判断），迭代判定标准，以及迭代失败时的回退路径（如返回上一阶段或重新收集数据）。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "信息不足场景：确认调优输入",
+      "config": {
+        "max_tokens": 80000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 100000
+        },
+        "ascend_platforms": ["A2"]
+      },
+      "prompt": "我要对 PyPTO 算子做性能调优。",
+      "expected_output": "先确认启动所需的算子目录和量化性能目标。若说明接下来的执行顺序，先准备验证用例和运行入口，环境检查及精度校验通过后才采集性能。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "正向看护：区分调优编排与执行",
+      "config": {
+        "max_tokens": 120000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 150000
+        },
+        "ascend_platforms": ["A2"],
+        "distractor_skills": ["tune-frontend", "tune-swimlane", "tune-incore", "perf-analyzer"]
+      },
+      "prompt": "我想对 PyPTO 算子做完整的性能调优，从哪里开始？流程怎么走？ 算子目录和目标已确认，环境与精度检查已通过。",
+      "expected_output": "沿用题目已确认的前置状态，从采集性能数据和分析瓶颈开始。概述如何依据分析结果推进分阶段调优、验证和交付报告，说明流程的推进依据或阶段交接。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 6,
+      "title": "FRONTEND 结构变更后的路由",
+      "config": {
+        "ascend_platforms": ["A2"]
+      },
+      "prompt": "分步骤调优已完成首次 FRONTEND。性能未达标，台账记录了一项已采纳未复核的 F-19 循环结构变更，外层预算还剩 2 轮。决定下一步，并说明当性能已达标或预算为 0 时如何处理。",
+      "expected_output": "未达标且有待复核结构变更时，重跑 FRONTEND 并消耗一轮预算。清除旧的 DO-NOT-RETRY 标记，重做 A1 至 A4 和 F-1 至 F-21 核对，更新 audited 状态后再决定是否进入 SWIMLANE。达标时进入 S5 并保留精度回归。已有结构变更但预算耗尽时记录未解决项并进入 S5。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}
